@@ -22,6 +22,9 @@
     "noEmit": true,
     "resolveJsonModule": true,
     "skipLibCheck": true,
-    "strict": true
+    "strict": true,
+    // Used for InversifyJS
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
   }
 }

@@ -1,0 +1,93 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  // output = "./generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CategoryTag {
+  PACKAGING
+  PRODUCT
+}
+
+model Product {
+  id         String      @id
+  name       String
+  price      Float
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  ProductMaterials ProductMaterials[]
+
+  @@index([id])
+  @@map("products")
+}
+
+model RawMaterial {
+  id         String      @id @default(uuid())
+  name       String
+  price      Float
+  categoryId String 
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  SupplierOrder SupplierOrder[]
+  Category Category @relation(fields: [categoryId], references: [id])
+  ProductMaterials ProductMaterials[]
+
+  @@index([id])
+  @@map("raw_materials")
+}
+
+model Category {
+  id         String      @id @default(uuid())
+  name       String
+  tag        CategoryTag
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+ 
+  RawMaterial RawMaterial[]
+
+  @@index([id])
+  @@map("categories")
+}
+
+model SupplierOrder {
+  id              String      @id @default(uuid())
+  supplierName    String
+  rawMaterialId   String
+  quantity        Int
+  price           Float
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  RawMaterial RawMaterial @relation(fields: [rawMaterialId], references: [id])
+
+  @@index([id])
+  @@map("supplier_orders")
+
+}
+
+model ProductMaterials {
+  id              String      @id @default(uuid())
+  productId       String
+  rawMaterialId   String
+  quantity        Int
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  Product Product @relation(fields: [productId], references: [id])
+  RawMaterial RawMaterial @relation(fields: [rawMaterialId], references: [id])
+
+  @@index([id])
+  @@map("product_materials")
+}

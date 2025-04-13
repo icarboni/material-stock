@@ -1,0 +1,8 @@
+const { VITE_SHOPIFY_ACCESS_TOKEN, VITE_SHOPIFY_API_URL } = process.env;
+
+export const env = {
+  SHOPIFY: {
+    ACCESS_TOKEN: VITE_SHOPIFY_ACCESS_TOKEN,
+    API_URL: VITE_SHOPIFY_API_URL,
+  },
+};
