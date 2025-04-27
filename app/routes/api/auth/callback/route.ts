@@ -1,10 +1,8 @@
-import { CookieNotFound } from "@shopify/shopify-api";
 import { redirect } from "react-router";
 import type { Route } from "~/../.react-router/types/app/routes/api/auth/callback/+types/route";
 import { commitSession, getSession } from "~/.server/sessions.config";
 
 import shopify from "~/.server/shopify.config";
-import { env } from "~/config";
 
 export async function loader({ request }: Route.LoaderArgs) {
   try {
