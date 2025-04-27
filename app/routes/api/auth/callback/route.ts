@@ -5,17 +5,21 @@ import { commitSession, getSession } from "~/.server/sessions.config";
 import shopify from "~/.server/shopify.config";
 
 export async function loader({ request }: Route.LoaderArgs) {
-  const callback = await shopify.auth.callback({
-    rawRequest: request,
-    rawResponse: new Response(),
-  });
+  try {
+    const callback = await shopify.auth.callback({
+      rawRequest: request,
+    });
 
-  const cookie = await getSession(request.headers.get("Cookie"));
-  cookie.set("session", callback.session);
+    const cookie = await getSession(request.headers.get("Cookie"));
+    cookie.set("session", callback.session);
 
-  return redirect("/", {
-    headers: {
-      "Set-Cookie": await commitSession(cookie),
-    },
-  });
+    return redirect("/", {
+      headers: {
+        "Set-Cookie": await commitSession(cookie),
+      },
+    });
+  } catch (error) {
+    console.error("Error during Shopify auth callback:", error);
+    return new Response("Internal Server Error", { status: 500 });
+  }
 }
