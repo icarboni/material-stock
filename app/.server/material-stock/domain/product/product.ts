@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 export const ProductSchema = z.object({
-  id: z.number(),
+  id: z.string(),
   name: z.string(),
-  price: z.number(),
+  price: z.string(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });
