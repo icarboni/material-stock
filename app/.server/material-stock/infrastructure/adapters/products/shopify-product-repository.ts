@@ -58,7 +58,7 @@ export class ShopifyGraphRepository implements ShopifyProductRepository {
       product.variants.nodes.map((variant) => ({
         id: variant.id,
         name: variant.displayName,
-        price: variant.price,
+        price: parseFloat(variant.price),
         createdAt: variant.createdAt,
         updatedAt: variant.updatedAt,
       }))

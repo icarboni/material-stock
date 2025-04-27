@@ -32,7 +32,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   }
 }
 
-export function ShopifyProducts({ loaderData }: Route.ComponentProps) {
+export default function ShopifyProducts({ loaderData }: Route.ComponentProps) {
   return (
     <div>
       <h1>Shopify Products</h1>
@@ -52,8 +52,8 @@ export function ShopifyProducts({ loaderData }: Route.ComponentProps) {
               <td>{product.id}</td>
               <td>{product.name}</td>
               <td>{product.price}</td>
-              <td>{new Date(product.createdAt).toISOString().split("T")[0]}</td>
-              <td>{new Date(product.updatedAt).toISOString().split("T")[0]}</td>
+              <td>{product.createdAt.split("T")[0]}</td>
+              <td>{product.updatedAt.split("T")[0]}</td>
             </tr>
           ))}
         </tbody>
