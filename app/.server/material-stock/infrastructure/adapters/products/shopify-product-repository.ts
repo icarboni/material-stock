@@ -35,6 +35,7 @@ export class ShopifyGraphRepository implements ShopifyProductRepository {
       nodes: { hasVariantsThatRequiresComponents: true },
     });
     const products = await res.data;
+    console.log("products", products);
     const mappedProducts = products.map((product) => ({
       id: product.id,
       name: product.title,
