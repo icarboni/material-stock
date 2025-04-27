@@ -9,3 +9,6 @@ export const ProductSchema = z.object({
 })
 
 export type Product = z.infer<typeof ProductSchema>;
+
+export const ProductsArraySchema = z.array(ProductSchema);
+export type ProductsArray = z.infer<typeof ProductsArraySchema>;

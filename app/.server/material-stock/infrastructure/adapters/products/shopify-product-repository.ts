@@ -1,29 +1,47 @@
-import { env } from "~/config";
-import type { Product } from "~/.server/material-stock/domain/product/product";
+import {
+  ProductsArraySchema,
+  type ProductsArray,
+} from "~/.server/material-stock/domain/product/product";
 import type { ShopifyProductRepository } from "~/.server/material-stock/domain/product/shopify-product-repository";
+import shopify from "~/.server/shopify.config";
+import type { Session } from "@shopify/shopify-api";
 
 export class ShopifyGraphRepository implements ShopifyProductRepository {
-  async getProducts(): Promise<Product[]> {
-    const res = await fetch(`${env.SHOPIFY.API_URL}`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-Shopify-Access-Token": env.SHOPIFY.ACCESS_TOKEN ?? "",
-      },
-      body: JSON.stringify({
-        query: `
-          {
-              products(first: 100) {
-                  nodes {
-                      id
-                      title
-                      hasVariantsThatRequiresComponents
-                  }
-              }
-          }
-        `,
-      }),
+  async getProducts(session: Session): Promise<ProductsArray> {
+    // const res = await fetch(`${env.SHOPIFY.API_URL}`, {
+    //   method: "POST",
+    //   headers: {
+    //     "Content-Type": "application/json",
+    //     "X-Shopify-Access-Token": env.SHOPIFY.ACCESS_TOKEN ?? "",
+    //   },
+    //   body: JSON.stringify({
+    //     query: `
+    //       {
+    //           products(first: 100) {
+    //               nodes {
+    //                   id
+    //                   title
+    //                   hasVariantsThatRequiresComponents
+    //               }
+    //           }
+    //       }
+    //     `,
+    //   }),
+    // });
+    // return [];
+
+    const res = await shopify.rest.Product.all({
+      session,
+      nodes: { hasVariantsThatRequiresComponents: true },
     });
-    return [];
+    const products = await res.data;
+    const mappedProducts = products.map((product) => ({
+      id: product.id,
+      name: product.title,
+      price: 2,
+      createdAt: product.created_at,
+      updatedAt: product.updated_at,
+    }));
+    return ProductsArraySchema.parse(mappedProducts);
   }
 }

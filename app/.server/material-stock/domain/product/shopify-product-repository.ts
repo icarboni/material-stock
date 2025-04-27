@@ -1,5 +1,6 @@
-import type { Product } from "./product";
+import type { Session } from "@shopify/shopify-api";
+import type { ProductsArray } from "./product";
 
 export abstract class ShopifyProductRepository {
-    abstract getProducts(): Promise<Product[]>;
+  abstract getProducts(session: Session): Promise<ProductsArray>;
 }
