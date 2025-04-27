@@ -21,15 +21,7 @@ export async function loader({ request }: Route.LoaderArgs) {
       },
     });
   } catch (error) {
-    if (error instanceof CookieNotFound) {
-      return await shopify.auth.begin({
-        shop: shopify.utils.sanitizeShop(env.SHOPIFY.SHOP!, true) || "",
-        callbackPath: "/api/auth/callback",
-        isOnline: false,
-        rawRequest: request,
-      });
-    }
     console.error("Error during Shopify auth callback:", error);
-    return new Response("Internal Server Error", { status: 500 });
+    return new Response("Internal Server Error" + error, { status: 500 });
   }
 }
