@@ -4,8 +4,8 @@ export const ProductSchema = z.object({
   id: z.number(),
   name: z.string(),
   price: z.number(),
-  createdAt: z.string().datetime(),
-  updatedAt: z.string().datetime(),
+  createdAt: z.string(),
+  updatedAt: z.string(),
 });
 
 export type Product = z.infer<typeof ProductSchema>;
