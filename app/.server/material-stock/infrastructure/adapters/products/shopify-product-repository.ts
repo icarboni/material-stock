@@ -8,41 +8,62 @@ import type { Session } from "@shopify/shopify-api";
 
 export class ShopifyGraphRepository implements ShopifyProductRepository {
   async getProducts(session: Session): Promise<ProductsArray> {
-    // const res = await fetch(`${env.SHOPIFY.API_URL}`, {
-    //   method: "POST",
-    //   headers: {
-    //     "Content-Type": "application/json",
-    //     "X-Shopify-Access-Token": env.SHOPIFY.ACCESS_TOKEN ?? "",
-    //   },
-    //   body: JSON.stringify({
-    //     query: `
-    //       {
-    //           products(first: 100) {
-    //               nodes {
-    //                   id
-    //                   title
-    //                   hasVariantsThatRequiresComponents
-    //               }
-    //           }
-    //       }
-    //     `,
-    //   }),
-    // });
-    // return [];
+    const client = new shopify.clients.Graphql({ session });
 
-    const res = await shopify.rest.Variant.all({
-      session,
-      nodes: { hasVariantsThatRequiresComponents: true },
+    const query = `
+      query GetProductsAndVariants {
+        products(first: 100) {
+          nodes {
+            id
+            title
+            variants(first: 10) {
+              nodes {
+                id
+                displayName
+                price
+                createdAt
+                updatedAt
+              }
+            }
+          }
+        }
+      }
+    `;
+
+    const { body } = await client.query<{
+      data: {
+        products: {
+          nodes: {
+            id: string;
+            title: string;
+            variants: {
+              nodes: {
+                id: string;
+                displayName: string;
+                price: string;
+                createdAt: string;
+                updatedAt: string;
+              }[];
+            };
+          }[];
+        };
+      };
+    }>({
+      data: { query },
     });
-    const products = await res.data;
-    console.log("products", products);
-    const mappedProducts = products.map((product) => ({
-      id: product.id,
-      name: product.title,
-      price: product.price,
-      createdAt: product.created_at,
-      updatedAt: product.updated_at,
-    }));
-    return ProductsArraySchema.parse(mappedProducts);
+
+    const products = body.data.products.nodes;
+
+    const variants = products.flatMap((product) =>
+      product.variants.nodes.map((variant) => ({
+        id: variant.id,
+        name: variant.displayName,
+        price: variant.price,
+        createdAt: variant.createdAt,
+        updatedAt: variant.updatedAt,
+      }))
+    );
+
+    return ProductsArraySchema.parse(variants);
   }
 }
