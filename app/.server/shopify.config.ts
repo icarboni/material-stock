@@ -1,0 +1,24 @@
+import "@shopify/shopify-api/adapters/web-api";
+import { LATEST_API_VERSION, shopifyApi } from "@shopify/shopify-api";
+import { env } from "../config";
+import { restResources } from "@shopify/shopify-api/rest/admin/2025-04";
+
+const shopify = shopifyApi({
+  apiKey: env.SHOPIFY.CLIENT_KEY || "",
+  apiSecretKey: env.SHOPIFY.API_SECRET_KEY || "",
+  hostName: env.SHOPIFY.HOST_NAME || "localhost:5173",
+  appUrl: env.SHOPIFY.APP_API_URL || "http://localhost:5173",
+  scopes: [
+    "read_products",
+    "write_products",
+    "read_orders",
+    "write_orders",
+    "read_own_subscription_contracts",
+    "write_own_subscription_contracts",
+  ],
+  isEmbeddedApp: false,
+  apiVersion: LATEST_API_VERSION,
+  restResources,
+});
+
+export default shopify;
