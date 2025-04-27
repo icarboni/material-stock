@@ -1,5 +1,9 @@
 import "@shopify/shopify-api/adapters/web-api";
-import { LATEST_API_VERSION, shopifyApi } from "@shopify/shopify-api";
+import {
+  LATEST_API_VERSION,
+  LogSeverity,
+  shopifyApi,
+} from "@shopify/shopify-api";
 import { env } from "../config";
 import { restResources } from "@shopify/shopify-api/rest/admin/2025-04";
 
@@ -19,6 +23,9 @@ const shopify = shopifyApi({
   isEmbeddedApp: false,
   apiVersion: LATEST_API_VERSION,
   restResources,
+  logger: {
+    level: LogSeverity.Debug,
+  },
 });
 
 export default shopify;

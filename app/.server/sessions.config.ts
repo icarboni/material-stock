@@ -25,7 +25,7 @@ const { getSession, commitSession, destroySession } =
       httpOnly: true,
       maxAge: 60,
       path: "/",
-      sameSite: "lax",
+      sameSite: "none",
       secrets: ["s3cret1"],
       secure: true,
     },
