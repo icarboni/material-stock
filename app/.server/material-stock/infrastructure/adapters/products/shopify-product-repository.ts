@@ -30,7 +30,7 @@ export class ShopifyGraphRepository implements ShopifyProductRepository {
     // });
     // return [];
 
-    const res = await shopify.rest.Product.all({
+    const res = await shopify.rest.Variant.all({
       session,
       nodes: { hasVariantsThatRequiresComponents: true },
     });
@@ -39,7 +39,7 @@ export class ShopifyGraphRepository implements ShopifyProductRepository {
     const mappedProducts = products.map((product) => ({
       id: product.id,
       name: product.title,
-      price: 2,
+      price: product.price,
       createdAt: product.created_at,
       updatedAt: product.updated_at,
     }));
