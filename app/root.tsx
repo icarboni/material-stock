@@ -9,6 +9,39 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
+import { Session } from "@shopify/shopify-api";
+import { env } from "./config";
+import { commitSession, getSession } from "./.server/sessions.config";
+import { redirect } from "react-router";
+
+export async function loader({ request }: Route.LoaderArgs) {
+
+  const cookieHeader = request.headers.get("Cookie");
+ 
+  const cookie = await getSession(cookieHeader);
+
+  if (cookie.has("session")) {
+    return new Response(null, { status: 200 });
+  }
+
+  const session = new Session({
+    id: `offline_pink-stardust-test`,
+    shop: "pink-stardust-test.myshopify.com",
+    state: "some-state",
+    isOnline: false,
+    scope: "read_products", // match your app's scope
+    accessToken: env.SHOPIFY.ACCESS_TOKEN,
+    expires: undefined, // set if you have an expiry
+  });
+  cookie.set("session", session);
+
+  console.log("Session created:", session);
+      return redirect("/", {
+        headers: {
+          "Set-Cookie": await commitSession(cookie),
+        },
+      });
+}
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
