@@ -18,9 +18,6 @@ COPY ../app app/
 # Install app dependencies
 RUN npm install --include=dev
 
-# Build app
-RUN node --run build
-
 # Start app
 EXPOSE 3000
 ENTRYPOINT [ "/app/entrypoint.sh" ]

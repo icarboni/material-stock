@@ -1,7 +1,12 @@
 # Welcome to Material Stock
 
-To try and test the app in a dev enviroment, run
+## Testing the Application in a Development Environment
 
-docker build -t material-stock -f docker/Dockerfile .
+Follow these steps to test the application:
 
-and th
+1. Navigate to the `Docker` folder in the project directory.
+2. Start the Docker containers by running the following command:
+   ```bash
+   docker compose up -d
+   ```
+3. Verify that the `.env` file is located in the root folder and contains all the required environment variables.

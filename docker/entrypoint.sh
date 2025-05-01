@@ -7,7 +7,7 @@ else
   echo "Skipping migrations. MIGRATE_DB not set"
 fi
 
-npm run build
+node --run build
 
 echo "Starting server"
-npm run start
+node --run start
