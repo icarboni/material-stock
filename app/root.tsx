@@ -1,4 +1,5 @@
 import {
+  data,
   isRouteErrorResponse,
   Links,
   Meta,
@@ -13,15 +14,25 @@ import { Session } from "@shopify/shopify-api";
 import { env } from "./config";
 import { commitSession, getSession } from "./.server/sessions.config";
 import { redirect } from "react-router";
+import { getToast } from "remix-toast";
+import { Bounce, ToastContainer, toast as notify } from "react-toastify";
+import Navbar from "./_shared/layout/Navbar";
+import Sidebar from "./_shared/layout/Sidebar";
+import "./styles/table.css";
+import "./styles/button.css";
+import "./styles/modal.css";
+import "./styles/input.css";
+import { useEffect } from "react";
+import { showToast } from "./_shared/utils/toast";
 
 export async function loader({ request }: Route.LoaderArgs) {
-
   const cookieHeader = request.headers.get("Cookie");
- 
+
   const cookie = await getSession(cookieHeader);
+  const { toast, headers } = await getToast(request);
 
   if (cookie.has("session")) {
-    return new Response(null, { status: 200 });
+    return data({ toast }, { headers });
   }
 
   const session = new Session({
@@ -36,11 +47,12 @@ export async function loader({ request }: Route.LoaderArgs) {
   cookie.set("session", session);
 
   console.log("Session created:", session);
-      return redirect("/", {
-        headers: {
-          "Set-Cookie": await commitSession(cookie),
-        },
-      });
+
+  return redirect("/", {
+    headers: {
+      "Set-Cookie": await commitSession(cookie),
+    },
+  });
 }
 
 export const links: Route.LinksFunction = () => [
@@ -66,7 +78,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
+        {/* <div className="min-h-screen bg-gray-50 font-sans">
+          <Navbar />
+          <div className="flex">
+            <Sidebar />
+            <main
+              className={
+                "w-full min-h-[calc(100vh-64px)] bg-gray-50 transition-all duration-300 ease-in-out ml-0 md:ml-64 p-4 md:p-8"
+              }
+            >
+              {children}
+            </main>
+          </div>
+        </div> */}
         {children}
+        <ToastContainer position="top-right" autoClose={2500} />
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -74,7 +100,15 @@ export function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function App() {
+export default function App({ loaderData }: Route.ComponentProps) {
+  const { toast } = loaderData;
+
+  useEffect(() => {
+    if (toast) {
+      showToast(toast.message, { type: toast.type });
+    }
+  }, [toast]);
+
   return <Outlet />;
 }
 

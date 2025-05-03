@@ -6,8 +6,8 @@ import { injectable } from "inversify";
 @injectable()
 export class PrismaProductRepository implements ProductRepository {
     async getProducts(): Promise<Product[]> {
-        const product = await db.product.findMany();
-        const parsedProduct = product.map((product) => (
+        const products = await db.product.findMany();
+        const parsedProduct = products.map((product) => (
             ProductSchema.parse(product)
         ));
         return parsedProduct;

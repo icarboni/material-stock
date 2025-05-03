@@ -5,11 +5,25 @@ import { ShopifyGraphRepository } from "./material-stock/infrastructure/adapters
 import { PrismaProductRepository } from "./material-stock/infrastructure/database/repositories/product/prisma-product-repository";
 import { PrismaCategoryRepository } from "./material-stock/infrastructure/database/repositories/category/prisma-category-repository";
 import { ShopifyProductRepository } from "./material-stock/domain/product/shopify-product-repository";
+import { RawMaterialRepository } from "./material-stock/domain/raw-material/raw-material-repository";
+import { PrismaRawMaterialRepository } from "./material-stock/infrastructure/database/repositories/raw-material/prisma-raw-material-repository";
+import { RawMaterialCreator } from "./material-stock/application/raw-material/material-creator";
+import { RawMaterialSearcher } from "./material-stock/application/raw-material/material-searcher";
+import { ProductSearcher } from "./material-stock/application/product/product-searcher";
+import { CategorySearcher } from "./material-stock/application/category/category-searcher";
 
 const container = new Container();
 
 container.bind(ProductRepository).to(PrismaProductRepository);
 container.bind(CategoryRepository).to(PrismaCategoryRepository);
 container.bind(ShopifyProductRepository).to(ShopifyGraphRepository);
+container.bind(RawMaterialRepository).to(PrismaRawMaterialRepository);
+
+container.bind(ProductSearcher).toSelf();
+
+container.bind(RawMaterialSearcher).toSelf();
+container.bind(RawMaterialCreator).toSelf();
+
+container.bind(CategorySearcher).toSelf();
 
 export { container };

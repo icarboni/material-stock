@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { ProductMother } from "../../infrastructure/database/repositories/product/testing/product-mother";
 import { ProductSearcher } from "./product-searcher";
 import { ProductRepository } from "../../domain/product/product-repository";
-import { InMemoryProductRepository } from "../../infrastructure/database/repositories/product/in-memory-product-repository";
+import { InMemoryProductRepository } from "../../infrastructure/database/repositories/product/testing/in-memory-product-repository";
 
 describe("ProductSearcher", () => {
   let productRepository: ProductRepository;

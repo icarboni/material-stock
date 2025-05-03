@@ -1,0 +1,29 @@
+@import "tailwindcss";
+
+.table-ui {
+  @apply w-full text-sm text-left rtl:text-right text-gray-500;
+}
+
+.table-ui thead {
+    @apply text-xs text-gray-700 uppercase bg-gray-50;
+}
+
+.table-ui th {
+  @apply px-6 py-3;
+}
+
+.table-ui tbody tr:first-child {
+    @apply bg-white border-b  border-gray-200 hover:bg-gray-50;
+}
+
+.table-ui tbody tr {
+    @apply bg-white border-b border-gray-200 hover:bg-gray-50;
+}
+
+.table-ui tbody th {
+  @apply px-6 py-4 font-medium text-gray-900 whitespace-nowrap;
+}
+
+.table-ui td {
+  @apply px-6 py-4;
+}

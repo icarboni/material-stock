@@ -1,0 +1,14 @@
+@import "tailwindcss";
+@import "../app.css";
+
+.modal-overlay{
+    @apply fixed inset-0 bg-zinc-500/50 transition-opacity duration-300 ease-out cursor-default;
+}
+
+.modal-container {
+    @apply relative w-full max-w-2xl rounded-lg bg-white p-7 shadow-lg z-modal;
+}
+
+.modal-close-button {
+    @apply absolute top-3 right-3 text-2xl;
+}
