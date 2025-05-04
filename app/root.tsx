@@ -15,7 +15,7 @@ import { env } from "./config";
 import { commitSession, getSession } from "./.server/sessions.config";
 import { redirect } from "react-router";
 import { getToast } from "remix-toast";
-import { Bounce, ToastContainer, toast as notify } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import Navbar from "./_shared/layout/Navbar";
 import Sidebar from "./_shared/layout/Sidebar";
 import "./styles/table.css";
@@ -24,6 +24,7 @@ import "./styles/modal.css";
 import "./styles/input.css";
 import { useEffect } from "react";
 import { showToast } from "./_shared/utils/toast";
+import toastStyles from "react-toastify/dist/ReactToastify.css?url";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie");
@@ -66,6 +67,7 @@ export const links: Route.LinksFunction = () => [
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
   },
+  { rel: "stylesheet", href: toastStyles },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -78,7 +80,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        {/* <div className="min-h-screen bg-gray-50 font-sans">
+        <div className="min-h-screen bg-gray-50 font-sans">
           <Navbar />
           <div className="flex">
             <Sidebar />
@@ -90,8 +92,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               {children}
             </main>
           </div>
-        </div> */}
-        {children}
+        </div>
         <ToastContainer position="top-right" autoClose={2500} />
         <ScrollRestoration />
         <Scripts />
