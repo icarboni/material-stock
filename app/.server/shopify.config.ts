@@ -19,6 +19,7 @@ const shopify = shopifyApi({
     "write_orders",
     "read_own_subscription_contracts",
     "write_own_subscription_contracts",
+    "read_customers",
   ],
   isEmbeddedApp: false,
   apiVersion: LATEST_API_VERSION,

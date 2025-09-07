@@ -42,7 +42,15 @@ export async function loader({ request }: Route.LoaderArgs) {
       shop: "pink-stardust-test.myshopify.com",
       state: "some-state",
       isOnline: false,
-      scope: "read_products", // match your app's scope
+      scopes: [
+        "read_products",
+        "write_products",
+        "read_orders",
+        "write_orders",
+        "read_own_subscription_contracts",
+        "write_own_subscription_contracts",
+        "read_customers",
+      ],
       accessToken: env.SHOPIFY.ACCESS_TOKEN,
       expires: undefined, // set if you have an expiry
     });
@@ -104,7 +112,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
-  const { toast } = loaderData;
+  const { toast } = loaderData || {};
 
   useEffect(() => {
     if (toast) {
