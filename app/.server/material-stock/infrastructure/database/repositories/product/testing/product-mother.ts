@@ -10,7 +10,6 @@ export class ProductMother {
     return ProductSchema.parse({
       id: faker.string.uuid(),
       name: faker.commerce.productName(),
-      price: parseFloat(faker.commerce.price()),
       createdAt: faker.date.recent().toISOString(),
       updatedAt: faker.date.recent().toISOString(),
     });
@@ -20,7 +19,6 @@ export class ProductMother {
     return ProductSchema.parse({
       id: productId,
       name: faker.commerce.productName(),
-      price: parseFloat(faker.commerce.price()),
       createdAt: faker.date.recent().toISOString(),
       updatedAt: faker.date.recent().toISOString(),
     });

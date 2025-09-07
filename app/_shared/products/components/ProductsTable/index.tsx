@@ -1,15 +1,16 @@
-import type { Product } from "~/.server/material-stock/domain/product/product";
 import useProductsTable from "./hooks";
 import { flexRender } from "@tanstack/react-table";
 import { ChevronUp } from "lucide-react";
+import type { ProductWithVariants } from "~/.server/material-stock/domain/product/product-with-variants";
 
 interface ProductsTableProps {
-  data: Product[];
+  data: ProductWithVariants[];
 }
 
 export default function ProductsTable( { data } : ProductsTableProps ) {
 
   const tableInstance = useProductsTable(data);
+  console.log(data)
 
   return (
     <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
@@ -53,13 +54,23 @@ export default function ProductsTable( { data } : ProductsTableProps ) {
         <tbody>
           {tableInstance.getRowModel().rows.map((row) => (
             <tr key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                return (
-                  <td key={cell.id}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                );
-              })}
+              {row.getVisibleCells().map((cell) => (
+                <td key={cell.id}>
+                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                </td>
+              ))}
+              {row.subRows.map((subRow) => (
+                <tr key={subRow.id}>
+                  {subRow.getVisibleCells().map((cell) => (
+                    <td key={cell.id}>
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              ))}
             </tr>
           ))}
         </tbody>

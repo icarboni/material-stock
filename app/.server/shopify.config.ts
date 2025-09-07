@@ -5,7 +5,7 @@ import {
   shopifyApi,
 } from "@shopify/shopify-api";
 import { env } from "../config";
-import { restResources } from "@shopify/shopify-api/rest/admin/2025-04";
+import { restResources } from "@shopify/shopify-api/rest/admin/2025-07";
 
 const shopify = shopifyApi({
   apiKey: env.SHOPIFY.CLIENT_KEY || "",

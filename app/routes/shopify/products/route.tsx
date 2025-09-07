@@ -41,7 +41,6 @@ export default function ShopifyProducts({ loaderData }: Route.ComponentProps) {
           <tr>
             <th>Product ID</th>
             <th>Name</th>
-            <th>Price</th>
             <th>Created At</th>
             <th>Updated At</th>
           </tr>
@@ -51,7 +50,6 @@ export default function ShopifyProducts({ loaderData }: Route.ComponentProps) {
             <tr key={product.id}>
               <td>{product.id}</td>
               <td>{product.name}</td>
-              <td>{product.price}</td>
               <td>{product.createdAt.split("T")[0]}</td>
               <td>{product.updatedAt.split("T")[0]}</td>
             </tr>
