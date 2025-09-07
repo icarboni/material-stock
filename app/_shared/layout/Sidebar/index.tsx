@@ -75,7 +75,7 @@ const Sidebar: React.FC = () => {
               icon={<ShoppingCart size={18} />}
               label="Orders"
             />
-            <NavItem to="/orders/labels" icon={<Printer size={18} />} label="Labels" />
+            <NavItem to="/labels" icon={<Printer size={18} />} label="Labels" />
           </>
 
           <div className="px-4 mt-6 mb-2">

@@ -48,7 +48,6 @@ export class ShopifyOrderGraphRepository implements ShopifyOrderRepository {
     if (!orders) {
       return [];
     }
-    console.log("orders", orders);
 
     const variants = orders.flatMap((order: any) => ({
       id: order.id,
