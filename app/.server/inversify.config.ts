@@ -17,6 +17,9 @@ import { PrismaVariantRepository } from "./material-stock/infrastructure/databas
 import { OrderSearcher } from "./material-stock/application/order/order-searcher";
 import { ShopifyOrderRepository } from "./material-stock/domain/order/order-repository";
 import { ShopifyOrderGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-repository";
+import { CalendarRepository } from "./material-stock/domain/calendar/calendar-repository";
+import { PrismaCalendarRepository } from "./material-stock/infrastructure/database/repositories/calendar/prisma-calendar-repository";
+import { CalendarService } from "./material-stock/application/calendar/calendar-service";
 
 const container = new Container();
 
@@ -36,5 +39,8 @@ container.bind(CategorySearcher).toSelf();
 
 container.bind(ShopifyOrderRepository).to(ShopifyOrderGraphRepository);
 container.bind(OrderSearcher).toSelf();
+
+container.bind(CalendarRepository).to(PrismaCalendarRepository);
+container.bind(CalendarService).toSelf();
 
 export { container };

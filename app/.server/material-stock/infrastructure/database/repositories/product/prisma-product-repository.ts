@@ -8,7 +8,7 @@ import type { ProductWithVariants } from "~/.server/material-stock/domain/produc
 export class PrismaProductRepository implements ProductRepository {
     async getProducts(): Promise<Product[]> {
         const products = await db.product.findMany();
-        const parsedProduct = products.map((product) => (
+        const parsedProduct = products.map((product: Product) => (
             ProductSchema.parse(product)
         ));
         return parsedProduct;

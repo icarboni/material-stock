@@ -8,6 +8,7 @@ import {
   FileText,
   BarChart3,
   Printer,
+  Calendar,
 } from "lucide-react";
 import { NavLink } from "react-router";
 
@@ -76,6 +77,11 @@ const Sidebar: React.FC = () => {
               label="Orders"
             />
             <NavItem to="/labels" icon={<Printer size={18} />} label="Labels" />
+            <NavItem
+              to="/calendars"
+              icon={<Calendar size={18} />}
+              label="Calendars"
+            />
           </>
 
           <div className="px-4 mt-6 mb-2">
