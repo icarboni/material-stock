@@ -78,7 +78,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
         <Links />
       </head>
       <body>
-        {/* <div className="min-h-screen bg-gray-50 font-sans">
+        <div className="min-h-screen bg-gray-50 font-sans">
           <Navbar />
           <div className="flex">
             <Sidebar />
@@ -90,8 +90,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               {children}
             </main>
           </div>
-        </div> */}
-        {children}
+        </div> 
         <ToastContainer position="top-right" autoClose={2500} />
         <ScrollRestoration />
         <Scripts />
