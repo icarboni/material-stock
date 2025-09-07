@@ -19,6 +19,23 @@ enum CategoryTag {
   PRODUCT
 }
 
+enum Device {
+  Book
+  Paper
+  Kindle
+  KLB
+}
+
+enum LockType {
+  Button
+  Ribbon
+}
+
+enum ProductCount {
+  TWELVE
+  TWENTY_FOUR
+}
+
 model Product {
   id         String      @id
   name       String
@@ -90,4 +107,18 @@ model ProductMaterials {
 
   @@index([id])
   @@map("product_materials")
+}
+
+model Calendar {
+  id            String      @id @default(uuid())
+  customerName  String
+  device        Device
+  lockType      LockType
+  productCount  ProductCount
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([id])
+  @@index([customerName])
+  @@map("calendars")
 }
