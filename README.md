@@ -2,7 +2,7 @@
 
 A comprehensive material and product stock management system built with modern web technologies, featuring Shopify integration and a clean domain-driven architecture.
 
-## 🚀 Project Overview
+## 🚀 Project Overview 
 
 Material Stock is a full-stack application designed to manage raw materials, products, and their relationships. It integrates with Shopify to synchronize product data and provides a complete inventory management solution.
 
