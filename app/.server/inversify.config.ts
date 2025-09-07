@@ -14,6 +14,9 @@ import { CategorySearcher } from "./material-stock/application/category/category
 import { ProductWithVariantsSearcher } from "./material-stock/application/product/product-with-variant-searcher";
 import { VariantRepository } from "./material-stock/domain/variant/variant-repository";
 import { PrismaVariantRepository } from "./material-stock/infrastructure/database/repositories/variant/prisma-variant-repository";
+import { OrderSearcher } from "./material-stock/application/order/order-searcher";
+import { ShopifyOrderRepository } from "./material-stock/domain/order/order-repository";
+import { ShopifyOrderGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-repository";
 
 const container = new Container();
 
@@ -30,5 +33,8 @@ container.bind(RawMaterialSearcher).toSelf();
 container.bind(RawMaterialCreator).toSelf();
 
 container.bind(CategorySearcher).toSelf();
+
+container.bind(ShopifyOrderRepository).to(ShopifyOrderGraphRepository);
+container.bind(OrderSearcher).toSelf();
 
 export { container };

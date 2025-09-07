@@ -6,9 +6,11 @@ const {
   VITE_SHOPIFY_ACCESS_TOKEN,
   VITE_APP_API_URL,
   VITE_SHOPIFY_SHOP,
+  NODE_ENV,
 } = process.env;
 
 export const env = {
+  NODE_ENV: NODE_ENV || "development",
   SHOPIFY: {
     API_URL: VITE_SHOPIFY_API_URL,
     CLIENT_KEY: VITE_SHOPIFY_CLIENT_KEY,

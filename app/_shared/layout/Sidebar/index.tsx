@@ -7,6 +7,7 @@ import {
   Users,
   FileText,
   BarChart3,
+  Printer,
 } from "lucide-react";
 import { NavLink } from "react-router";
 
@@ -61,6 +62,20 @@ const Sidebar: React.FC = () => {
               icon={<BarChart3 size={18} />}
               label="Reports"
             />
+          </>
+
+          <>
+            <div className="px-4 mt-6 mb-2">
+              <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider">
+                Orders
+              </h3>
+            </div>
+            <NavItem
+              to="/orders"
+              icon={<ShoppingCart size={18} />}
+              label="Orders"
+            />
+            <NavItem to="/labels" icon={<Printer size={18} />} label="Labels" />
           </>
 
           <div className="px-4 mt-6 mb-2">

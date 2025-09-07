@@ -15,7 +15,7 @@ import { env } from "./config";
 import { commitSession, getSession } from "./.server/sessions.config";
 import { redirect } from "react-router";
 import { getToast } from "remix-toast";
-import { Bounce, ToastContainer, toast as notify } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import Navbar from "./_shared/layout/Navbar";
 import Sidebar from "./_shared/layout/Sidebar";
 import "./styles/table.css";
@@ -24,6 +24,7 @@ import "./styles/modal.css";
 import "./styles/input.css";
 import { useEffect } from "react";
 import { showToast } from "./_shared/utils/toast";
+import toastStyles from "react-toastify/dist/ReactToastify.css?url";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie");
@@ -35,24 +36,26 @@ export async function loader({ request }: Route.LoaderArgs) {
     return data({ toast }, { headers });
   }
 
-  const session = new Session({
-    id: `offline_pink-stardust-test`,
-    shop: "pink-stardust-test.myshopify.com",
-    state: "some-state",
-    isOnline: false,
-    scope: "read_products", // match your app's scope
-    accessToken: env.SHOPIFY.ACCESS_TOKEN,
-    expires: undefined, // set if you have an expiry
-  });
-  cookie.set("session", session);
+  if (env.NODE_ENV === "development") {
+    const session = new Session({
+      id: `offline_pink-stardust-test`,
+      shop: "pink-stardust-test.myshopify.com",
+      state: "some-state",
+      isOnline: false,
+      scope: "read_products", // match your app's scope
+      accessToken: env.SHOPIFY.ACCESS_TOKEN,
+      expires: undefined, // set if you have an expiry
+    });
+    cookie.set("session", session);
 
-  console.log("Session created:", session);
-
-  return redirect("/", {
-    headers: {
-      "Set-Cookie": await commitSession(cookie),
-    },
-  });
+    return redirect("/", {
+      headers: {
+        "Set-Cookie": await commitSession(cookie),
+      },
+    });
+  } else {
+    redirect("/api/auth");
+  }
 }
 
 export const links: Route.LinksFunction = () => [
@@ -66,6 +69,7 @@ export const links: Route.LinksFunction = () => [
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
   },
+  { rel: "stylesheet", href: toastStyles },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -90,7 +94,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               {children}
             </main>
           </div>
-        </div> 
+        </div>
         <ToastContainer position="top-right" autoClose={2500} />
         <ScrollRestoration />
         <Scripts />

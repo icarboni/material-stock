@@ -3,8 +3,9 @@ import { z } from "zod";
 export const ProductSchema = z.object({
   id: z.string(),
   name: z.string(),
-  createdAt: z.date(),
-  updatedAt: z.date(),
+  price: z.number(),
+  createdAt: z.date().or(z.string()),
+  updatedAt: z.date().or(z.string()),
 });
 
 export type Product = z.infer<typeof ProductSchema>;
