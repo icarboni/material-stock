@@ -30,32 +30,36 @@ export class ShopifyGraphRepository implements ShopifyProductRepository {
       }
     `;
 
-    const { body } = await client.query<{
-      data: {
-        products: {
-          nodes: {
-            id: string;
-            title: string;
-            variants: {
-              nodes: {
-                id: string;
-                displayName: string;
-                price: string;
-                createdAt: string;
-                updatedAt: string;
-              }[];
-            };
-          }[];
-        };
-      };
-    }>({
-      data: { query },
-    });
+    // const { body } = await client.query<{
+    //   data: {
+    //     products: {
+    //       nodes: {
+    //         id: string;
+    //         title: string;
+    //         variants: {
+    //           nodes: {
+    //             id: string;
+    //             displayName: string;
+    //             price: string;
+    //             createdAt: string;
+    //             updatedAt: string;
+    //           }[];
+    //         };
+    //       }[];
+    //     };
+    //   };
+    // }>({
+    //   data: { query },
+    // });
 
-    const products = body.data.products.nodes;
+    // const products = body.data.products.nodes;
 
-    const variants = products.flatMap((product) =>
-      product.variants.nodes.map((variant) => ({
+    const response = await client.request(query);
+
+    const products = response.data.products.nodes;
+
+    const variants = products.flatMap((product: any) =>
+      product.variants.nodes.map((variant: any) => ({
         id: variant.id,
         name: variant.displayName,
         price: parseFloat(variant.price),

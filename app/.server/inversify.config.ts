@@ -11,6 +11,9 @@ import { RawMaterialCreator } from "./material-stock/application/raw-material/ma
 import { RawMaterialSearcher } from "./material-stock/application/raw-material/material-searcher";
 import { ProductSearcher } from "./material-stock/application/product/product-searcher";
 import { CategorySearcher } from "./material-stock/application/category/category-searcher";
+import { OrderSearcher } from "./material-stock/application/order/order-searcher";
+import { ShopifyOrderRepository } from "./material-stock/domain/order/order-repository";
+import { ShopifyOrderGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-repository";
 
 const container = new Container();
 
@@ -25,5 +28,8 @@ container.bind(RawMaterialSearcher).toSelf();
 container.bind(RawMaterialCreator).toSelf();
 
 container.bind(CategorySearcher).toSelf();
+
+container.bind(ShopifyOrderRepository).to(ShopifyOrderGraphRepository);
+container.bind(OrderSearcher).toSelf();
 
 export { container };
