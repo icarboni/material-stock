@@ -10,60 +10,55 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { Session } from "@shopify/shopify-api";
-import { env } from "./config";
-import { commitSession, getSession } from "./.server/sessions.config";
+import { getSession } from "./.server/sessions.config";
 import { redirect } from "react-router";
-import { getToast } from "remix-toast";
-import { ToastContainer } from "react-toastify";
 import Navbar from "./_shared/layout/Navbar";
 import Sidebar from "./_shared/layout/Sidebar";
 import "./styles/table.css";
 import "./styles/button.css";
 import "./styles/modal.css";
-import "./styles/input.css";
-import { useEffect } from "react";
-import { showToast } from "./_shared/utils/toast";
-import toastStyles from "react-toastify/dist/ReactToastify.css?url";
+import "./styles/input.css";;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie");
 
   const cookie = await getSession(cookieHeader);
-  const { toast, headers } = await getToast(request);
+  console.log(cookie.get("session"));
+  // const { toast, headers } = await getToast(request);
 
   if (cookie.has("session")) {
-    return data({ toast }, { headers });
+    return null;
   }
+  console.log("redirecting to auth");
+  return redirect("/api/auth");
+  // if (env.NODE_ENV === "development") {
+  //   const session = new Session({
+  //     id: `offline_pink-stardust-test`,
+  //     shop: "pink-stardust-test.myshopify.com",
+  //     state: "some-state",
+  //     isOnline: false,
+  //     scopes: [
+  //       "read_products",
+  //       "write_products",
+  //       "read_orders",
+  //       "write_orders",
+  //       "read_own_subscription_contracts",
+  //       "write_own_subscription_contracts",
+  //       "read_customers",
+  //     ],
+  //     accessToken: env.SHOPIFY.ACCESS_TOKEN,
+  //     expires: undefined, // set if you have an expiry
+  //   });
+  //   cookie.set("session", session);
 
-  if (env.NODE_ENV === "development") {
-    const session = new Session({
-      id: `offline_pink-stardust-test`,
-      shop: "pink-stardust-test.myshopify.com",
-      state: "some-state",
-      isOnline: false,
-      scopes: [
-        "read_products",
-        "write_products",
-        "read_orders",
-        "write_orders",
-        "read_own_subscription_contracts",
-        "write_own_subscription_contracts",
-        "read_customers",
-      ],
-      accessToken: env.SHOPIFY.ACCESS_TOKEN,
-      expires: undefined, // set if you have an expiry
-    });
-    cookie.set("session", session);
-
-    return redirect("/", {
-      headers: {
-        "Set-Cookie": await commitSession(cookie),
-      },
-    });
-  } else {
-    redirect("/api/auth");
-  }
+  //   return redirect("/", {
+  //     headers: {
+  //       "Set-Cookie": await commitSession(cookie),
+  //     },
+  //   });
+  // } else {
+  //   redirect("/api/auth");
+  // }
 }
 
 export const links: Route.LinksFunction = () => [
@@ -77,7 +72,7 @@ export const links: Route.LinksFunction = () => [
     rel: "stylesheet",
     href: "https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap",
   },
-  { rel: "stylesheet", href: toastStyles },
+  // { rel: "stylesheet", href: toastStyles },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -103,7 +98,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </main>
           </div>
         </div>
-        <ToastContainer position="top-right" autoClose={2500} />
+        {/* <ToastContainer position="top-right" autoClose={2500} /> */}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -112,13 +107,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
-  const { toast } = loaderData || {};
+  // const { toast } = loaderData || {};
 
-  useEffect(() => {
-    if (toast) {
-      showToast(toast.message, { type: toast.type });
-    }
-  }, [toast]);
+  // useEffect(() => {
+  //   if (toast) {
+  //     showToast(toast.message, { type: toast.type });
+  //   }
+  // }, [toast]);
 
   return <Outlet />;
 }

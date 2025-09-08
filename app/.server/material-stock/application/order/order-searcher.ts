@@ -10,8 +10,8 @@ export class OrderSearcher {
     private readonly orderRepository: ShopifyOrderRepository
   ) {}
 
-  async search(session: Session): Promise<Order[]> {
-    const orders = await this.orderRepository.getOrders(session);
+  async search(session: Session, month?: string): Promise<Order[]> {
+    const orders = await this.orderRepository.getOrders(session, month);
     return orders;
   }
 }

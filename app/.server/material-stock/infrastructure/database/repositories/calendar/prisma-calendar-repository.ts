@@ -98,12 +98,14 @@ export class PrismaCalendarRepository implements CalendarRepository {
     device: Record<string, number>;
     lockType: Record<string, number>;
     productCount: Record<string, number>;
+    combinations: Record<string, number>;
   }> {
     const calendars = await db.calendar.findMany();
     
     const deviceCount: Record<string, number> = {};
     const lockTypeCount: Record<string, number> = {};
     const productCount: Record<string, number> = {};
+    const combinationCount: Record<string, number> = {};
 
     calendars.forEach((calendar: Calendar) => {
       // Count by device
@@ -115,12 +117,17 @@ export class PrismaCalendarRepository implements CalendarRepository {
       // Count by product count (convert from DB enum to display format)
       const displayCount = mapProductCountFromDb(calendar.productCount === "12" ? "TWELVE" : "TWENTY_FOUR");
       productCount[displayCount] = (productCount[displayCount] || 0) + 1;
+
+      // Count combinations: Device + LockType + ProductCount
+      const combination = `${calendar.device} + ${calendar.lockType} + ${displayCount} products`;
+      combinationCount[combination] = (combinationCount[combination] || 0) + 1;
     });
 
     return {
       device: deviceCount,
       lockType: lockTypeCount,
       productCount: productCount,
+      combinations: combinationCount,
     };
   }
 

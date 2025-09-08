@@ -24,11 +24,11 @@ const { getSession, commitSession, destroySession } =
       //
       // expires: new Date(Date.now() + 60_000),
       httpOnly: true,
-      maxAge: 60,
+      maxAge: 60 * 60 * 24 * 7, // 7 days in seconds
       path: "/",
-      sameSite: "none",
+      sameSite: "lax", // Changed from "none" to "lax" for better compatibility
       secrets: ["s3cret1"],
-      secure: true,
+      secure: env.NODE_ENV !== "development", // Only secure in production
     },
   });
 
