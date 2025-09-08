@@ -15,7 +15,7 @@ Material Stock is a full-stack application designed to manage raw materials, pro
 - **TypeScript** - Type-safe JavaScript development
 - **Vite** - Fast build tool and development server
 - **TailwindCSS 4** - Utility-first CSS framework
-- **Tailwind Animate CSS** - Animation utilities
+- **Tailwind Animate CSS** - Animation utilities 
 
 ### UI Components & Libraries
 
