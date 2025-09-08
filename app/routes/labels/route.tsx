@@ -5,6 +5,7 @@ import { container } from "~/.server/inversify.config";
 import { OrderSearcher } from "~/.server/material-stock/application/order/order-searcher";
 import { destroySession, getSession } from "~/.server/sessions.config";
 import OrdersSelectionTable from "~/_shared/orders/components/OrdersSelectionTable";
+import MonthSelector from "~/_shared/orders/components/MonthSelector";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await getSession(request.headers.get("Cookie"));
@@ -20,9 +21,19 @@ export async function loader({ request }: Route.LoaderArgs) {
       },
     });
   }
+
+  // Get month parameter from URL search params
+  const url = new URL(request.url);
+  const monthParam = url.searchParams.get("month");
+  
+  // Default to current month if no month specified
+  const currentDate = new Date();
+  const defaultMonth = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+  const selectedMonth = monthParam || defaultMonth;
+
   const app = container.get<OrderSearcher>(OrderSearcher);
-  const orders = app.search(shopifySession);
-  return orders;
+  const orders = await app.search(shopifySession, selectedMonth);
+  return { orders, selectedMonth };
 }
 
 export default function Labels({ loaderData }: Route.ComponentProps) {
@@ -42,7 +53,8 @@ export default function Labels({ loaderData }: Route.ComponentProps) {
                 Select orders to generate 5x3cm shipping labels in PDF format
               </p>
             </div>
-            <OrdersSelectionTable data={resolvedData} />
+            <MonthSelector selectedMonth={resolvedData.selectedMonth} />
+            <OrdersSelectionTable data={resolvedData.orders} />
           </div>
         )}
       </Await>

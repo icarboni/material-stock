@@ -11,5 +11,6 @@ export abstract class CalendarRepository {
     device: Record<string, number>;
     lockType: Record<string, number>;
     productCount: Record<string, number>;
+    combinations: Record<string, number>;
   }>;
 }

@@ -44,9 +44,9 @@ const useOrdersSelectionTable = (
         enableHiding: false,
       },
       {
-        id: "id",
-        header: "ID",
-        accessorFn: (row: Order) => row?.id,
+        id: "orderNumber",
+        header: "Order Number",
+        accessorFn: (row: Order) => row?.orderNumber,
       },
       {
         id: "customer",
@@ -63,9 +63,21 @@ const useOrdersSelectionTable = (
           " " +
           row?.shippingAddress.city +
           " " +
+          row?.shippingAddress.province +
+          " " +
           row?.shippingAddress.country +
           " " +
           row?.shippingAddress.zip,
+      },
+      {
+        id: "notes",
+        header: "Notes",
+        accessorFn: (row: Order) => row?.notes,
+      },
+      {
+        id: "app",
+        header: "App",
+        accessorFn: (row: Order) => row?.app,
       },
       {
         id: "createdAt",

@@ -2,6 +2,8 @@ import { z } from "zod";
 
 export const OrderSchema = z.object({
   id: z.string(),
+  orderNumber: z.string(),
+  app: z.string(),
   customer: z.object({
     id: z.string(),
     displayName: z.string(),
@@ -11,9 +13,11 @@ export const OrderSchema = z.object({
     address1: z.string(),
     address2: z.string().optional(),
     city: z.string(),
+    province: z.string(),
     country: z.string(),
     zip: z.string(),
   }),
+  notes: z.string().optional(),
   createdAt: z.date().or(z.string()),
 });
 

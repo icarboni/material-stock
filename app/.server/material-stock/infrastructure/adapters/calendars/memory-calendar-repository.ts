@@ -62,10 +62,12 @@ export class MemoryCalendarRepository implements CalendarRepository {
     device: Record<string, number>;
     lockType: Record<string, number>;
     productCount: Record<string, number>;
+    combinations: Record<string, number>;
   }> {
     const deviceCount: Record<string, number> = {};
     const lockTypeCount: Record<string, number> = {};
     const productCount: Record<string, number> = {};
+    const combinationCount: Record<string, number> = {};
 
     this.calendars.forEach(calendar => {
       // Count by device
@@ -76,12 +78,17 @@ export class MemoryCalendarRepository implements CalendarRepository {
       
       // Count by product count
       productCount[calendar.productCount] = (productCount[calendar.productCount] || 0) + 1;
+
+      // Count combinations: Device + LockType + ProductCount
+      const combination = `${calendar.device} + ${calendar.lockType} + ${calendar.productCount} products`;
+      combinationCount[combination] = (combinationCount[combination] || 0) + 1;
     });
 
     return {
       device: deviceCount,
       lockType: lockTypeCount,
       productCount: productCount,
+      combinations: combinationCount,
     };
   }
 }
