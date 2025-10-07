@@ -1,44 +1,28 @@
-import {
-  OrdersArraySchema,
-  type OrdersArray,
-} from "~/.server/material-stock/domain/order/order";
 import type { ShopifyOrderRepository } from "~/.server/material-stock/domain/order/order-repository";
 import shopify from "~/.server/shopify.config";
 import type { Session } from "@shopify/shopify-api";
-
+import { PrismaClient } from "@prisma/client";
 export class ShopifyOrderGraphRepository implements ShopifyOrderRepository {
-  async getOrders(session: Session, month?: string): Promise<OrdersArray> {
+  async fetchOrders(session: Session): Promise<void> {
     const client = new shopify.clients.Graphql({ session });
+    const prisma = new PrismaClient();
 
-    // Default to current month if no month specified
-    const currentDate = new Date();
-    const defaultMonth = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, "0")}`;
-    const selectedMonth = month || defaultMonth;
+    let hasNextPage
+    let endCursor = null
 
-    // Create date filter for the selected month (first day of the month)
-    const monthDate = new Date(selectedMonth + "-01");
-    const monthStart = monthDate.toISOString().split("T")[0];
+    do {
 
-    // Create end date filter (last day of the selected month)
-    const monthEnd = new Date(
-      monthDate.getFullYear(),
-      monthDate.getMonth() + 1,
-      0
-    );
-    const monthEndStr = monthEnd.toISOString().split("T")[0];
-
-    const queryStringBookish = `tags:Joy subscription, created_at:>=${monthStart} AND created_at:<=${monthEndStr}`;
-    const queryStringOrdinaryMail = `tags:Joy subscription, created_at:>=${monthStart} AND created_at:<=${monthEndStr}`;
-    const query = `
+      const query: string = `
       query {
-        orders(first: 200, sortKey: CREATED_AT, query: "${queryStringBookish}") {
+        orders(first: 100, after: ${endCursor ? `"${endCursor}"` : null}) {
           edges {
             cursor
             node {
               id
               name
+              tags
+              totalPrice
               app {
-                id
                 name
               }
               customer {
@@ -54,6 +38,14 @@ export class ShopifyOrderGraphRepository implements ShopifyOrderRepository {
                 country
                 zip
               }
+              currentShippingPriceSet {
+                shopMoney {
+                    amount
+                }
+              }
+              shippingLine {
+                title
+              }
               createdAt
             }
           }
@@ -67,34 +59,62 @@ export class ShopifyOrderGraphRepository implements ShopifyOrderRepository {
       }
     `;
 
-    const response = await client.request(query);
+      const response = await client.request(query);
+      hasNextPage = response.data.orders.pageInfo.hasNextPage;
+      endCursor = response.data.orders.pageInfo.endCursor;
 
-    const orders = response.data.orders.edges.map((edge: any) => edge.node);
-    if (!orders) {
-      return [];
-    }
+      const orders = response.data.orders.edges.map((edge: any) => edge.node);
+      if (!orders) {
+        return;
+      }
 
-    const variants = orders.flatMap((order: any) => ({
-      id: order.id,
-      orderNumber: order.name,
-      app: order.app.name,
-      customer: {
-        id: order.customer.id,
-        displayName: order.customer.displayName,
-      },
-      shippingAddress: {
-        id: order.shippingAddress.id,
-        address1: order.shippingAddress.address1,
-        address2: order.shippingAddress.address2 || "",
-        city: order.shippingAddress.city,
-        province: order.shippingAddress.province,
-        country: order.shippingAddress.country,
-        zip: order.shippingAddress.zip,
-      },
-      notes: order.notes,
-      createdAt: order.createdAt,
-    }));
+      orders.map(async (order: any) => {
+        try {
+          const existingOrder = await prisma.order.findUnique({
+            where: { id: order.id },
+          });
+          if (existingOrder) {
+            return;
+          }
 
-    return OrdersArraySchema.parse(variants);
+          await prisma.order.create({
+            data: {
+              id: order.id,
+              orderNumber: order.name,
+              app: order.app.name,
+              tags: order.tags,
+              customer: order.customer
+                ? {
+                    id: order.customer.id,
+                    displayName: order.customer.displayName,
+                  }
+                : {},
+              shippingAddress: order.shippingAddress
+                ? {
+                    id: order.shippingAddress.id,
+                    address1: order.shippingAddress.address1,
+                    address2: order.shippingAddress.address2 || "",
+                    city: order.shippingAddress.city,
+                    province: order.shippingAddress.province,
+                    country: order.shippingAddress.country,
+                    zip: order.shippingAddress.zip,
+                  }
+                : {},
+              shippingType: order.shippingLine ? order.shippingLine.title : "",
+              shippingPrice: order.currentShippingPriceSet
+                ? parseFloat(order.currentShippingPriceSet.shopMoney.amount)
+                : 0,
+              totalPrice: parseFloat(order.totalPrice),
+              notes: order.notes,
+              createdAt: new Date(order.createdAt),
+            },
+          });
+        } catch (error) {
+          console.error("Error parsing order data:", error);
+          throw new Error("Failed to parse order data");
+        }
+      });
+    } while (hasNextPage);
+    
   }
 }

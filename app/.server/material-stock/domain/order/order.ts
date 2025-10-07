@@ -4,6 +4,7 @@ export const OrderSchema = z.object({
   id: z.string(),
   orderNumber: z.string(),
   app: z.string(),
+  tags: z.array(z.string()),
   customer: z.object({
     id: z.string(),
     displayName: z.string(),
@@ -17,6 +18,9 @@ export const OrderSchema = z.object({
     country: z.string(),
     zip: z.string(),
   }),
+  shippingType: z.string(),
+  shippingPrice: z.number(),
+  totalPrice: z.number(),
   notes: z.string().optional(),
   createdAt: z.date().or(z.string()),
 });

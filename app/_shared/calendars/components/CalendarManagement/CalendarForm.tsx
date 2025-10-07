@@ -6,16 +6,16 @@ interface CalendarFormProps {
   onClose: () => void;
 }
 
-const DEVICE_OPTIONS: Device[] = ["Book", "Paper", "Kindle", "KLB"];
+const DEVICE_OPTIONS: Device[] = ["Book", "Paperwhite", "Normal", "Otro"];
 const LOCK_TYPE_OPTIONS: LockType[] = ["Button", "Ribbon"];
-const PRODUCT_COUNT_OPTIONS: ProductCount[] = ["12", "24"];
+const PRODUCT_COUNT_OPTIONS: ProductCount[] = ["TWELVE", "TWENTY_FOUR"];
 
 export default function CalendarForm({ calendar, onClose }: CalendarFormProps) {
   const [formData, setFormData] = useState({
-    customerName: "",
+    calendarName: "",
     device: "Book" as Device,
     lockType: "Button" as LockType,
-    productCount: "12" as ProductCount,
+    productCount: "TWELVE" as ProductCount,
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,7 +23,7 @@ export default function CalendarForm({ calendar, onClose }: CalendarFormProps) {
   useEffect(() => {
     if (calendar) {
       setFormData({
-        customerName: calendar.customerName,
+        calendarName: calendar.calendarName,
         device: calendar.device,
         lockType: calendar.lockType,
         productCount: calendar.productCount,
@@ -67,7 +67,7 @@ export default function CalendarForm({ calendar, onClose }: CalendarFormProps) {
         </div>
 
         <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
-          {/* Customer Name */}
+          {/* Calendar Name */}
           <div>
             <label htmlFor="customerName" className="block text-sm font-medium text-gray-700 mb-1">
               Customer Name *
@@ -75,8 +75,8 @@ export default function CalendarForm({ calendar, onClose }: CalendarFormProps) {
             <input
               type="text"
               id="customerName"
-              value={formData.customerName}
-              onChange={(e) => handleChange("customerName", e.target.value)}
+              value={formData.calendarName}
+              onChange={(e) => handleChange("calendarName", e.target.value)}
               required
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
               placeholder="Enter customer name"

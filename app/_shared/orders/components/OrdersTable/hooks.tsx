@@ -15,7 +15,7 @@ const useOrdersTable = (data: Order[] = []): Table<Order> => {
       {
         id: "id",
         header: "ID",
-        accessorFn: (row: Order) => row?.id,
+        accessorFn: (row: Order) => row?.orderNumber,
         sortType: "string",
       },
       {
@@ -38,6 +38,16 @@ const useOrdersTable = (data: Order[] = []): Table<Order> => {
           " " +
           row?.shippingAddress.zip,
         sortType: "string",
+      },
+      {
+        id: "totalPrice",
+        header: "Total Price",
+        accessorFn: (row: Order) => row?.totalPrice,
+      },
+      {
+        id: "shippingType",
+        header: "Shipping Type",
+        accessorFn: (row: Order) => row?.shippingType
       },
       {
         id: "createdAt",

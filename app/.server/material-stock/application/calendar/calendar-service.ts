@@ -1,7 +1,6 @@
 import { inject, injectable } from "inversify";
 import type {
   Calendar,
-  CreateCalendar,
   UpdateCalendar,
 } from "~/.server/material-stock/domain/calendar/calendar";
 import { CalendarRepository } from "~/.server/material-stock/domain/calendar/calendar-repository";
@@ -12,10 +11,6 @@ export class CalendarService {
     @inject(CalendarRepository)
     private readonly calendarRepository: CalendarRepository
   ) {}
-
-  async createCalendar(calendarData: CreateCalendar): Promise<Calendar> {
-    return await this.calendarRepository.create(calendarData);
-  }
 
   async getCalendarById(id: string): Promise<Calendar | null> {
     return await this.calendarRepository.findById(id);
@@ -32,18 +27,12 @@ export class CalendarService {
     return await this.calendarRepository.update(id, calendarData);
   }
 
-  async deleteCalendar(id: string): Promise<boolean> {
-    return await this.calendarRepository.delete(id);
-  }
-
-  async searchCalendarsByCustomer(customerName: string): Promise<Calendar[]> {
-    return await this.calendarRepository.findByCustomerName(customerName);
-  }
+  async getProductCounts(): Promise<Record<string, number>> {
+    return await this.calendarRepository.getCountByProductCount();
+  } 
 
   async getCategoryCounts(): Promise<{
-    device: Record<string, number>;
-    lockType: Record<string, number>;
-    productCount: Record<string, number>;
+    combinations: Record<string, number>;
   }> {
     return await this.calendarRepository.getCountByCategory();
   }

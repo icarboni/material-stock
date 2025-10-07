@@ -13,6 +13,7 @@ const shopify = shopifyApi({
   hostName: env.SHOPIFY.HOST_NAME || "localhost:5173",
   appUrl: env.SHOPIFY.APP_API_URL || "http://localhost:5173",
   scopes: [
+    "read_all_orders",
     "read_products",
     "write_products",
     "read_orders",

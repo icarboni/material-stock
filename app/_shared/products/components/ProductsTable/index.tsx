@@ -10,7 +10,6 @@ interface ProductsTableProps {
 export default function ProductsTable( { data } : ProductsTableProps ) {
 
   const tableInstance = useProductsTable(data);
-  console.log(data)
 
   return (
     <div className="relative overflow-x-auto shadow-md sm:rounded-lg">

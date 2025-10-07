@@ -1,16 +1,16 @@
 import { z } from "zod";
 
-export const DeviceSchema = z.enum(["Book", "Paper", "Kindle", "KLB"]);
+export const DeviceSchema = z.enum(["Book", "Normal", "Paperwhite", "Otro"]);
 export type Device = z.infer<typeof DeviceSchema>;
 
 export const LockTypeSchema = z.enum(["Button", "Ribbon"]);
 export type LockType = z.infer<typeof LockTypeSchema>;
 
-export const ProductCountSchema = z.enum(["12", "24"]);
+export const ProductCountSchema = z.enum(["TWELVE", "TWENTY_FOUR"]);
 export type ProductCount = z.infer<typeof ProductCountSchema>;
 
 // Database enum mappings
-export const DeviceDbSchema = z.enum(["Book", "Paper", "Kindle", "KLB"]);
+export const DeviceDbSchema = z.enum(["Book", "Normal", "Paperwhite", "Otro"]);
 export type DeviceDb = z.infer<typeof DeviceDbSchema>;
 
 export const LockTypeDbSchema = z.enum(["Button", "Ribbon"]);
@@ -19,21 +19,13 @@ export type LockTypeDb = z.infer<typeof LockTypeDbSchema>;
 export const ProductCountDbSchema = z.enum(["TWELVE", "TWENTY_FOUR"]);
 export type ProductCountDb = z.infer<typeof ProductCountDbSchema>;
 
-// Helper functions to convert between domain and database enums
-export const mapProductCountToDb = (count: ProductCount): ProductCountDb => {
-  return count === "12" ? "TWELVE" : "TWENTY_FOUR";
-};
-
-export const mapProductCountFromDb = (count: ProductCountDb): ProductCount => {
-  return count === "TWELVE" ? "12" : "24";
-};
-
 export const CalendarSchema = z.object({
-  id: z.string(),
-  customerName: z.string().min(1, "Customer name is required"),
+  id: z.string().uuid(),
+  orderId: z.string(),
+  productCount: ProductCountSchema,
+  calendarName: z.string(),
   device: DeviceSchema,
   lockType: LockTypeSchema,
-  productCount: ProductCountSchema,
   createdAt: z.date().or(z.string()),
   updatedAt: z.date().or(z.string()),
 });

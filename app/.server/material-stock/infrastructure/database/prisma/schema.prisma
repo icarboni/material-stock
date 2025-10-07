@@ -21,9 +21,9 @@ enum CategoryTag {
 
 enum Device {
   Book
-  Paper
-  Kindle
-  KLB
+  Paperwhite
+  Normal
+  Otro
 }
 
 enum LockType {
@@ -125,14 +125,32 @@ model ProductMaterials {
 
 model Calendar {
   id            String      @id @default(uuid())
-  customerName  String
+  orderId       String
+  productCount  ProductCount
+  calendarName  String
   device        Device
   lockType      LockType
-  productCount  ProductCount
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
   @@index([id])
-  @@index([customerName])
   @@map("calendars")
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String
+  app             String
+  customer        Json
+  tags            String[]
+  shippingAddress Json
+  totalPrice      Float
+  shippingType    String
+  shippingPrice   Float
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([id])
+  @@map("orders")
 }

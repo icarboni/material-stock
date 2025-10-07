@@ -15,11 +15,22 @@ import { ProductWithVariantsSearcher } from "./material-stock/application/produc
 import { VariantRepository } from "./material-stock/domain/variant/variant-repository";
 import { PrismaVariantRepository } from "./material-stock/infrastructure/database/repositories/variant/prisma-variant-repository";
 import { OrderSearcher } from "./material-stock/application/order/order-searcher";
-import { ShopifyOrderRepository } from "./material-stock/domain/order/order-repository";
+import { OrderFetcher } from "./material-stock/application/order/fetch-orders";
+import {
+  OrderRepository,
+  ShopifyOrderLabelsRepository,
+  ShopifyOrderRepository,
+} from "./material-stock/domain/order/order-repository";
 import { ShopifyOrderGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-repository";
-import { CalendarRepository } from "./material-stock/domain/calendar/calendar-repository";
+import { ShopifyOrderLabelsGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-labels-repository";
+
+import { CalendarRepository, ShopifyCalendarRepository } from "./material-stock/domain/calendar/calendar-repository";
 import { PrismaCalendarRepository } from "./material-stock/infrastructure/database/repositories/calendar/prisma-calendar-repository";
 import { CalendarService } from "./material-stock/application/calendar/calendar-service";
+import { OrderLabelsSearcher } from "./material-stock/application/order/order-label-searcher";
+import { PrismaOrderRepository } from "./material-stock/infrastructure/database/repositories/order/prisma-order-repository";
+import { ShopifyCalendarGraphRepository } from "./material-stock/infrastructure/adapters/calendars/shopify-calendar-repository";
+import { CalendarFetcher } from "./material-stock/application/calendar/fetch-calendars";
 
 const container = new Container();
 
@@ -28,6 +39,7 @@ container.bind(CategoryRepository).to(PrismaCategoryRepository);
 container.bind(ShopifyProductRepository).to(ShopifyGraphRepository);
 container.bind(RawMaterialRepository).to(PrismaRawMaterialRepository);
 container.bind(VariantRepository).to(PrismaVariantRepository);
+container.bind(ShopifyCalendarRepository).to(ShopifyCalendarGraphRepository)
 
 container.bind(ProductSearcher).toSelf();
 container.bind(ProductWithVariantsSearcher).toSelf();
@@ -38,9 +50,16 @@ container.bind(RawMaterialCreator).toSelf();
 container.bind(CategorySearcher).toSelf();
 
 container.bind(ShopifyOrderRepository).to(ShopifyOrderGraphRepository);
+container.bind(OrderRepository).to(PrismaOrderRepository);
+container
+  .bind(ShopifyOrderLabelsRepository)
+  .to(ShopifyOrderLabelsGraphRepository);
 container.bind(OrderSearcher).toSelf();
+container.bind(OrderFetcher).toSelf();
+container.bind(OrderLabelsSearcher).toSelf();
 
 container.bind(CalendarRepository).to(PrismaCalendarRepository);
 container.bind(CalendarService).toSelf();
+container.bind(CalendarFetcher).toSelf();
 
 export { container };

@@ -34,7 +34,6 @@ export class ShopifyAuthService extends IShopifyAuth {
 
         const data = await response.json();
         ShopifyAuthService.accessToken = data.access_token;
-        console.log(ShopifyAuthService.accessToken);
     }
 
     private async checkAccessToken(): Promise<void> {
