@@ -1,5 +1,6 @@
 import { env } from "~/config";
 import { IShopifyAuth } from "../interfaces/shopify-auth";
+import { access } from "fs";
 
 export class ShopifyAuthService extends IShopifyAuth {
     private static accessToken: string | null = null;
@@ -33,6 +34,7 @@ export class ShopifyAuthService extends IShopifyAuth {
 
         const data = await response.json();
         ShopifyAuthService.accessToken = data.access_token;
+        console.log(ShopifyAuthService.accessToken);
     }
 
     private async checkAccessToken(): Promise<void> {
