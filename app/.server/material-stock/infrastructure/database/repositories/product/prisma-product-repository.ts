@@ -18,7 +18,6 @@ export class PrismaProductRepository implements ProductRepository {
                 Variant: true,
             },
         });
-        console.log("Products with variants:", products);
         return products.map((product) => ({
             ...ProductSchema.parse(product),
             variants: product.Variant.map((variant) => ({

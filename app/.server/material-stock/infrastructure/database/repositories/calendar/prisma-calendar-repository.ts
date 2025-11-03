@@ -68,7 +68,6 @@ export class PrismaCalendarRepository implements CalendarRepository {
       // Count by lock type
       lockTypeCount[calendar.lockType] = (lockTypeCount[calendar.lockType] || 0) + 1;
   
-
       // Count combinations: Device + LockType 
       const combination = `${calendar.device}-${calendar.lockType}`;
       combinationCount[combination] = (combinationCount[combination] || 0) + 1;
@@ -98,6 +97,8 @@ export class PrismaCalendarRepository implements CalendarRepository {
       device: dbCalendar.device,
       lockType: dbCalendar.lockType,
       productCount: dbCalendar.productCount,
+      decoration: dbCalendar.decoration,
+      isPrepared: dbCalendar.isPrepared,
       createdAt: dbCalendar.createdAt,
       updatedAt: dbCalendar.updatedAt,
     });

@@ -21,6 +21,7 @@ export class ShopifyOrderGraphRepository implements ShopifyOrderRepository {
               id
               name
               tags
+              note
               totalPrice
               app {
                 name
@@ -105,7 +106,7 @@ export class ShopifyOrderGraphRepository implements ShopifyOrderRepository {
                 ? parseFloat(order.currentShippingPriceSet.shopMoney.amount)
                 : 0,
               totalPrice: parseFloat(order.totalPrice),
-              notes: order.notes,
+              notes: order.note,
               createdAt: new Date(order.createdAt),
             },
           });

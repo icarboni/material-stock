@@ -23,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie");
 
   const cookie = await getSession(cookieHeader);
-  console.log(cookie.get("session"));
+  //console.log(cookie.get("session"));
   // const { toast, headers } = await getToast(request);
 
   if (cookie.has("session")) {

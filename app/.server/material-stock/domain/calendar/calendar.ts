@@ -1,3 +1,4 @@
+import { de } from "@faker-js/faker";
 import { z } from "zod";
 
 export const DeviceSchema = z.enum(["Book", "Normal", "Paperwhite", "Otro"]);
@@ -26,8 +27,10 @@ export const CalendarSchema = z.object({
   calendarName: z.string(),
   device: DeviceSchema,
   lockType: LockTypeSchema,
-  createdAt: z.date().or(z.string()),
-  updatedAt: z.date().or(z.string()),
+  decoration: z.boolean().default(false),
+  isPrepared: z.boolean().default(false),
+  createdAt: z.date(),
+  updatedAt: z.date(),
 });
 
 export type Calendar = z.infer<typeof CalendarSchema>;

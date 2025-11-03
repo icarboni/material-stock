@@ -44,7 +44,7 @@ export default function Labels({ loaderData }: Route.ComponentProps) {
         errorElement={<div>Error loading orders</div>}
       >
         {(resolvedData) => (
-          <div className="mt-8 p-5">
+          <div className="p-5">
             <div className="mb-6">
               <h1 className="text-2xl font-bold mb-2">
                 Generate Shipping Labels

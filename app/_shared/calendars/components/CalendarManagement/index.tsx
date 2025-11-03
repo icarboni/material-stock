@@ -1,8 +1,10 @@
 import { useState } from "react";
-import type { Calendar, Device, LockType, ProductCount } from "~/.server/material-stock/domain/calendar/calendar";
-import CalendarForm from "./CalendarForm";
-import CalendarTable from "./CalendatsTable";
+import type { Calendar } from "~/.server/material-stock/domain/calendar/calendar";
+import CalendarTable from "./CalendarsTable";
 import CategoryStats from "./CategoryStats";
+import Resume from "./Resume";
+import type { CalendarExpense } from "@prisma/client";
+import type { OrderWithCalendars } from "~/.server/material-stock/domain/order/order";
 
 interface CategoryCounts {
   device: Record<string, number>;
@@ -14,34 +16,21 @@ interface CalendarManagementProps {
   calendars: Calendar[];
   categoryCounts?: CategoryCounts;
   productCount?: Record<string, number>;
+  expenses: CalendarExpense[];
+  calendarsByOrders?: OrderWithCalendars[];
 }
 
-export default function CalendarManagement({ calendars, categoryCounts, productCount }: CalendarManagementProps) {
-  const [showForm, setShowForm] = useState(false);
-  const [editingCalendar, setEditingCalendar] = useState<Calendar | null>(null);
+export default function CalendarManagement({ calendars, categoryCounts, productCount, expenses, calendarsByOrders }: CalendarManagementProps) {
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredCalendars = calendars.filter(calendar =>
     calendar.calendarName.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const handleEdit = (calendar: Calendar) => {
-    setEditingCalendar(calendar);
-    setShowForm(true);
-  };
-
-  const handleCloseForm = () => {
-    setShowForm(false);
-    setEditingCalendar(null);
-  };
-
-  const handleAddNew = () => {
-    setEditingCalendar(null);
-    setShowForm(true);
-  };
 
   return (
     <div className="space-y-6">
+      <Resume expenses={expenses} calendarsByOrders={calendarsByOrders} />
       {/* Category Statistics */}
       { categoryCounts && <CategoryStats categoryCounts={categoryCounts} productCount={productCount} /> }
 
@@ -57,7 +46,6 @@ export default function CalendarManagement({ calendars, categoryCounts, productC
           />
         </div>
         <button
-          onClick={handleAddNew}
           className="ml-4 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
           Add New Calendar

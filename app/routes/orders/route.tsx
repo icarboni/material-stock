@@ -85,7 +85,7 @@ export default function Orders({ loaderData }: Route.ComponentProps) {
         errorElement={<div>Error loading products</div>}
       >
         {(resolvedData) => (
-          <div className="mt-8 p-5">
+          <div className="p-5">
             <button
               className="btn btn-primary"
               onClick={() => fetchOrders()}

@@ -7,7 +7,7 @@ const Navbar: React.FC = () => {
   const navigate = useNavigate();
 
   return (
-    <header className="bg-white shadow-sm h-16 fixed top-0 left-0 right-0 z-10">
+    <header className="bg-white shadow-sm h-16 fixed top-0 left-0 right-0 z-10 md:hidden">
       <div className="max-w-full mx-auto px-4 h-full flex items-center justify-between">
         <div className="flex items-center">
             <button

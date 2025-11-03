@@ -8,6 +8,7 @@ import {
 import { useMemo } from "react";
 import { format } from "date-fns";
 import type { Calendar } from "~/.server/material-stock/domain/calendar/calendar";
+import { Check, Square } from "lucide-react";
 
 const useCalendarsTable = (data: Calendar[] = []): Table<Calendar> => {
   const columns = useMemo<ColumnDef<Calendar>[]>(
@@ -25,24 +26,39 @@ const useCalendarsTable = (data: Calendar[] = []): Table<Calendar> => {
         sortType: "string",
       },
       {
-        id: 'device',
-        header: 'Device',
+        id: "device",
+        header: "Device",
         accessorFn: (row: Calendar) => row?.device,
-        sortType: 'string',
+        sortType: "string",
       },
-        {
-        id: 'lockType',
-        header: 'Lock Type',
+      {
+        id: "lockType",
+        header: "Lock Type",
         accessorFn: (row: Calendar) => row?.lockType,
-        sortType: 'string',
+        sortType: "string",
       },
       {
         id: "productCount",
         header: "Product Count",
         accessorFn: (row: Calendar) => row?.productCount,
-        cell: ({ getValue }) => getValue() == "TWENTY_FOUR" ? 24 : 12 ,
-        sortType: 'number',
-      }
+        cell: ({ getValue }) => (getValue() == "TWENTY_FOUR" ? 24 : 12),
+        sortType: "number",
+      },
+      {
+        id: "decoration",
+        header: "Decoration",
+        accessorFn: (row: Calendar) => row?.decoration,
+        cell: ({ getValue }) =>
+          getValue() ? <Check color="purple" /> : <Square />,
+        sortType: "boolean",
+      },
+      {
+        id: "isPrepared",
+        header: "Prepared",
+        accessorFn: (row: Calendar) => row?.isPrepared,
+        cell: ({ getValue }) => (getValue() ? <Check color="green" /> : <Square />),
+        sortType: "boolean",
+      },
     ],
     []
   );

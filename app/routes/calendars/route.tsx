@@ -2,8 +2,10 @@ import { Suspense, useState } from "react";
 import { Await, redirect, useFetcher } from "react-router";
 import type { Route } from "~/../.react-router/types/app/routes/calendars/+types/route";
 import { container } from "~/.server/inversify.config";
+import { CalendarExpenseService } from "~/.server/material-stock/application/calendar-expense/calendar-expense-service";
 import { CalendarService } from "~/.server/material-stock/application/calendar/calendar-service";
 import { CalendarFetcher } from "~/.server/material-stock/application/calendar/fetch-calendars";
+import { CalendarsByOrderSearcher } from "~/.server/material-stock/application/order/calendar-by-order-searcher";
 import { destroySession, getSession } from "~/.server/sessions.config";
 import CalendarManagement from "~/_shared/calendars/components/CalendarManagement";
 
@@ -21,14 +23,21 @@ export async function loader({ request }: Route.LoaderArgs) {
       },
     });
   }
-  const app = container.get<CalendarService>(CalendarService);
-  const calendars = await app.getAllCalendars();
+  const calendarContainer = container.get<CalendarService>(CalendarService);
+  const calendars = await calendarContainer.getAllCalendars();
   
-  const categoryCounts = await app.getCategoryCounts();
+  const categoryCounts = await calendarContainer.getCategoryCounts();
 
-  const productsCount = await app.getProductCounts();
+  const productsCount = await calendarContainer.getProductCounts();
 
-  return { calendars, categoryCounts, productsCount };
+  const calendarExpensesContainer = container.get<CalendarExpenseService>(CalendarExpenseService);
+
+  const expenses = await calendarExpensesContainer.getAll();
+
+  const app = container.get<CalendarsByOrderSearcher>(CalendarsByOrderSearcher);
+  const calendarsByOrders = await app.search();
+
+  return { calendars, categoryCounts, productsCount, expenses, calendarsByOrders };
 }
 
 export async function action({ request }: Route.ActionArgs) {
@@ -90,7 +99,7 @@ export default function Calendars({ loaderData }: Route.ComponentProps) {
     errorElement={<div>Error loading calendars</div>}
     >
     {(resolvedData) => (
-      <div className="mt-8 p-5">
+      <div className="p-5">
       <div className="mb-6">
       <h1 className="text-2xl font-bold mb-2">
       Advent Calendar Management
@@ -110,6 +119,8 @@ export default function Calendars({ loaderData }: Route.ComponentProps) {
       calendars={resolvedData.calendars}
       categoryCounts={resolvedData.categoryCounts}
       productCount={resolvedData.productsCount}
+      expenses={resolvedData.expenses}
+      calendarsByOrders={resolvedData.calendarsByOrders}
       />
       </div>
     )}

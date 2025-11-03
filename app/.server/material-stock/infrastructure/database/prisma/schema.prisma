@@ -130,6 +130,8 @@ model Calendar {
   calendarName  String
   device        Device
   lockType      LockType
+  decoration    Boolean     @default(false)
+  isPrepared    Boolean     @default(false)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
@@ -139,7 +141,7 @@ model Calendar {
 
 model Order {
   id              String      @id @default(uuid())
-  orderNumber     String
+  orderNumber     String      
   app             String
   customer        Json
   tags            String[]
@@ -148,9 +150,26 @@ model Order {
   shippingType    String
   shippingPrice   Float
   notes           String?
+  extraProd       String?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
   @@index([id])
   @@map("orders")
+}
+
+model CalendarExpense {
+  id              String      @id @default(uuid())
+  amount          Float
+  returnIVA       Float       @default(0)
+  description     String
+  only24          Boolean
+  isPackaging     Boolean
+  paid            Boolean     @default(false)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([id])
+  @@map("calendar_expenses")
+
 }

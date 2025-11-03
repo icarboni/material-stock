@@ -1,4 +1,4 @@
-import { Await, redirect } from "react-router";
+import { Await } from "react-router";
 import { container } from "~/.server/inversify.config";
 import Modal from "~/components/ui/modal";
 import CreateMateralForm from "~/_shared/materials/CreateMaterialForm";
@@ -7,7 +7,7 @@ import { CreateRawMaterialDtoSchema } from "~/_shared/materials/dtos/create-raw-
 import { RawMaterialCreator } from "~/.server/material-stock/application/raw-material/material-creator";
 import { CategorySearcher } from "~/.server/material-stock/application/category/category-searcher";
 import { Suspense } from "react";
-import { redirectWithSuccess } from "remix-toast";
+import { redirectWithSuccess, redirectWithError } from "remix-toast";
 
 export function loader() {
   const categoryContainer = container.get<CategorySearcher>(CategorySearcher);
@@ -35,8 +35,6 @@ export default function CreateMateralModal({
 }
 
 export async function action({ request }: Route.ActionArgs) {
-  return redirectWithSuccess("../", "Material created successfully");
-
   const formData = await request.formData();
   const name = formData.get("name");
   const categoryId = formData.get("categoryId");
@@ -50,8 +48,11 @@ export async function action({ request }: Route.ActionArgs) {
     });
 
     const app = container.get<RawMaterialCreator>(RawMaterialCreator);
-    app.execute(rawMaterial);
+    await app.execute(rawMaterial);
 
-    return redirect("/materials");
-  } catch (error) {}
+    return redirectWithSuccess("../", "Material created successfully");
+  } catch (error) {
+    // Handle error appropriately
+    return redirectWithError("../", "Failed to create material");
+  }
 }

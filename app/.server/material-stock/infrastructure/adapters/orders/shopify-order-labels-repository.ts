@@ -40,6 +40,7 @@ export class ShopifyOrderLabelsGraphRepository implements ShopifyOrderLabelsRepo
             node {
               id
               name
+              tags
               totalPrice
               app {
                 id
@@ -90,6 +91,7 @@ export class ShopifyOrderLabelsGraphRepository implements ShopifyOrderLabelsRepo
       id: order.id,
       orderNumber: order.name,
       app: order.app.name,
+      tags: order.tags,
       customer: {
         id: order.customer.id,
         displayName: order.customer.displayName,
