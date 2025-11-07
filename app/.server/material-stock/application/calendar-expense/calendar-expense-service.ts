@@ -1,8 +1,7 @@
 import { inject, injectable } from "inversify";
 import { CalendarExpenseRepository } from "../../domain/calendar-expense/calendar-expense-repository";
-import type { CalendarExpense } from "@prisma/client";
 import type { CreateCalendarExpenseDto } from "~/_shared/calendars/components/CalendarExpenseManagement/dtos/create-calendar-expense-dto";
-import { CalendarExpenseSchema } from "../../domain/calendar-expense/calendar-expense";
+import { CalendarExpenseSchema, type CalendarExpense, type UpdateCalendarExpense } from "../../domain/calendar-expense/calendar-expense";
 
 @injectable()
 export class CalendarExpenseService {
@@ -20,6 +19,16 @@ export class CalendarExpenseService {
     expenseData: CalendarExpense
   ): Promise<CalendarExpense | null> {
     return await this.calendarExpenseRepository.updateCalendarExpense(
+      id,
+      expenseData
+    );
+  }
+
+  async updatePartial(
+    id: string,
+    expenseData: UpdateCalendarExpense
+  ): Promise<CalendarExpense | null> {
+    return await this.calendarExpenseRepository.updateCalendarExpensePartial(
       id,
       expenseData
     );

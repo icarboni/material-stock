@@ -9,6 +9,8 @@ import { useMemo } from "react";
 import { format } from "date-fns";
 import type { Calendar } from "~/.server/material-stock/domain/calendar/calendar";
 import { Check, Square } from "lucide-react";
+import DecorationToggleButton from "./DecorationToggleButton";
+import PreparedToggleButton from "./PreparedToggleButton";
 
 const useCalendarsTable = (data: Calendar[] = []): Table<Calendar> => {
   const columns = useMemo<ColumnDef<Calendar>[]>(
@@ -48,22 +50,30 @@ const useCalendarsTable = (data: Calendar[] = []): Table<Calendar> => {
         id: "decoration",
         header: "Decoration",
         accessorFn: (row: Calendar) => row?.decoration,
-        cell: ({ getValue }) =>
-          getValue() ? <Check color="purple" /> : <Square />,
+        cell: ({ row }) => (
+          <DecorationToggleButton calendar={row.original} />
+        ),
         sortType: "boolean",
       },
       {
         id: "isPrepared",
         header: "Prepared",
         accessorFn: (row: Calendar) => row?.isPrepared,
-        cell: ({ getValue }) => (getValue() ? <Check color="green" /> : <Square />),
+        cell: ({ row }) => (
+          <PreparedToggleButton calendar={row.original} />
+        ),
         sortType: "boolean",
       },
     ],
     []
   );
 
-  return useReactTable({ columns, data, getCoreRowModel: getCoreRowModel() });
+  return useReactTable({ 
+    columns, 
+    data, 
+    getCoreRowModel: getCoreRowModel(),
+    getRowId: (row) => row.id, // Use stable ID for row keys
+  });
 };
 
 export default useCalendarsTable;

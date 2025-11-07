@@ -1,4 +1,4 @@
-import type { CalendarExpense } from "@prisma/client";
+import type { CalendarExpense } from "~/.server/material-stock/domain/calendar-expense/calendar-expense";
 
 interface DashboardProps {
     expenses: CalendarExpense[]

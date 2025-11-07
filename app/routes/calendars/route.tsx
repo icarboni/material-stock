@@ -55,18 +55,53 @@ export async function action({ request }: Route.ActionArgs) {
     });
   }
   
+  const formData = await request.formData();
+  const intent = formData.get("intent") as string;
+  
   try {
-    const calendarFetcher = container.get<CalendarFetcher>(CalendarFetcher);
-    await calendarFetcher.fetch(shopifySession);
+    if (intent === "fetch") {
+      const calendarFetcher = container.get<CalendarFetcher>(CalendarFetcher);
+      await calendarFetcher.fetch(shopifySession);
+      
+      // After fetching, get the updated calendars
+      const calendarSearcher = container.get<CalendarService>(CalendarService);
+      const calendars = await calendarSearcher.getAllCalendars();
+      
+      return { success: true, calendars };
+    } else if (intent === "updateDecoration") {
+      const calendarId = formData.get("calendarId") as string;
+      const decoration = formData.get("decoration") === "true";
+      
+      const calendarService = container.get<CalendarService>(CalendarService);
+      const updatedCalendar = await calendarService.updateCalendar(calendarId, {
+        decoration: !decoration
+      });
+      
+      if (updatedCalendar) {
+        return { success: true, calendar: updatedCalendar };
+      } else {
+        return { success: false, error: "Failed to update calendar" };
+      }
+    } else if (intent === "updatePrepared") {
+      const calendarId = formData.get("calendarId") as string;
+      const isPrepared = formData.get("isPrepared") === "true";
+      
+      const calendarService = container.get<CalendarService>(CalendarService);
+      const updatedCalendar = await calendarService.updateCalendar(calendarId, {
+        isPrepared: !isPrepared
+      });
+      
+      if (updatedCalendar) {
+        return { success: true, calendar: updatedCalendar };
+      } else {
+        return { success: false, error: "Failed to update calendar" };
+      }
+    }
     
-    // After fetching, get the updated calendars
-    const calendarSearcher = container.get<CalendarService>(CalendarService);
-    const calendars = await calendarSearcher.getAllCalendars();
-    
-    return { success: true, calendars };
+    return { success: false, error: "Unknown intent" };
   } catch (error) {
-    console.error("Error fetching calendars:", error);
-    return { success: false, error: "Failed to fetch calendars" };
+    console.error("Error in calendar action:", error);
+    return { success: false, error: "Failed to process request" };
   }
 }
 
@@ -77,7 +112,7 @@ export default function Calendars({ loaderData }: Route.ComponentProps) {
   
   function fetchCalendars(): void {
     setIsRefreshing(true);
-    fetcher.submit({}, { method: "POST" });
+    fetcher.submit({ intent: "fetch" }, { method: "POST" });
   }
   
   // Handle fetcher state changes

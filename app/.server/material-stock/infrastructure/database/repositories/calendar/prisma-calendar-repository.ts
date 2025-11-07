@@ -43,6 +43,18 @@ export class PrismaCalendarRepository implements CalendarRepository {
     if (calendarData.productCount !== undefined) {
       updateData.productCount = calendarData.productCount;
     }
+    if (calendarData.decoration !== undefined) {
+      updateData.decoration = calendarData.decoration;
+    }
+    if (calendarData.isPrepared !== undefined) {
+      updateData.isPrepared = calendarData.isPrepared;
+    }
+    if (calendarData.calendarName !== undefined) {
+      updateData.calendarName = calendarData.calendarName;
+    }
+    if (calendarData.orderId !== undefined) {
+      updateData.orderId = calendarData.orderId;
+    }
 
     const updatedCalendar = await db.calendar.update({
       where: { id },
@@ -93,7 +105,8 @@ export class PrismaCalendarRepository implements CalendarRepository {
   private mapDbToDomain(dbCalendar: any): Calendar {
     return CalendarSchema.parse({
       id: dbCalendar.id,
-      customerName: dbCalendar.customerName,
+      orderId: dbCalendar.orderId,
+      calendarName: dbCalendar.calendarName,
       device: dbCalendar.device,
       lockType: dbCalendar.lockType,
       productCount: dbCalendar.productCount,

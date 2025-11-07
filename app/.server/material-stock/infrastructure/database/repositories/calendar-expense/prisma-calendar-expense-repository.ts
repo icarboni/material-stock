@@ -3,9 +3,9 @@ import { db } from "../../prisma/client";
 import {
   CalendarExpenseSchema,
   type CalendarExpense,
+  type UpdateCalendarExpense,
 } from "~/.server/material-stock/domain/calendar-expense/calendar-expense";
 import type { CalendarExpenseRepository } from "~/.server/material-stock/domain/calendar-expense/calendar-expense-repository";
-import { Calendar } from "lucide-react";
 
 @injectable()
 export class PrismaCalendarExpenseRepository implements CalendarExpenseRepository {
@@ -31,6 +31,39 @@ export class PrismaCalendarExpenseRepository implements CalendarExpenseRepositor
       data: calendar,
     });
     return updatedCalendarExpense;
+  }
+
+  async updateCalendarExpensePartial(
+    id: string,
+    calendarData: UpdateCalendarExpense
+  ): Promise<CalendarExpense | null> {
+    const updateData: any = {};
+    
+    if (calendarData.amount !== undefined) {
+      updateData.amount = calendarData.amount;
+    }
+    if (calendarData.returnIVA !== undefined) {
+      updateData.returnIVA = calendarData.returnIVA;
+    }
+    if (calendarData.description !== undefined) {
+      updateData.description = calendarData.description;
+    }
+    if (calendarData.isPackaging !== undefined) {
+      updateData.isPackaging = calendarData.isPackaging;
+    }
+    if (calendarData.only24 !== undefined) {
+      updateData.only24 = calendarData.only24;
+    }
+    if (calendarData.paid !== undefined) {
+      updateData.paid = calendarData.paid;
+    }
+
+    const updatedCalendarExpense = await db.calendarExpense.update({
+      where: { id },
+      data: updateData,
+    });
+
+    return CalendarExpenseSchema.parse(updatedCalendarExpense);
   }
 
   async deleteCalendarExpense(id: string): Promise<void> {

@@ -1,7 +1,7 @@
 import { flexRender } from "@tanstack/react-table";
 import { ChevronUp } from "lucide-react";
 import useCalendarExpensesTable from "./hooks";
-import type { CalendarExpense } from "@prisma/client";
+import type { CalendarExpense } from "~/.server/material-stock/domain/calendar-expense/calendar-expense";
 
 interface CalendarExpensesTableProps {
   data: CalendarExpense[];
