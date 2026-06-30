@@ -90,6 +90,10 @@ npm run dev                  # http://localhost:5173
 With `DEMO_MODE="true"` in `.env`, the app skips Shopify OAuth and runs on the seeded data.
 Set it to `false` and fill in the Shopify variables to connect a real (test or live) store.
 
+### Option C — Deployed test version
+
+You can try the deployed app with test data here: ![Test App](shopify-stock-integration.vercel.app)
+
 ## Configuration
 
 See [`.env.sample`](.env.sample) for all variables. The essentials:
