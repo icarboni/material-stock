@@ -1,8 +1,7 @@
 import { injectable } from "inversify";
 import { db } from "../../prisma/client";
-import type { Category } from "../../prisma/generated/client";
 import type { CategoryRepository } from "~/.server/material-stock/domain/category/category-repository";
-import { CategorySchema } from "~/.server/material-stock/domain/category/category";
+import { CategorySchema, type Category } from "~/.server/material-stock/domain/category/category";
 
 @injectable()
 export class PrismaCategoryRepository implements CategoryRepository {

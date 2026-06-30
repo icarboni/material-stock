@@ -2,11 +2,12 @@ import { Suspense } from "react";
 import { Await } from "react-router";
 import type { Route } from "~/../.react-router/types/app/routes/products/+types/route";
 import { container } from "~/.server/inversify.config";
-import { ProductRepository } from "~/.server/material-stock/domain/product/product-repository";
+import { ProductWithVariantsSearcher } from "~/.server/material-stock/application/product/product-with-variant-searcher";
+import ProductsTable from "~/_shared/products/components/ProductsTable";
 
 export function loader() {
-  const app = container.get<ProductRepository>(ProductRepository);
-  const products = app.getProducts();
+  const app = container.get<ProductWithVariantsSearcher>(ProductWithVariantsSearcher);
+  const products = app.search();
   return products;
 }
 
@@ -18,32 +19,15 @@ export default function Products({ loaderData }: Route.ComponentProps) {
         errorElement={<div>Error loading products</div>}
       >
         {(resolvedData) => (
-          <table>
-            <thead>
-              <tr>
-                <th>Product ID</th>
-                <th>Name</th>
-                <th>Price</th>
-                <th>Created At</th>
-                <th>Updated At</th>
-              </tr>
-            </thead>
-            <tbody>
-              {resolvedData.map((product: any) => (
-                <tr key={product.id}>
-                  <td>{product.id}</td>
-                  <td>{product.name}</td>
-                  <td>{product.price}</td>
-                  <td>
-                    {new Date(product.createdAt).toISOString().split("T")[0]}
-                  </td>
-                  <td>
-                    {new Date(product.updatedAt).toISOString().split("T")[0]}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div className="mx-auto max-w-6xl space-y-6">
+            <header>
+              <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Catalogue synced from Shopify, with their variants.
+              </p>
+            </header>
+            <ProductsTable data={resolvedData} />
+          </div>
         )}
       </Await>
     </Suspense>

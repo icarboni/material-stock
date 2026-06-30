@@ -1,0 +1,8 @@
+.vscode/
+.git/
+coverage/
+node_modules/
+dist/
+
+.env*
+junit.xml

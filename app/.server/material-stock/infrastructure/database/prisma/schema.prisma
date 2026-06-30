@@ -22,14 +22,28 @@ enum CategoryTag {
 model Product {
   id         String      @id
   name       String
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  Variant   Variant[]
+
+  @@index([id])
+  @@map("products")
+}
+
+model Variant {
+  id         String      @id
+  name       String
+  productId  String
   price      Float
   createdAt  DateTime    @default(now())
   updatedAt  DateTime    @updatedAt
 
   ProductMaterials ProductMaterials[]
+  Product Product @relation(fields: [productId], references: [id])
 
   @@index([id])
-  @@map("products")
+  @@map("variants")
 }
 
 model RawMaterial {
@@ -79,15 +93,34 @@ model SupplierOrder {
 
 model ProductMaterials {
   id              String      @id @default(uuid())
-  productId       String
+  variantId       String
   rawMaterialId   String
   quantity        Int
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
-  Product Product @relation(fields: [productId], references: [id])
+  Variant Variant @relation(fields: [variantId], references: [id])
   RawMaterial RawMaterial @relation(fields: [rawMaterialId], references: [id])
 
   @@index([id])
   @@map("product_materials")
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  orderNumber     String      
+  app             String
+  customer        Json
+  tags            String[]
+  shippingAddress Json
+  totalPrice      Float
+  shippingType    String
+  shippingPrice   Float
+  notes           String?
+  extraProd       String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([id])
+  @@map("orders")
 }

@@ -2,15 +2,30 @@ import type { ProductRepository } from "~/.server/material-stock/domain/product/
 import { db } from "../../prisma/client";
 import { ProductSchema, type Product } from "~/.server/material-stock/domain/product/product";
 import { injectable } from "inversify";
+import {
+    ProductWithVariantsSchema,
+    type ProductWithVariants,
+} from "~/.server/material-stock/domain/product/product-with-variants";
 
 @injectable()
 export class PrismaProductRepository implements ProductRepository {
     async getProducts(): Promise<Product[]> {
-        const product = await db.product.findMany();
-        const parsedProduct = product.map((product) => (
-            ProductSchema.parse(product)
-        ));
-        return parsedProduct;
+        const products = await db.product.findMany();
+        return products.map((product) => ProductSchema.parse(product));
+    }
+
+    async getProductsWithVariants(): Promise<ProductWithVariants[]> {
+        const products = await db.product.findMany({
+            include: {
+                Variant: true,
+            },
+        });
+        return products.map((product) =>
+            ProductWithVariantsSchema.parse({
+                ...product,
+                variants: product.Variant,
+            })
+        );
     }
 
     async getProductById(id: string): Promise<Product> {
