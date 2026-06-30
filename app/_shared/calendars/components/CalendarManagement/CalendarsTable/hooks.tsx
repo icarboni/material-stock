@@ -50,27 +50,23 @@ const useCalendarsTable = (data: Calendar[] = []): Table<Calendar> => {
         id: "decoration",
         header: "Decoration",
         accessorFn: (row: Calendar) => row?.decoration,
-        cell: ({ row }) => (
-          <DecorationToggleButton calendar={row.original} />
-        ),
+        cell: ({ row }) => <DecorationToggleButton calendar={row.original} />,
         sortType: "boolean",
       },
       {
         id: "isPrepared",
         header: "Prepared",
         accessorFn: (row: Calendar) => row?.isPrepared,
-        cell: ({ row }) => (
-          <PreparedToggleButton calendar={row.original} />
-        ),
+        cell: ({ row }) => <PreparedToggleButton calendar={row.original} />,
         sortType: "boolean",
       },
     ],
     []
   );
 
-  return useReactTable({ 
-    columns, 
-    data, 
+  return useReactTable({
+    columns,
+    data,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id, // Use stable ID for row keys
   });

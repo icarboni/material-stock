@@ -7,19 +7,19 @@ interface DecorationToggleButtonProps {
   onToggle?: (calendarId: string, newValue: boolean) => void;
 }
 
-export default function DecorationToggleButton({ 
-  calendar, 
-  onToggle 
+export default function DecorationToggleButton({
+  calendar,
+  onToggle,
 }: DecorationToggleButtonProps) {
   const fetcher = useFetcher();
   const isSubmitting = fetcher.state === "submitting";
 
   const handleToggle = () => {
     const newValue = !calendar.decoration;
-    
+
     // Call parent callback if provided
     onToggle?.(calendar.id, newValue);
-    
+
     // Submit to server
     fetcher.submit(
       {
@@ -37,14 +37,15 @@ export default function DecorationToggleButton({
       disabled={isSubmitting}
       className={`
         p-2 rounded-md transition-all duration-200 border-2
-        ${calendar.decoration 
-          ? 'bg-purple-50 border-purple-200 hover:bg-purple-100' 
-          : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+        ${
+          calendar.decoration
+            ? "bg-purple-50 border-purple-200 hover:bg-purple-100"
+            : "bg-gray-50 border-gray-200 hover:bg-gray-100"
         }
-        ${isSubmitting ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        ${isSubmitting ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}
         disabled:opacity-50 disabled:cursor-not-allowed
       `}
-      title={`${calendar.decoration ? 'Disable' : 'Enable'} decoration`}
+      title={`${calendar.decoration ? "Disable" : "Enable"} decoration`}
     >
       {calendar.decoration ? (
         <Check color="purple" size={16} />

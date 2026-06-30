@@ -1,7 +1,11 @@
 import { inject, injectable } from "inversify";
 import { CalendarExpenseRepository } from "../../domain/calendar-expense/calendar-expense-repository";
 import type { CreateCalendarExpenseDto } from "~/_shared/calendars/components/CalendarExpenseManagement/dtos/create-calendar-expense-dto";
-import { CalendarExpenseSchema, type CalendarExpense, type UpdateCalendarExpense } from "../../domain/calendar-expense/calendar-expense";
+import {
+  CalendarExpenseSchema,
+  type CalendarExpense,
+  type UpdateCalendarExpense,
+} from "../../domain/calendar-expense/calendar-expense";
 
 @injectable()
 export class CalendarExpenseService {
@@ -43,9 +47,10 @@ export class CalendarExpenseService {
       createdAt: new Date(),
       updatedAt: new Date(),
     });
-    const calendarExpenseRes = await this.calendarExpenseRepository.createCalendarExpense(
-      calendarExpense
-    );
+    const calendarExpenseRes =
+      await this.calendarExpenseRepository.createCalendarExpense(
+        calendarExpense
+      );
     return calendarExpenseRes;
   }
 }

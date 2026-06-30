@@ -11,7 +11,9 @@ import IsPackagingToggleButton from "./IsPackagingToggleButton";
 import Only24ToggleButton from "./Only24ToggleButton";
 import PaidToggleButton from "./PaidToggleButton";
 
-const useCalendarExpensesTable = (data: CalendarExpense[] = []): Table<CalendarExpense> => {
+const useCalendarExpensesTable = (
+  data: CalendarExpense[] = []
+): Table<CalendarExpense> => {
   const columns = useMemo<ColumnDef<CalendarExpense>[]>(
     () => [
       {
@@ -36,36 +38,30 @@ const useCalendarExpensesTable = (data: CalendarExpense[] = []): Table<CalendarE
         id: "isPackaging",
         header: "Is Packaging",
         accessorFn: (row: CalendarExpense) => row?.isPackaging,
-        cell: ({ row }) => (
-          <IsPackagingToggleButton expense={row.original} />
-        ),
+        cell: ({ row }) => <IsPackagingToggleButton expense={row.original} />,
         sortType: "boolean",
       },
       {
         id: "only24",
         header: "Only 24",
         accessorFn: (row: CalendarExpense) => row?.only24,
-        cell: ({ row }) => (
-          <Only24ToggleButton expense={row.original} />
-        ),
+        cell: ({ row }) => <Only24ToggleButton expense={row.original} />,
         sortType: "boolean",
       },
       {
         id: "paid",
         header: "Paid",
         accessorFn: (row: CalendarExpense) => row?.paid,
-        cell: ({ row }) => (
-          <PaidToggleButton expense={row.original} />
-        ),
+        cell: ({ row }) => <PaidToggleButton expense={row.original} />,
         sortType: "boolean",
       },
     ],
     []
   );
 
-  return useReactTable({ 
-    columns, 
-    data, 
+  return useReactTable({
+    columns,
+    data,
     getCoreRowModel: getCoreRowModel(),
     getRowId: (row) => row.id, // Use stable ID for row keys
   });

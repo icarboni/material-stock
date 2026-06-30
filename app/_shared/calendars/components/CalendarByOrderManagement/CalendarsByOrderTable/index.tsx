@@ -1,5 +1,5 @@
 import { flexRender } from "@tanstack/react-table";
-import { ChevronUp } from "lucide-react";
+import { Check, ChevronUp, Square } from "lucide-react";
 import type { OrderWithCalendars } from "~/.server/material-stock/domain/order/order";
 import useCalendarsByOrderTable from "./hooks";
 
@@ -80,7 +80,7 @@ export default function CalendarsByOrderTable({ data }: CalendarTableProps) {
                             key={calendar.id}
                             style={{ backgroundColor: "#fce7f3" }}
                           >
-                            <td></td>
+                            <td>{ calendar.isPrepared ? <Check /> : <Square /> }</td>
                             <td>{calendar.calendarName}</td>
                             <td>{calendar.device}</td>
                             <td>{calendar.lockType}</td>

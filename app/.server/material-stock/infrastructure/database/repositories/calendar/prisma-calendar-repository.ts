@@ -1,16 +1,15 @@
 import type { CalendarRepository } from "~/.server/material-stock/domain/calendar/calendar-repository";
 import { db } from "../../prisma/client";
-import { 
-  CalendarSchema, 
-  type Calendar, 
-  type CreateCalendar, 
-  type UpdateCalendar
+import {
+  CalendarSchema,
+  type Calendar,
+  type CreateCalendar,
+  type UpdateCalendar,
 } from "~/.server/material-stock/domain/calendar/calendar";
 import { injectable } from "inversify";
 
 @injectable()
 export class PrismaCalendarRepository implements CalendarRepository {
-
   async findById(id: string): Promise<Calendar | null> {
     const calendar = await db.calendar.findUnique({
       where: { id },
@@ -25,15 +24,18 @@ export class PrismaCalendarRepository implements CalendarRepository {
 
   async findAll(): Promise<Calendar[]> {
     const calendars = await db.calendar.findMany({
-      orderBy: { orderId: 'asc' },
+      orderBy: { orderId: "asc" },
     });
 
     return calendars;
   }
 
-  async update(id: string, calendarData: UpdateCalendar): Promise<Calendar | null> {
+  async update(
+    id: string,
+    calendarData: UpdateCalendar
+  ): Promise<Calendar | null> {
     const updateData: any = {};
-    
+
     if (calendarData.device !== undefined) {
       updateData.device = calendarData.device;
     }
@@ -68,7 +70,7 @@ export class PrismaCalendarRepository implements CalendarRepository {
     combinations: Record<string, number>;
   }> {
     const calendars = await db.calendar.findMany();
-    
+
     const deviceCount: Record<string, number> = {};
     const lockTypeCount: Record<string, number> = {};
     const combinationCount: Record<string, number> = {};
@@ -76,11 +78,12 @@ export class PrismaCalendarRepository implements CalendarRepository {
     calendars.forEach((calendar: Calendar) => {
       // Count by device
       deviceCount[calendar.device] = (deviceCount[calendar.device] || 0) + 1;
-      
+
       // Count by lock type
-      lockTypeCount[calendar.lockType] = (lockTypeCount[calendar.lockType] || 0) + 1;
-  
-      // Count combinations: Device + LockType 
+      lockTypeCount[calendar.lockType] =
+        (lockTypeCount[calendar.lockType] || 0) + 1;
+
+      // Count combinations: Device + LockType
       const combination = `${calendar.device}-${calendar.lockType}`;
       combinationCount[combination] = (combinationCount[combination] || 0) + 1;
     });
@@ -96,7 +99,8 @@ export class PrismaCalendarRepository implements CalendarRepository {
 
     calendars.forEach((calendar: Calendar) => {
       // Count by product count
-      productCount[calendar.productCount] = (productCount[calendar.productCount] || 0) + 1;
+      productCount[calendar.productCount] =
+        (productCount[calendar.productCount] || 0) + 1;
     });
 
     return productCount;

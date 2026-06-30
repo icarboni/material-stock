@@ -23,4 +23,3 @@ export const UpdateCalendarExpenseSchema = CalendarExpenseSchema.omit({
   updatedAt: true,
 }).partial();
 export type UpdateCalendarExpense = z.infer<typeof UpdateCalendarExpenseSchema>;
-

@@ -1,4 +1,7 @@
-import type { CalendarExpense, UpdateCalendarExpense } from "./calendar-expense";
+import type {
+  CalendarExpense,
+  UpdateCalendarExpense,
+} from "./calendar-expense";
 
 export abstract class CalendarExpenseRepository {
   abstract getCalendarExpenses(): Promise<CalendarExpense[]>;

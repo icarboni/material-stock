@@ -8,13 +8,17 @@ import {
 import type { CalendarExpenseRepository } from "~/.server/material-stock/domain/calendar-expense/calendar-expense-repository";
 
 @injectable()
-export class PrismaCalendarExpenseRepository implements CalendarExpenseRepository {
+export class PrismaCalendarExpenseRepository
+  implements CalendarExpenseRepository
+{
   async getCalendarExpenses(): Promise<CalendarExpense[]> {
     const calendarExpenses = await db.calendarExpense.findMany();
     return calendarExpenses;
   }
 
-  async createCalendarExpense(calendarExpense: CalendarExpense): Promise<CalendarExpense> {
+  async createCalendarExpense(
+    calendarExpense: CalendarExpense
+  ): Promise<CalendarExpense> {
     console.log("Creating calendar expense in repository:", calendarExpense);
     const createdCalendarExpense = await db.calendarExpense.create({
       data: calendarExpense,
@@ -38,7 +42,7 @@ export class PrismaCalendarExpenseRepository implements CalendarExpenseRepositor
     calendarData: UpdateCalendarExpense
   ): Promise<CalendarExpense | null> {
     const updateData: any = {};
-    
+
     if (calendarData.amount !== undefined) {
       updateData.amount = calendarData.amount;
     }
