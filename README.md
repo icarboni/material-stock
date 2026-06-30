@@ -92,7 +92,7 @@ Set it to `false` and fill in the Shopify variables to connect a real (test or l
 
 ### Option C — Deployed test version
 
-You can try the deployed app with test data here: ![Test App](shopify-stock-integration.vercel.app)
+You can try the deployed app with test data here: [Test App](shopify-stock-integration.vercel.app)
 
 ## Configuration
 
