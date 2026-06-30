@@ -19,23 +19,6 @@ enum CategoryTag {
   PRODUCT
 }
 
-enum Device {
-  Book
-  Paperwhite
-  Normal
-  Otro
-}
-
-enum LockType {
-  Button
-  Ribbon
-}
-
-enum ProductCount {
-  TWELVE
-  TWENTY_FOUR
-}
-
 model Product {
   id         String      @id
   name       String
@@ -123,22 +106,6 @@ model ProductMaterials {
   @@map("product_materials")
 }
 
-model Calendar {
-  id            String      @id @default(uuid())
-  orderId       String
-  productCount  ProductCount
-  calendarName  String
-  device        Device
-  lockType      LockType
-  decoration    Boolean     @default(false)
-  isPrepared    Boolean     @default(false)
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  @@index([id])
-  @@map("calendars")
-}
-
 model Order {
   id              String      @id @default(uuid())
   orderNumber     String      
@@ -156,20 +123,4 @@ model Order {
 
   @@index([id])
   @@map("orders")
-}
-
-model CalendarExpense {
-  id              String      @id @default(uuid())
-  amount          Float
-  returnIVA       Float       @default(0)
-  description     String
-  only24          Boolean
-  isPackaging     Boolean
-  paid            Boolean     @default(false)
-  createdAt       DateTime    @default(now())
-  updatedAt       DateTime    @updatedAt
-
-  @@index([id])
-  @@map("calendar_expenses")
-
 }

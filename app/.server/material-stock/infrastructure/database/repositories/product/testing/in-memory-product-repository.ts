@@ -1,5 +1,6 @@
 import type { Product } from "~/.server/material-stock/domain/product/product";
 import type { ProductRepository } from "~/.server/material-stock/domain/product/product-repository";
+import type { ProductWithVariants } from "~/.server/material-stock/domain/product/product-with-variants";
 
 export class InMemoryProductRepository implements ProductRepository {
   protected items: Product[];
@@ -10,6 +11,12 @@ export class InMemoryProductRepository implements ProductRepository {
 
   getProducts(): Promise<Product[]> {
     return Promise.resolve(this.items);
+  }
+
+  getProductsWithVariants(): Promise<ProductWithVariants[]> {
+    return Promise.resolve(
+      this.items.map((item) => ({ ...item, variants: [] }))
+    );
   }
 
   getProductById(id: string): Promise<Product> {

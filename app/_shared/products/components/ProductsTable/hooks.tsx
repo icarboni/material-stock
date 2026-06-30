@@ -39,7 +39,9 @@ const useProductsTable = (
     columns,
     data,
     getCoreRowModel: getCoreRowModel(),
-    getSubRows: row => row.variants  || [],
+    // Variants are rendered as expandable sub-rows; they share the
+    // name/createdAt columns but are not full ProductWithVariants rows.
+    getSubRows: (row) => row.variants as unknown as ProductWithVariants[],
   });
 };
 
