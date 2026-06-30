@@ -19,7 +19,13 @@ export default function Products({ loaderData }: Route.ComponentProps) {
         errorElement={<div>Error loading products</div>}
       >
         {(resolvedData) => (
-          <div className="mt-8 p-5">
+          <div className="mx-auto max-w-6xl space-y-6">
+            <header>
+              <h1 className="text-2xl font-semibold tracking-tight">Products</h1>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Catalogue synced from Shopify, with their variants.
+              </p>
+            </header>
             <ProductsTable data={resolvedData} />
           </div>
         )}

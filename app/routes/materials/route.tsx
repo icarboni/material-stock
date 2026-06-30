@@ -29,10 +29,20 @@ export default function MaterialsPage({ loaderData }: Route.ComponentProps) {
           errorElement={<div>Error loading materials</div>}
         >
           {(resolvedData) => (
-            <div className="mt-8 p-5">
-              <Link to="/materials/create">
-                <Button icon={<Plus size="15" />}>Add material</Button>
-              </Link>
+            <div className="mx-auto max-w-6xl space-y-6">
+              <header className="flex items-center justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-semibold tracking-tight">
+                    Raw materials
+                  </h1>
+                  <p className="mt-1 text-sm text-muted-foreground">
+                    Components used to build your products, grouped by category.
+                  </p>
+                </div>
+                <Link to="/materials/create">
+                  <Button icon={<Plus size="15" />}>Add material</Button>
+                </Link>
+              </header>
               <MaterialsTable data={resolvedData} />
             </div>
           )}

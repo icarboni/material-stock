@@ -1,52 +1,37 @@
-import React, { useState } from "react";
-import { Menu, Bell, User, LogOut } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import React from "react";
+import { Menu } from "lucide-react";
+import { ThemeToggle } from "~/components/theme-toggle";
 
-const Navbar: React.FC = () => {
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const navigate = useNavigate();
+interface NavbarProps {
+  /** Whether the app is running on seeded data without a Shopify connection. */
+  demoMode?: boolean;
+}
 
+const Navbar: React.FC<NavbarProps> = ({ demoMode = false }) => {
   return (
-    <header className="bg-white shadow-sm h-16 fixed top-0 left-0 right-0 z-10 md:hidden">
-      <div className="max-w-full mx-auto px-4 h-full flex items-center justify-between">
-        <div className="flex items-center">
-            <button
-              className="md:hidden mr-4 text-gray-600 hover:text-gray-900"
-              onClick={() =>
-                document
-                  .querySelector(".sidebar")
-                  ?.classList.toggle("-translate-x-full")
-              }
-            >
-              <Menu size={24} />
-            </button>
+    <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-card/80 px-4 backdrop-blur-md md:px-8">
+      <button
+        type="button"
+        aria-label="Open navigation"
+        className="inline-flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground md:hidden"
+        onClick={() =>
+          document
+            .querySelector(".sidebar")
+            ?.classList.toggle("-translate-x-full")
+        }
+      >
+        <Menu size={20} />
+      </button>
 
+      <div className="flex-1" />
 
-          <Link to="/" className="flex items-center">
-            <div className="h-8 w-8 rounded-md bg-primary-600 flex items-center justify-center mr-2">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="text-white w-5 h-5"
-              >
-                <circle cx="12" cy="12" r="10" />
-                <path d="M8 14s1.5 2 4 2 4-2 4-2" />
-                <line x1="9" y1="9" x2="9.01" y2="9" />
-                <line x1="15" y1="9" x2="15.01" y2="9" />
-              </svg>
-            </div>
-            <span className="text-lg font-semibold text-gray-900">
-              Pink Admin
-            </span>
-          </Link>
-        </div>
+      {demoMode && (
+        <span className="badge badge-warning" title="Running on seeded demo data">
+          Demo mode
+        </span>
+      )}
 
-      </div>
+      <ThemeToggle />
     </header>
   );
 };

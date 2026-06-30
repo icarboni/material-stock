@@ -6,6 +6,7 @@ import { OrderSearcher } from "~/.server/material-stock/application/order/order-
 import { OrderFetcher } from "~/.server/material-stock/application/order/fetch-orders";
 import { destroySession, getSession } from "~/.server/sessions.config";
 import OrdersTable from "~/_shared/orders/components/OrdersTable";
+import { RefreshCw } from "lucide-react";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await getSession(request.headers.get("Cookie"));
@@ -22,7 +23,7 @@ export async function loader({ request }: Route.LoaderArgs) {
     });
   }
   const app = container.get<OrderSearcher>(OrderSearcher);
-  const orders = app.search(shopifySession);
+  const orders = app.search();
   return orders;
 }
 
@@ -47,7 +48,7 @@ export async function action({ request }: Route.ActionArgs) {
 
     // After fetching, get the updated orders
     const orderSearcher = container.get<OrderSearcher>(OrderSearcher);
-    const orders = await orderSearcher.search(shopifySession);
+    const orders = await orderSearcher.search();
 
     return { success: true, orders };
   } catch (error) {
@@ -85,14 +86,26 @@ export default function Orders({ loaderData }: Route.ComponentProps) {
         errorElement={<div>Error loading products</div>}
       >
         {(resolvedData) => (
-          <div className="p-5">
-            <button
-              className="btn btn-primary"
-              onClick={() => fetchOrders()}
-              disabled={isRefreshing}
-            >
-              {isRefreshing ? "Fetching..." : "Fetch orders"}
-            </button>
+          <div className="mx-auto max-w-6xl space-y-6">
+            <header className="flex items-center justify-between gap-4">
+              <div>
+                <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Customer orders synced from your Shopify store.
+                </p>
+              </div>
+              <button
+                className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+                onClick={() => fetchOrders()}
+                disabled={isRefreshing}
+              >
+                <RefreshCw
+                  size={15}
+                  className={isRefreshing ? "animate-spin" : ""}
+                />
+                {isRefreshing ? "Fetching..." : "Fetch orders"}
+              </button>
+            </header>
             <OrdersTable data={orders || resolvedData} />
           </div>
         )}

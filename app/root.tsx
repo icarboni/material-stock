@@ -1,5 +1,4 @@
 import {
-  data,
   isRouteErrorResponse,
   Links,
   Meta,
@@ -10,8 +9,13 @@ import {
 
 import type { Route } from "./+types/root";
 import "./app.css";
-import { getSession } from "./.server/sessions.config";
+import {
+  commitSession,
+  createDemoSession,
+  getSession,
+} from "./.server/sessions.config";
 import { redirect } from "react-router";
+import { env } from "./config";
 import Navbar from "./_shared/layout/Navbar";
 import Sidebar from "./_shared/layout/Sidebar";
 import "./styles/table.css";
@@ -21,45 +25,28 @@ import "./styles/input.css";;
 
 export async function loader({ request }: Route.LoaderArgs) {
   const cookieHeader = request.headers.get("Cookie");
-
   const cookie = await getSession(cookieHeader);
-  //console.log(cookie.get("session"));
-  // const { toast, headers } = await getToast(request);
 
   if (cookie.has("session")) {
-    return null;
+    return { demoMode: env.DEMO_MODE };
   }
-  console.log("redirecting to auth");
-  return redirect("/api/auth");
-  // if (env.NODE_ENV === "development") {
-  //   const session = new Session({
-  //     id: `offline_pink-stardust-test`,
-  //     shop: "pink-stardust-test.myshopify.com",
-  //     state: "some-state",
-  //     isOnline: false,
-  //     scopes: [
-  //       "read_products",
-  //       "write_products",
-  //       "read_orders",
-  //       "write_orders",
-  //       "read_own_subscription_contracts",
-  //       "write_own_subscription_contracts",
-  //       "read_customers",
-  //     ],
-  //     accessToken: env.SHOPIFY.ACCESS_TOKEN,
-  //     expires: undefined, // set if you have an expiry
-  //   });
-  //   cookie.set("session", session);
 
-  //   return redirect("/", {
-  //     headers: {
-  //       "Set-Cookie": await commitSession(cookie),
-  //     },
-  //   });
-  // } else {
-  //   redirect("/api/auth");
-  // }
+  // In demo mode, transparently create a fake offline session and continue,
+  // so the app renders seeded data without requiring Shopify OAuth.
+  if (env.DEMO_MODE) {
+    cookie.set("session", createDemoSession());
+    return redirect(new URL(request.url).pathname, {
+      headers: {
+        "Set-Cookie": await commitSession(cookie),
+      },
+    });
+  }
+
+  return redirect("/api/auth");
 }
+
+// Sets the initial theme class before paint to avoid a flash of the wrong theme.
+const themeScript = `(function(){try{var t=localStorage.getItem('theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;if(d)document.documentElement.classList.add('dark');}catch(e){}})();`;
 
 export const links: Route.LinksFunction = () => [
   { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -77,28 +64,16 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <Meta />
         <Links />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body>
-        <div className="min-h-screen bg-gray-50 font-sans">
-          <Navbar />
-          <div className="flex">
-            <Sidebar />
-            <main
-              className={
-                "w-full min-h-[calc(100vh-64px)] bg-gray-50 transition-all duration-300 ease-in-out ml-0 md:ml-64 p-4 md:p-8"
-              }
-            >
-              {children}
-            </main>
-          </div>
-        </div>
-        {/* <ToastContainer position="top-right" autoClose={2500} /> */}
+      <body className="font-sans">
+        {children}
         <ScrollRestoration />
         <Scripts />
       </body>
@@ -107,15 +82,19 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export default function App({ loaderData }: Route.ComponentProps) {
-  // const { toast } = loaderData || {};
+  const demoMode = loaderData?.demoMode ?? false;
 
-  // useEffect(() => {
-  //   if (toast) {
-  //     showToast(toast.message, { type: toast.type });
-  //   }
-  // }, [toast]);
-
-  return <Outlet />;
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <Sidebar />
+      <div className="md:pl-64">
+        <Navbar demoMode={demoMode} />
+        <main className="px-4 py-6 md:px-8 md:py-8">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

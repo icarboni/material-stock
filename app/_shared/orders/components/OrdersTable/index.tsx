@@ -11,7 +11,7 @@ export default function OrdersTable({ data }: OrdersTableProps) {
   const tableInstance = useOrdersTable(data);
 
   return (
-    <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
+    <div className="overflow-x-auto rounded-xl border border-border bg-card">
       <table className="table-ui">
         <thead role="columnheader">
           {tableInstance.getHeaderGroups().map((headerGroup) => (

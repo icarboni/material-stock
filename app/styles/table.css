@@ -1,29 +1,30 @@
 @import "tailwindcss";
+@import "../app.css";
 
 .table-ui {
-  @apply w-full text-sm text-left rtl:text-right text-gray-500;
+  @apply w-full text-sm text-left text-muted-foreground;
 }
 
 .table-ui thead {
-    @apply text-xs text-gray-700 uppercase bg-gray-50;
+  @apply text-xs uppercase tracking-wide text-muted-foreground bg-muted/60;
 }
 
 .table-ui th {
-  @apply px-6 py-3;
-}
-
-.table-ui tbody tr:first-child {
-    @apply bg-white border-b  border-gray-200 hover:bg-gray-50;
+  @apply px-6 py-3 font-medium select-none;
 }
 
 .table-ui tbody tr {
-    @apply bg-white border-b border-gray-200 hover:bg-gray-50;
+  @apply border-b border-border transition-colors hover:bg-accent/50;
+}
+
+.table-ui tbody tr:last-child {
+  @apply border-b-0;
 }
 
 .table-ui tbody th {
-  @apply px-6 py-4 font-medium text-gray-900 whitespace-nowrap;
+  @apply px-6 py-4 font-medium text-foreground whitespace-nowrap;
 }
 
 .table-ui td {
-  @apply px-6 py-4;
+  @apply px-6 py-4 text-foreground/90;
 }

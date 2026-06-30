@@ -61,7 +61,7 @@ export default function MonthSelector({ selectedMonth }: MonthSelectorProps) {
           type="button"
           onClick={() => setIsOpen(!isOpen)}
           disabled={isLoading}
-          className="relative w-full bg-white border border-gray-300 rounded-md shadow-sm pl-3 pr-10 py-2 text-left cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+          className="relative w-full cursor-pointer rounded-md border border-input bg-background py-2 pl-3 pr-10 text-left text-sm focus:outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span className="flex items-center gap-2 truncate">
             {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -69,10 +69,10 @@ export default function MonthSelector({ selectedMonth }: MonthSelectorProps) {
           </span>
           <span className="absolute inset-y-0 right-0 flex items-center pr-2 pointer-events-none">
             {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin text-gray-400" />
+              <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
             ) : (
               <svg
-                className={`h-5 w-5 text-gray-400 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                className={`h-5 w-5 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`}
                 xmlns="http://www.w3.org/2000/svg"
                 viewBox="0 0 20 20"
                 fill="currentColor"
@@ -88,13 +88,15 @@ export default function MonthSelector({ selectedMonth }: MonthSelectorProps) {
         </button>
 
         {isOpen && (
-          <div className="absolute z-10 mt-1 w-full bg-white shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+          <div className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border bg-popover py-1 text-sm text-popover-foreground shadow-lg focus:outline-none">
             {monthOptions.map((option) => (
               <button
                 key={option.value}
                 onClick={() => handleMonthChange(option.value)}
-                className={`w-full text-left px-3 py-2 hover:bg-gray-100 ${
-                  option.value === selectedMonth ? 'bg-blue-50 text-blue-600' : 'text-gray-900'
+                className={`w-full px-3 py-2 text-left transition-colors hover:bg-accent hover:text-accent-foreground ${
+                  option.value === selectedMonth
+                    ? "bg-accent font-medium text-primary"
+                    : "text-foreground"
                 }`}
               >
                 {option.label}

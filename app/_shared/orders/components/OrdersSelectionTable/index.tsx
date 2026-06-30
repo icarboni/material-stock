@@ -42,29 +42,29 @@ export default function OrdersSelectionTable({ data }: OrdersSelectionTableProps
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-between items-center bg-gray-50 p-4 rounded-lg mb-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 p-4">
         <div className="flex items-center gap-4">
           <button
             onClick={handleSelectAll}
-            className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600 transition-colors"
+            className="inline-flex h-9 items-center rounded-md border border-border bg-card px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
           >
             {selectedOrders.size === data.length ? "Deselect All" : "Select All"}
           </button>
-          <span className="text-sm text-gray-600 font-medium">
+          <span className="text-sm font-medium text-muted-foreground">
             {selectedOrders.size} of {data.length} orders selected
           </span>
         </div>
         <button
           onClick={handleGenerateLabels}
           disabled={selectedOrders.size === 0 || isGenerating}
-          className="px-6 py-2 bg-green-500 text-white rounded hover:bg-green-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors font-medium flex items-center gap-2"
+          className="inline-flex h-9 items-center gap-2 rounded-md bg-primary px-5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {isGenerating && <Loader2 className="w-4 h-4 animate-spin" />}
+          {isGenerating && <Loader2 className="h-4 w-4 animate-spin" />}
           {isGenerating ? "Generating PDF..." : "Generate Labels PDF"}
         </button>
       </div>
 
-      <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
         <table className="table-ui">
           <thead role="columnheader">
             {tableInstance.getHeaderGroups().map((headerGroup: any) => (

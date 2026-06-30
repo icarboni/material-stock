@@ -25,7 +25,7 @@ export default function CreateMateralModal({
         errorElement={<div>Error loading categories</div>}
       >
         {(categories) => (
-          <Modal title="Create Material">
+          <Modal title="New raw material">
             <CreateMateralForm categories={categories} />
           </Modal>
         )}

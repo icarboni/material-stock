@@ -34,28 +34,38 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 export default function ShopifyProducts({ loaderData }: Route.ComponentProps) {
   return (
-    <div>
-      <h1>Shopify Products</h1>
-      <table>
-        <thead>
-          <tr>
-            <th>Product ID</th>
-            <th>Name</th>
-            <th>Created At</th>
-            <th>Updated At</th>
-          </tr>
-        </thead>
-        <tbody>
-          {loaderData.map((product: any) => (
-            <tr key={product.id}>
-              <td>{product.id}</td>
-              <td>{product.name}</td>
-              <td>{product.createdAt.split("T")[0]}</td>
-              <td>{product.updatedAt.split("T")[0]}</td>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <header>
+        <h1 className="text-2xl font-semibold tracking-tight">
+          Shopify products
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Live variants fetched directly from the Shopify GraphQL Admin API.
+        </p>
+      </header>
+
+      <div className="overflow-x-auto rounded-xl border border-border bg-card">
+        <table className="table-ui">
+          <thead>
+            <tr>
+              <th>Product ID</th>
+              <th>Name</th>
+              <th>Created at</th>
+              <th>Updated at</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {loaderData.map((product: any) => (
+              <tr key={product.id}>
+                <td className="font-mono text-xs">{product.id}</td>
+                <td>{product.name}</td>
+                <td>{product.createdAt.split("T")[0]}</td>
+                <td>{product.updatedAt.split("T")[0]}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }

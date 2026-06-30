@@ -1,5 +1,6 @@
 @import "tailwindcss";
+@import "../app.css";
 
 .button-ui {
-    @apply px-3 py-2 text-xs font-medium text-center inline-flex items-center text-white bg-blue-700 rounded-lg hover:bg-blue-800 focus:ring-4 focus:outline-none focus:ring-blue-300;
+  @apply px-3 py-2 text-xs font-medium text-center inline-flex items-center text-primary-foreground bg-primary rounded-lg hover:bg-primary/90 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50;
 }

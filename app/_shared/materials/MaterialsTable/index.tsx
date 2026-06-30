@@ -12,7 +12,7 @@ export default function MaterialsTable( { data } : MaterialsTableProps ) {
   const tableInstance = useMaterialsTable(data);
 
   return (
-    <div className="relative overflow-x-auto shadow-md sm:rounded-lg">
+    <div className="overflow-x-auto rounded-xl border border-border bg-card">
       <table className="table-ui">
         <thead role="columnheader">
           {tableInstance.getHeaderGroups().map((headerGroup) => (

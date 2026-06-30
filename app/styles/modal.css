@@ -1,14 +1,14 @@
 @import "tailwindcss";
 @import "../app.css";
 
-.modal-overlay{
-    @apply fixed inset-0 bg-zinc-500/50 transition-opacity duration-300 ease-out cursor-default;
+.modal-overlay {
+  @apply fixed inset-0 bg-black/50 backdrop-blur-[1px] transition-opacity duration-200 ease-out cursor-default;
 }
 
 .modal-container {
-    @apply relative w-full max-w-2xl rounded-lg bg-white p-7 shadow-lg z-modal;
+  @apply relative w-full max-w-2xl rounded-xl border border-border bg-popover text-popover-foreground p-7 shadow-xl z-modal;
 }
 
 .modal-close-button {
-    @apply absolute top-3 right-3 text-2xl;
+  @apply absolute top-3 right-3 text-2xl text-muted-foreground hover:text-foreground;
 }

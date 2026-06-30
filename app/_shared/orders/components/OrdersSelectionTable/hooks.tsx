@@ -36,7 +36,7 @@ const useOrdersSelectionTable = (
                 }
                 setSelectedOrders(newSelected);
               }}
-              className="w-4 h-4 text-blue-600 bg-gray-100 border-gray-300 rounded focus:ring-blue-500"
+              className="h-4 w-4 rounded border-input accent-[var(--primary)]"
             />
           );
         },

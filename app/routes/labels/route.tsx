@@ -44,13 +44,13 @@ export default function Labels({ loaderData }: Route.ComponentProps) {
         errorElement={<div>Error loading orders</div>}
       >
         {(resolvedData) => (
-          <div className="p-5">
+          <div className="mx-auto max-w-6xl">
             <div className="mb-6">
-              <h1 className="text-2xl font-bold mb-2">
-                Generate Shipping Labels
+              <h1 className="text-2xl font-semibold tracking-tight">
+                Shipping labels
               </h1>
-              <p className="text-gray-600">
-                Select orders to generate 5x3cm shipping labels in PDF format
+              <p className="mt-1 text-sm text-muted-foreground">
+                Select orders to generate 5×3cm shipping labels as a PDF.
               </p>
             </div>
             <MonthSelector selectedMonth={resolvedData.selectedMonth} />

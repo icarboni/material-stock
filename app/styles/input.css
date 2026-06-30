@@ -1,14 +1,11 @@
 @import "tailwindcss";
 @import "../app.css";
 
-.input-ui {
-    @apply bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5;
+.input-ui,
+.input-ui-select {
+  @apply bg-background border border-input text-foreground text-sm rounded-lg block w-full p-2.5 focus:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:border-ring;
 }
 
 .input-ui-label {
-    @apply block mb-2 text-sm font-medium text-gray-900 dark:text-white;
-}
-
-.input-ui-select {
-    @apply bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5;
+  @apply block mb-2 text-sm font-medium text-foreground;
 }
