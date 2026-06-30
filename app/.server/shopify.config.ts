@@ -29,7 +29,7 @@ const shopify = shopifyApi({
   apiVersion: LATEST_API_VERSION,
   restResources,
   logger: {
-    level: LogSeverity.Debug,
+    level: LogSeverity.Error,
   },
 });
 

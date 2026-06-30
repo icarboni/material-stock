@@ -7,6 +7,7 @@ import { OrderFetcher } from "~/.server/material-stock/application/order/fetch-o
 import { destroySession, getSession } from "~/.server/sessions.config";
 import OrdersTable from "~/_shared/orders/components/OrdersTable";
 import { RefreshCw } from "lucide-react";
+import { env } from "~/config";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await getSession(request.headers.get("Cookie"));
@@ -43,8 +44,12 @@ export async function action({ request }: Route.ActionArgs) {
   }
 
   try {
-    const orderFetcher = container.get<OrderFetcher>(OrderFetcher);
-    await orderFetcher.fetch(shopifySession);
+    // In demo mode there is no Shopify connection to pull from, so just
+    // re-read the seeded orders instead of calling the live API.
+    if (!env.DEMO_MODE) {
+      const orderFetcher = container.get<OrderFetcher>(OrderFetcher);
+      await orderFetcher.fetch(shopifySession);
+    }
 
     // After fetching, get the updated orders
     const orderSearcher = container.get<OrderSearcher>(OrderSearcher);

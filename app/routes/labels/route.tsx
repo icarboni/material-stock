@@ -6,6 +6,8 @@ import { destroySession, getSession } from "~/.server/sessions.config";
 import OrdersSelectionTable from "~/_shared/orders/components/OrdersSelectionTable";
 import MonthSelector from "~/_shared/orders/components/MonthSelector";
 import { OrderLabelsSearcher } from "~/.server/material-stock/application/order/order-label-searcher";
+import { OrderSearcher } from "~/.server/material-stock/application/order/order-searcher";
+import { env } from "~/config";
 
 export async function loader({ request }: Route.LoaderArgs) {
   const session = await getSession(request.headers.get("Cookie"));
@@ -30,6 +32,18 @@ export async function loader({ request }: Route.LoaderArgs) {
   const currentDate = new Date();
   const defaultMonth = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
   const selectedMonth = monthParam || defaultMonth;
+
+  // In demo mode there is no real Shopify connection, so use the seeded
+  // database orders (filtered to the selected month) instead of the live API.
+  if (env.DEMO_MODE) {
+    const all = await container.get<OrderSearcher>(OrderSearcher).search();
+    const orders = all.filter((order) => {
+      const d = new Date(order.createdAt);
+      const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+      return month === selectedMonth;
+    });
+    return { orders, selectedMonth };
+  }
 
   const app = container.get<OrderLabelsSearcher>(OrderLabelsSearcher);
   const orders = await app.search(shopifySession, selectedMonth);

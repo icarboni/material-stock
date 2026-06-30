@@ -12,17 +12,17 @@ export const OrderSchema = z.object({
   shippingAddress: z.object({
     id: z.string(),
     address1: z.string(),
-    address2: z.string().optional(),
+    address2: z.string().nullish(),
     city: z.string(),
     province: z.string(),
     country: z.string(),
     zip: z.string(),
   }),
   shippingType: z.string(),
-  extraProd: z.string().optional(),
+  extraProd: z.string().nullish(),
   shippingPrice: z.number(),
   totalPrice: z.number(),
-  notes: z.string().optional(),
+  notes: z.string().nullish(),
   createdAt: z.date().or(z.string()),
 });
 
