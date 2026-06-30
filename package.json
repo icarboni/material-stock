@@ -4,7 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "prisma": {
-    "schema": "app/.server/material-stock/infrastructure/database/prisma/schema.prisma"
+    "schema": "app/.server/material-stock/infrastructure/database/prisma/schema.prisma",
+    "seed": "tsx app/.server/material-stock/infrastructure/database/prisma/seed.ts"
   },
   "scripts": {
     "build": "npx prisma generate && react-router build",
@@ -15,7 +16,8 @@
     "test:ci": "vitest run --coverage",
     "db:migrate": "npx prisma migrate dev",
     "db:generate": "npx prisma generate",
-    "db:deploy": "npx prisma migrate deploy"
+    "db:deploy": "npx prisma migrate deploy",
+    "db:seed": "npx prisma db seed"
   },
   "dependencies": {
     "@prisma/client": "^6.6.0",
@@ -64,6 +66,7 @@
     "react-router-devtools": "^1.1.10",
     "remix-flat-routes": "^0.8.5",
     "tailwindcss": "^4.1.4",
+    "tsx": "^4.19.2",
     "tw-animate-css": "^1.2.8",
     "typescript": "^5.8.3",
     "vite": "^6.3.3",
