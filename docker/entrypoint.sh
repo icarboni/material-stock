@@ -1,13 +1,13 @@
 #!/bin/sh
+set -e
 
-if [ -n "$MIGRATE_DB" ]; then
-    echo "Running migrations"
-    npm run prisma:migrate:prod
-else
-  echo "Skipping migrations. MIGRATE_DB not set"
+echo "Applying database migrations..."
+npx prisma migrate deploy
+
+if [ "$SEED_DB" = "true" ]; then
+  echo "Seeding database..."
+  npm run db:seed
 fi
 
-node --run build
-
-echo "Starting server"
-node --run start
+echo "Starting server..."
+npm run start

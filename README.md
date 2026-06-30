@@ -1,343 +1,125 @@
-# Material Stock Management System
+# Material Stock
 
-A comprehensive material and product stock management system built with modern web technologies, featuring Shopify integration and a clean domain-driven architecture.
+A Shopify-integrated inventory manager for small makers. It tracks the **raw materials** that go into products, the **bill of materials** for each product variant, **supplier** purchases, **customer orders** synced from Shopify, and generates **shipping-label PDFs**.
 
-## 🚀 Project Overview 
+Built with React Router 7, TypeScript, Prisma/PostgreSQL and a domain-driven (hexagonal) architecture.
 
-Material Stock is a full-stack application designed to manage raw materials, products, and their relationships. It integrates with Shopify to synchronize product data and provides a complete inventory management solution.
-
-## 🛠️ Technologies Used
-
-### Frontend & Framework
-
-- **React Router 7** - Modern React framework with file-based routing
-- **React 19** - Latest React version with improved features
-- **TypeScript** - Type-safe JavaScript development
-- **Vite** - Fast build tool and development server
-- **TailwindCSS 4** - Utility-first CSS framework
-- **Tailwind Animate CSS** - Animation utilities 
-
-### UI Components & Libraries
-
-- **Radix UI** - Accessible UI primitives
-- **Lucide React** - Beautiful icon library
-- **TanStack React Table** - Powerful data tables
-- **React Toastify** - Toast notifications
-- **Sonner** - Modern toast component
-- **Class Variance Authority** - Type-safe variant API
-- **clsx & tailwind-merge** - Conditional className utilities
-
-### Backend & API
-
-- **@react-router/node** - Server-side rendering capabilities
-- **@shopify/shopify-api** - Official Shopify API integration
-- **Zod** - TypeScript-first schema validation
-
-### Database & ORM
-
-- **Prisma** - Type-safe database ORM
-- **PostgreSQL** - Relational database
-- **@prisma/client** - Prisma client for database operations
-
-### Architecture & Patterns
-
-- **InversifyJS** - Dependency injection container
-- **Domain-Driven Design (DDD)** - Clean architecture principles
-- **Repository Pattern** - Data access abstraction
-- **CQRS** - Command Query Responsibility Segregation
-
-### Development & Testing
-
-- **Vitest** - Fast unit testing framework
-- **@vitest/coverage-v8** - Code coverage reporting
-- **@faker-js/faker** - Generate fake data for testing
-- **React Router DevTools** - Development debugging tools
-
-### DevOps & Deployment
-
-- **Docker** - Containerization
-- **Docker Compose** - Multi-container orchestration
-- **Node.js 23** - Runtime environment
-
-## 📁 Project Structure
-
-```
-material-stock/
-├── app/                                    # Main application directory
-│   ├── .server/                           # Server-side code
-│   │   ├── material-stock/                # Domain-driven architecture
-│   │   │   ├── application/               # Application services (Use cases)
-│   │   │   │   ├── category/              # Category business logic
-│   │   │   │   ├── product/               # Product business logic
-│   │   │   │   └── raw-material/          # Raw material business logic
-│   │   │   ├── domain/                    # Domain models and interfaces
-│   │   │   │   ├── category/              # Category domain
-│   │   │   │   │   ├── enum/              # Category enums
-│   │   │   │   │   ├── category.ts        # Category entity
-│   │   │   │   │   └── category-repository.ts
-│   │   │   │   ├── product/               # Product domain
-│   │   │   │   │   ├── product.ts         # Product entity
-│   │   │   │   │   ├── product-repository.ts
-│   │   │   │   │   └── shopify-product-repository.ts
-│   │   │   │   └── raw-material/          # Raw material domain
-│   │   │   │       ├── raw-material.ts   # Raw material entity
-│   │   │   │       └── raw-material-repository.ts
-│   │   │   └── infrastructure/            # Infrastructure layer
-│   │   │       ├── adapters/              # External service adapters
-│   │   │       │   └── products/          # Shopify product adapter
-│   │   │       └── database/              # Database infrastructure
-│   │   │           ├── prisma/            # Prisma configuration
-│   │   │           │   ├── client.ts      # Database client
-│   │   │           │   ├── schema.prisma  # Database schema
-│   │   │           │   └── scripts/       # Database scripts
-│   │   │           └── repositories/      # Repository implementations
-│   │   │               ├── category/      # Category repository
-│   │   │               └── product/       # Product repository
-│   │   ├── inversify.config.ts           # Dependency injection setup
-│   │   ├── sessions.config.ts            # Session management
-│   │   └── shopify.config.ts             # Shopify configuration
-│   ├── _shared/                          # Shared components and utilities
-│   │   ├── layout/                       # Layout components
-│   │   │   ├── Navbar/                   # Navigation bar
-│   │   │   └── Sidebar/                  # Sidebar navigation
-│   │   ├── materials/                    # Material-related components
-│   │   │   ├── CreateMaterialForm/       # Material creation form
-│   │   │   ├── MaterialsTable/           # Materials data table
-│   │   │   └── dtos/                     # Data transfer objects
-│   │   ├── products/                     # Product-related components
-│   │   │   └── components/               # Product components
-│   │   │       └── ProductsTable/        # Products data table
-│   │   └── utils/                        # Shared utilities
-│   │       └── toast.ts                  # Toast notifications
-│   ├── components/                       # Reusable UI components
-│   │   └── ui/                          # Base UI components
-│   │       ├── button.tsx               # Button component
-│   │       └── modal.tsx                # Modal component
-│   ├── lib/                             # Library utilities
-│   │   └── utils.ts                     # General utilities
-│   ├── routes/                          # Application routes
-│   │   ├── api/                         # API routes
-│   │   │   ├── auth/                    # Authentication endpoints
-│   │   │   └── webhook/                 # Webhook handlers
-│   │   ├── index/                       # Home page
-│   │   ├── materials/                   # Material management pages
-│   │   │   ├── create/                  # Create material page
-│   │   │   └── route.tsx               # Materials listing page
-│   │   ├── products/                    # Product management pages
-│   │   └── shopify/                     # Shopify integration pages
-│   │       └── products/                # Shopify products page
-│   ├── styles/                          # Global styles
-│   │   ├── button.css                   # Button styles
-│   │   ├── input.css                    # Input styles
-│   │   ├── modal.css                    # Modal styles
-│   │   └── table.css                    # Table styles
-│   ├── app.css                          # Main application styles
-│   ├── config.ts                        # Application configuration
-│   ├── root.tsx                         # Root application component
-│   └── routes.ts                        # Route definitions
-├── docker/                              # Docker configuration
-│   ├── docker-compose.yml              # Docker Compose setup
-│   ├── Dockerfile                       # Container definition
-│   └── entrypoint.sh                   # Container entry point
-├── public/                              # Static assets
-│   └── favicon.ico                      # Application favicon
-├── components.json                      # UI components configuration
-├── package.json                         # Project dependencies and scripts
-├── react-router.config.ts              # React Router configuration
-├── tsconfig.json                        # TypeScript configuration
-└── vite.config.ts                       # Vite build configuration
-```
-
-## 🏗️ Architecture
-
-The project follows **Domain-Driven Design (DDD)** principles with a clean architecture:
-
-### Domain Layer
-
-- **Entities**: Core business objects (Product, RawMaterial, Category)
-- **Value Objects**: Immutable objects that describe aspects of the domain
-- **Repositories**: Interfaces for data access
-- **Enums**: Domain-specific enumerations
-
-### Application Layer
-
-- **Use Cases**: Business logic implementation
-- **Application Services**: Orchestrate domain operations
-- **DTOs**: Data transfer objects for API communication
-
-### Infrastructure Layer
-
-- **Database Repositories**: Prisma-based data access implementations
-- **External Adapters**: Shopify API integration
-- **Configuration**: Database and external service setup
-
-### Presentation Layer
-
-- **React Components**: UI components and pages
-- **Route Handlers**: HTTP request/response handling
-- **Forms**: User input handling and validation
-
-## 🗄️ Database Schema
-
-The application uses PostgreSQL with the following main entities:
-
-### Core Entities
-
-- **Product**: Shopify products with variants
-- **RawMaterial**: Materials used in product manufacturing
-- **Category**: Organization of materials by type (PACKAGING, PRODUCT)
-- **SupplierOrder**: Orders for raw materials
-- **ProductMaterials**: Many-to-many relationship between products and materials
-
-### Key Relationships
-
-- Categories contain multiple raw materials
-- Products can use multiple raw materials
-- Raw materials can be used in multiple products
-- Supplier orders track material purchases
-
-## 🔧 Configuration
-
-### Environment Variables
-
-The application requires the following environment variables:
-
-```env
-# Database
-DATABASE_URL="postgresql://user:password@localhost:5432/material_stock"
-
-# Shopify Integration
-VITE_SHOPIFY_HOST_NAME="your-shop.myshopify.com"
-VITE_SHOPIFY_API_URL="https://your-shop.myshopify.com/admin/api/2023-10/graphql.json"
-VITE_SHOPIFY_CLIENT_KEY="your-client-key"
-VITE_SHOPIFY_API_SECRET_KEY="your-secret-key"
-VITE_SHOPIFY_ACCESS_TOKEN="your-access-token"
-VITE_SHOPIFY_SHOP="your-shop"
-VITE_APP_API_URL="http://localhost:3000"
-```
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 23 or higher
-- Docker and Docker Compose
-- PostgreSQL database
-
-### Installation
-
-1. **Clone the repository**
-
-   ```bash
-   git clone https://github.com/icarboni/material-stock.git
-   cd material-stock
-   ```
-
-2. **Install dependencies**
-
-   ```bash
-   npm install
-   ```
-
-3. **Set up environment variables**
-   - Create a `.env` file in the root directory
-   - Copy the required environment variables from the configuration section above
-
-4. **Run with Docker**
-
-   ```bash
-   cd docker
-   docker compose up -d
-   ```
-
-   Or run locally:
-
-   ```bash
-   npm run dev
-   ```
-
-### Database Setup
-
-1. **Generate Prisma client**
-
-   ```bash
-   npx prisma generate
-   ```
-
-2. **Run database migrations**
-
-   ```bash
-   npx prisma migrate dev
-   ```
-
-3. **Seed database (optional)**
-   ```bash
-   npm run db:seed
-   ```
-
-## 📝 Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm start` - Start production server
-- `npm run typecheck` - Run TypeScript type checking
-- `npm test` - Run unit tests
-- `npm run test:ci` - Run tests with coverage
-
-## 🔗 Shopify Integration
-
-The application integrates with Shopify to:
-
-- Fetch product data via GraphQL API
-- Synchronize product variants
-- Handle webhooks for product updates
-- Manage authentication sessions
-
-## 🧪 Testing
-
-The project uses Vitest for testing with coverage reporting. Tests are structured to cover:
-
-- Domain logic
-- Repository implementations
-- API endpoints
-- Component behavior
-
-## 🐳 Docker Support
-
-The application is fully containerized with:
-
-- Multi-stage Docker build
-- Alpine Linux base for smaller image size
-- Docker Compose for local development
-- Environment variable support
-
-## 🔒 Security Features
-
-- Environment variable protection
-- Shopify webhook verification
-- Session management
-- Type-safe API validation with Zod
-
-## 📈 Future Enhancements
-
-- Real-time inventory tracking
-- Advanced reporting and analytics
-- Multi-warehouse support
-- Automated reorder points
-- Integration with additional e-commerce platforms
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Add tests for new functionality
-5. Submit a pull request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
+[![CI](https://github.com/icarboni/material-stock/actions/workflows/material-stock-ci.yml/badge.svg)](https://github.com/icarboni/material-stock/actions/workflows/material-stock-ci.yml)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
+![License](https://img.shields.io/badge/license-MIT-green)
 
 ---
 
-_Built with ❤️ using modern web technologies and clean architecture principles._
+## Why this project
+
+A maker selling on Shopify knows their product catalogue, but not easily: *how much raw stock each product consumes, what a unit costs to build, or what they have spent with suppliers.* Material Stock connects to Shopify for products and orders, then adds the manufacturing layer Shopify doesn't have, a bill of materials linking each variant to the raw materials it's made from.
+
+## Features
+
+- **Dashboard** with revenue, orders, catalogue and material KPIs at a glance.
+- **Products & variants** synced from Shopify via the GraphQL Admin API.
+- **Raw materials** organised by category (packaging vs. product).
+- **Bill of materials**: each variant is linked to the materials and quantities it consumes.
+- **Supplier orders** to track material purchases.
+- **Customer orders** synced from Shopify.
+- **Shipping labels**: select orders and export print-ready 5×3cm labels as a PDF.
+- **Light / dark theme** with no flash on load.
+- **Demo mode**: run the whole app on seeded data, no Shopify account required.
+
+## Screenshots
+
+<!-- Add images to docs/screenshots/ and uncomment:
+![Dashboard](docs/screenshots/dashboard.png)
+![Materials](docs/screenshots/materials.png)
+-->
+
+_Run the app in demo mode (below) to populate it with realistic data for screenshots._
+
+## Tech stack
+
+| Area | Tools |
+| --- | --- |
+| Framework | React Router 7 (SSR), React 19, TypeScript |
+| Styling | Tailwind CSS 4, Radix UI, Lucide icons |
+| Data | TanStack Table, Zod validation |
+| Backend | Prisma ORM, PostgreSQL, InversifyJS (DI) |
+| Integration | Shopify Admin GraphQL API, jsPDF |
+| Tooling | Vite, Vitest, Docker, GitHub Actions |
+
+## Architecture
+
+The server code follows a **domain-driven, hexagonal** layout under `app/.server/material-stock`:
+
+```
+domain/          Entities, value objects and repository interfaces (no framework code)
+application/     Use cases / application services that orchestrate the domain
+infrastructure/  Prisma repositories, Shopify adapters, database config
+```
+
+Dependencies point inward: the domain knows nothing about Prisma or Shopify. Concrete
+implementations are bound to their interfaces in `app/.server/inversify.config.ts`, so a
+Prisma repository can be swapped for an in-memory one (used in tests) without touching the
+use cases.
+
+## Getting started
+
+### Option A — Docker (everything, one command)
+
+Boots PostgreSQL and the app, runs migrations, seeds demo data and serves on
+`http://localhost:3000`:
+
+```bash
+cd docker
+docker compose up --build
+```
+
+This runs in **demo mode**, so no Shopify credentials are needed.
+
+### Option B — Local
+
+Requires Node 20+ and a PostgreSQL database.
+
+```bash
+npm install
+cp .env.sample .env          # edit DATABASE_URL to point at your database
+npm run db:migrate           # apply migrations
+npm run db:seed              # load demo data
+npm run dev                  # http://localhost:5173
+```
+
+With `DEMO_MODE="true"` in `.env`, the app skips Shopify OAuth and runs on the seeded data.
+Set it to `false` and fill in the Shopify variables to connect a real (test or live) store.
+
+## Configuration
+
+See [`.env.sample`](.env.sample) for all variables. The essentials:
+
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `DEMO_MODE` | `true` to run on seeded data without Shopify |
+| `SESSION_SECRET` | Secret used to sign session cookies |
+| `VITE_SHOPIFY_*` | Shopify app credentials (only when `DEMO_MODE=false`) |
+
+## Scripts
+
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run start` | Serve the production build |
+| `npm run typecheck` | Type-check the project |
+| `npm test` | Run unit tests (watch) |
+| `npm run test:ci` | Run tests once with coverage |
+| `npm run db:migrate` | Apply Prisma migrations (dev) |
+| `npm run db:seed` | Seed the database with demo data |
+
+## Testing
+
+Unit tests use **Vitest**. The hexagonal layout keeps the domain and use cases pure, so
+they're tested against an in-memory repository with the object-mother pattern (no database
+required). Run them with `npm run test:ci`.
+
+## License
+
+[MIT](LICENSE)

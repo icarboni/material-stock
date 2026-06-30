@@ -1,23 +1,33 @@
-FROM node:23.10-alpine
+# syntax=docker/dockerfile:1
+# Build context is the repository root (see docker-compose.yml: context: ..).
 
-# Create app dir
+FROM node:22-alpine AS base
 WORKDIR /app
 
-# Copy required files
-COPY ../package.json ./
-COPY ../package-lock.json ./
-COPY docker/entrypoint.sh ./
-COPY ../tsconfig.json ./
-COPY ../vite.config.ts ./
-COPY ../react-router.config.ts ./
-COPY ../.env .env
+# --- Install dependencies -------------------------------------------------
+FROM base AS deps
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Copy src files
-COPY ../app app/
+# --- Build the app (also generates the Prisma client) ---------------------
+FROM base AS build
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
 
-# Install app dependencies
-RUN npm install --include=dev
+# --- Runtime image --------------------------------------------------------
+FROM base AS release
+ENV NODE_ENV=production
 
-# Start app
+# node_modules from the build stage already contains the generated Prisma client.
+COPY --from=build /app/node_modules ./node_modules
+COPY --from=build /app/build ./build
+COPY --from=build /app/package.json ./package.json
+# Prisma schema + migrations are needed at runtime for `migrate deploy`/seed.
+COPY --from=build /app/app/.server/material-stock/infrastructure/database/prisma \
+  ./app/.server/material-stock/infrastructure/database/prisma
+COPY docker/entrypoint.sh ./entrypoint.sh
+RUN chmod +x ./entrypoint.sh
+
 EXPOSE 3000
-ENTRYPOINT [ "/app/entrypoint.sh" ]
+ENTRYPOINT ["./entrypoint.sh"]

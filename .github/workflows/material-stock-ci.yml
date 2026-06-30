@@ -1,13 +1,13 @@
-# This workflow will do a clean installation of node dependencies, cache/restore them, build the source code and run tests across different versions of node
-# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
+# Installs dependencies, type-checks, runs tests with coverage and builds the app.
+# See: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
 
 name: Material Stock CI
 
 on:
   push:
-    branches: ["develop"]
+    branches: ["main", "develop"]
   pull_request:
-    branches: ["develop"]
+    branches: ["main", "develop"]
 
 jobs:
   build:
@@ -15,10 +15,17 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Use Node.js 23.x
+      - name: Use Node.js 20.x
         uses: actions/setup-node@v4
         with:
-          node-version: 23.x
+          node-version: 20.x
           cache: "npm"
-      - run: npm install --include dev
-      - run: node --run test:ci
+      - run: npm ci
+      - name: Generate Prisma client
+        run: npm run db:generate
+      - name: Type check
+        run: npm run typecheck
+      - name: Test
+        run: npm run test:ci
+      - name: Build
+        run: npm run build
