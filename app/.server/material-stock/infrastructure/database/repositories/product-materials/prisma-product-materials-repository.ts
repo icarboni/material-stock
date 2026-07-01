@@ -13,7 +13,7 @@ export class PrismaProductMaterialsRepository implements ProductMaterialsReposit
         return productMaterials.map((pm) => ProductMaterialsSchema.parse(pm));
     }
 
-    async getProductMaterialByProductId(id: string): Promise<ProductMaterials[]> {
+    async getProductMaterialByVariantId(id: string): Promise<ProductMaterials[]> {
         const productMaterials = await db.productMaterials.findMany({
         where: { variantId: id },
         });

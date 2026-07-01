@@ -39,12 +39,16 @@ export async function action({ request }: Route.ActionArgs) {
   const name = formData.get("name");
   const categoryId = formData.get("categoryId");
   const price = formData.get("price") as string;
+  const stock = formData.get("stock") as string;
+  const reorderPoint = formData.get("reorderPoint") as string;
 
   try {
     const rawMaterial = CreateRawMaterialDtoSchema.parse({
       name,
       categoryId,
       price: parseFloat(price),
+      ...(stock ? { stock: parseInt(stock, 10) } : {}),
+      ...(reorderPoint ? { reorderPoint: parseInt(reorderPoint, 10) } : {}),
     });
 
     const app = container.get<RawMaterialCreator>(RawMaterialCreator);

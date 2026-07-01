@@ -25,6 +25,9 @@ import { ShopifyOrderGraphRepository } from "./material-stock/infrastructure/ada
 import { ShopifyOrderLabelsGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-labels-repository";
 import { OrderLabelsSearcher } from "./material-stock/application/order/order-label-searcher";
 import { PrismaOrderRepository } from "./material-stock/infrastructure/database/repositories/order/prisma-order-repository";
+import { ProductMaterialsRepository } from "./material-stock/domain/product-materials/product-materials-repository";
+import { PrismaProductMaterialsRepository } from "./material-stock/infrastructure/database/repositories/product-materials/prisma-product-materials-repository";
+import { MaterialsForVariantSearcher } from "./material-stock/application/product-materials/materials-for-variant-searcher";
 
 const container = new Container();
 
@@ -41,6 +44,9 @@ container.bind(RawMaterialSearcher).toSelf();
 container.bind(RawMaterialCreator).toSelf();
 
 container.bind(CategorySearcher).toSelf();
+
+container.bind(ProductMaterialsRepository).to(PrismaProductMaterialsRepository);
+container.bind(MaterialsForVariantSearcher).toSelf();
 
 container.bind(ShopifyOrderRepository).to(ShopifyOrderGraphRepository);
 container.bind(OrderRepository).to(PrismaOrderRepository);

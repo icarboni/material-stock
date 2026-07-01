@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const ProductMaterialsSchema = z.object({
   id: z.string(),
-  productId: z.string(),
+  variantId: z.string(),
   rawMaterialId: z.string(),
   quantity: z.number(),
   createdAt: z.date(),
