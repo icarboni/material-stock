@@ -7,12 +7,21 @@ import MaterialsTable from "~/_shared/materials/MaterialsTable";
 import { Button } from "~/components/ui/button";
 import { toast } from "sonner";
 import { RawMaterialSearcher } from "~/.server/material-stock/application/raw-material/material-searcher";
-
+import { CategorySearcher } from "~/.server/material-stock/application/category/category-searcher";
 
 export function loader() {
-  const app = container.get<RawMaterialSearcher>(RawMaterialSearcher);
-  const materials = app.search();
-  return materials;
+  const materialSearcher = container.get<RawMaterialSearcher>(RawMaterialSearcher);
+  const categorySearcher = container.get<CategorySearcher>(CategorySearcher);
+
+  return Promise.all([materialSearcher.search(), categorySearcher.search()]).then(
+    ([materials, categories]) => {
+      const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
+      return materials.map((material) => ({
+        ...material,
+        categoryName: categoryNameById.get(material.categoryId) ?? "Uncategorised",
+      }));
+    }
+  );
 }
 
 export default function MaterialsPage({ loaderData }: Route.ComponentProps) {

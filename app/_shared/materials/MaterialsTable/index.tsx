@@ -3,8 +3,10 @@ import { flexRender } from "@tanstack/react-table";
 import { ChevronUp } from "lucide-react";
 import type { RawMaterial } from "~/.server/material-stock/domain/raw-material/raw-material";
 
+export type RawMaterialWithCategory = RawMaterial & { categoryName: string };
+
 interface MaterialsTableProps {
-  data: RawMaterial[];
+  data: RawMaterialWithCategory[];
 }
 
 export default function MaterialsTable( { data } : MaterialsTableProps ) {
@@ -67,4 +69,3 @@ export default function MaterialsTable( { data } : MaterialsTableProps ) {
     </div>
   );
 };
-
