@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import useProductsTable from "./hooks";
 import { flexRender } from "@tanstack/react-table";
 import { ChevronUp } from "lucide-react";
@@ -52,16 +53,32 @@ export default function ProductsTable( { data } : ProductsTableProps ) {
 
         <tbody>
           {tableInstance.getRowModel().rows.map((row) => (
-            <tr key={row.id}>
-              {row.getVisibleCells().map((cell) => (
-                <td key={cell.id}>
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
-              ))}
+            <Fragment key={row.id}>
+              <tr className={row.depth > 0 ? "bg-muted/30" : ""}>
+                {row.getVisibleCells().map((cell) => (
+                  <td
+                    key={cell.id}
+                    style={
+                      cell.column.id === "name" && row.depth > 0
+                        ? { paddingLeft: "2.5rem" }
+                        : undefined
+                    }
+                  >
+                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  </td>
+                ))}
+              </tr>
               {row.subRows.map((subRow) => (
-                <tr key={subRow.id}>
+                <tr key={subRow.id} className="bg-muted/30">
                   {subRow.getVisibleCells().map((cell) => (
-                    <td key={cell.id}>
+                    <td
+                      key={cell.id}
+                      style={
+                        cell.column.id === "name"
+                          ? { paddingLeft: "2.5rem" }
+                          : undefined
+                      }
+                    >
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
@@ -70,11 +87,10 @@ export default function ProductsTable( { data } : ProductsTableProps ) {
                   ))}
                 </tr>
               ))}
-            </tr>
+            </Fragment>
           ))}
         </tbody>
       </table>
     </div>
   );
 };
-

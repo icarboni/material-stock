@@ -1,7 +1,18 @@
-import { getCoreRowModel, useReactTable, type ColumnDef, type Table } from '@tanstack/react-table';
-import { useMemo } from 'react';
-import { format } from "date-fns";
-import type { ProductWithVariants } from '~/.server/material-stock/domain/product/product-with-variants';
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type Table,
+} from "@tanstack/react-table";
+import { useMemo } from "react";
+import { Link } from "react-router";
+import type { ProductWithVariants } from "~/.server/material-stock/domain/product/product-with-variants";
+
+const currency = new Intl.NumberFormat("en-IE", {
+  style: "currency",
+  currency: "EUR",
+});
 
 const useProductsTable = (
   data: ProductWithVariants[] = []
@@ -14,22 +25,34 @@ const useProductsTable = (
         accessorFn: (row: ProductWithVariants) => row?.name,
         sortType: "string",
       },
-      /*         {
-          id: "price",
-          header: "Price",
-          accessorFn: (row: Product) => row?.price,
-          sortType: "string",
-        }, */
-
       {
-        id: "createdAt",
-        header: "Created at",
-        accessorFn: (row: ProductWithVariants) => row?.createdAt,
-        cell: ({ getValue }) => {
-          const createdAt = getValue<string>();
-          return <div>{format(new Date(createdAt), "dd/MM/yyyy HH:mm")}</div>;
+        id: "price",
+        header: "Price",
+        accessorFn: (row) => (row as { price?: number }).price,
+        cell: ({ row, getValue }) => {
+          const price = getValue<number | undefined>();
+          if (row.depth === 0 || price === undefined) {
+            return <span className="text-muted-foreground">—</span>;
+          }
+          return currency.format(price);
         },
-        sortType: "date",
+        sortType: "basic",
+      },
+      {
+        id: "actions",
+        header: "",
+        enableSorting: false,
+        cell: ({ row }) => {
+          if (row.depth === 0) return null;
+          return (
+            <Link
+              to={`${row.original.id}/materials`}
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              View materials
+            </Link>
+          );
+        },
       },
     ],
     []
@@ -39,8 +62,9 @@ const useProductsTable = (
     columns,
     data,
     getCoreRowModel: getCoreRowModel(),
-    // Variants are rendered as expandable sub-rows; they share the
-    // name/createdAt columns but are not full ProductWithVariants rows.
+    getSortedRowModel: getSortedRowModel(),
+    // Variants are rendered as expandable sub-rows; they share the name/price
+    // columns but are not full ProductWithVariants rows (no `variants` field).
     getSubRows: (row) => row.variants as unknown as ProductWithVariants[],
   });
 };

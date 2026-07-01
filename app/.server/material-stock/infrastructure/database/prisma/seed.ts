@@ -39,22 +39,30 @@ async function main() {
   console.log(`  • ${categories.length} categories`);
 
   // --- Raw materials --------------------------------------------------------
+  // stock/reorderPoint are set deliberately: some materials sit below their
+  // reorder point so the dashboard's reorder panel has something to show.
   const rawMaterialData = [
-    { name: "Kraft Cardboard Sheet", price: 0.45, category: "Cardboard" },
-    { name: "Recycled Filler", price: 0.1, category: "Cardboard" },
-    { name: "Rigid Gift Box", price: 1.2, category: "Boxes" },
-    { name: "Mailer Box (small)", price: 0.85, category: "Boxes" },
-    { name: "Satin Ribbon (1m)", price: 0.3, category: "Ribbon" },
-    { name: "Premium Matte Paper", price: 0.15, category: "Paper" },
-    { name: "Recycled Paper A5", price: 0.08, category: "Paper" },
-    { name: "Black Pigment Ink", price: 0.05, category: "Ink" },
-    { name: "Colour Ink Set", price: 0.12, category: "Ink" },
-    { name: "Double-sided Tape", price: 0.08, category: "Adhesive" },
+    { name: "Kraft Cardboard Sheet", price: 0.45, category: "Cardboard", stock: 40, reorderPoint: 25 },
+    { name: "Recycled Filler", price: 0.1, category: "Cardboard", stock: 8, reorderPoint: 15 },
+    { name: "Rigid Gift Box", price: 1.2, category: "Boxes", stock: 5, reorderPoint: 10 },
+    { name: "Mailer Box (small)", price: 0.85, category: "Boxes", stock: 60, reorderPoint: 20 },
+    { name: "Satin Ribbon (1m)", price: 0.3, category: "Ribbon", stock: 12, reorderPoint: 15 },
+    { name: "Premium Matte Paper", price: 0.15, category: "Paper", stock: 200, reorderPoint: 50 },
+    { name: "Recycled Paper A5", price: 0.08, category: "Paper", stock: 15, reorderPoint: 20 },
+    { name: "Black Pigment Ink", price: 0.05, category: "Ink", stock: 90, reorderPoint: 20 },
+    { name: "Colour Ink Set", price: 0.12, category: "Ink", stock: 4, reorderPoint: 10 },
+    { name: "Double-sided Tape", price: 0.08, category: "Adhesive", stock: 55, reorderPoint: 15 },
   ];
   const rawMaterials = await Promise.all(
     rawMaterialData.map((m) =>
       db.rawMaterial.create({
-        data: { name: m.name, price: m.price, categoryId: byCategory(m.category) },
+        data: {
+          name: m.name,
+          price: m.price,
+          categoryId: byCategory(m.category),
+          stock: m.stock,
+          reorderPoint: m.reorderPoint,
+        },
       })
     )
   );

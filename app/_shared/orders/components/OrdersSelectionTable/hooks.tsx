@@ -1,13 +1,12 @@
 import {
-  createColumnHelper,
   getCoreRowModel,
+  getSortedRowModel,
   useReactTable,
   type ColumnDef,
   type Table,
   type CellContext,
 } from "@tanstack/react-table";
 import { useMemo } from "react";
-// @ts-ignore
 import { format } from "date-fns";
 import type { Order } from "~/.server/material-stock/domain/order/order";
 
@@ -57,27 +56,16 @@ const useOrdersSelectionTable = (
         id: "shippingAddress",
         header: "Shipping Address",
         accessorFn: (row: Order) =>
-          row?.shippingAddress.address1 +
-          " " +
-          (row?.shippingAddress.address2 || "") +
-          " " +
-          row?.shippingAddress.city +
-          " " +
-          row?.shippingAddress.province +
-          " " +
-          row?.shippingAddress.country +
-          " " +
-          row?.shippingAddress.zip,
-      },
-      {
-        id: "notes",
-        header: "Notes",
-        accessorFn: (row: Order) => row?.notes,
-      },
-      {
-        id: "app",
-        header: "App",
-        accessorFn: (row: Order) => row?.app,
+          [
+            row?.shippingAddress.address1,
+            row?.shippingAddress.address2,
+            row?.shippingAddress.city,
+            row?.shippingAddress.province,
+            row?.shippingAddress.country,
+            row?.shippingAddress.zip,
+          ]
+            .filter(Boolean)
+            .join(", "),
       },
       {
         id: "createdAt",
@@ -92,7 +80,12 @@ const useOrdersSelectionTable = (
     [selectedOrders, setSelectedOrders]
   );
 
-  return useReactTable({ columns, data, getCoreRowModel: getCoreRowModel() });
+  return useReactTable({
+    columns,
+    data,
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+  });
 };
 
 export default useOrdersSelectionTable;

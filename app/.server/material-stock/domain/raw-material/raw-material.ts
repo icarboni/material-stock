@@ -5,6 +5,8 @@ export const RawMaterialSchema = z.object({
   name: z.string(),
   price: z.number(),
   categoryId: z.string(),
+  stock: z.number().int(),
+  reorderPoint: z.number().int(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });

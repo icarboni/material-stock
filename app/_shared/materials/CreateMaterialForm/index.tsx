@@ -57,6 +57,38 @@ const CreateMateralForm = ({ categories }: CreateMaterialFormProps) => {
         </div>
       </div>
 
+      <div className="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="stock" className="input-ui-label">
+            Initial stock
+          </label>
+          <input
+            type="number"
+            id="stock"
+            name="stock"
+            step="1"
+            min="0"
+            className="input-ui"
+            placeholder="0"
+          />
+        </div>
+
+        <div>
+          <label htmlFor="reorderPoint" className="input-ui-label">
+            Reorder point
+          </label>
+          <input
+            type="number"
+            id="reorderPoint"
+            name="reorderPoint"
+            step="1"
+            min="0"
+            className="input-ui"
+            placeholder="10"
+          />
+        </div>
+      </div>
+
       <div className="flex justify-end pt-2">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "Creating…" : "Create material"}
