@@ -1,310 +1,265 @@
-import type { Route } from "~/../.react-router/types/app/routes/index/+types/route";
+import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
-import {
-  Boxes,
-  Layers,
-  Receipt,
-  ShoppingCart,
-  ArrowUpRight,
-  AlertTriangle,
-} from "lucide-react";
+import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
-import { ProductWithVariantsSearcher } from "~/.server/material-stock/application/product/product-with-variant-searcher";
-import { RawMaterialSearcher } from "~/.server/material-stock/application/raw-material/material-searcher";
-import { CategorySearcher } from "~/.server/material-stock/application/category/category-searcher";
-import { OrderSearcher } from "~/.server/material-stock/application/order/order-searcher";
+import {
+  DashboardSummarySearcher,
+  type DashboardSummary,
+} from "~/.server/material-stock/application/dashboard/dashboard-summary-searcher";
+import { EmptyState, Page } from "~/components/page";
+import { SalesChart } from "~/components/sales-chart";
+import { buttonVariants } from "~/components/ui/button";
+import {
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  formatShortDate,
+  formatWholeMoney,
+  pluralize,
+} from "~/lib/format";
+import type { Route } from "./+types/route";
 
-export function meta({}: Route.MetaArgs) {
+export { RouteError as ErrorBoundary } from "~/components/route-error";
+
+export function meta() {
   return [
     { title: "Dashboard · Material Stock" },
-    { name: "description", content: "Inventory and orders overview" },
+    {
+      name: "description",
+      content:
+        "Stock, costs and production planning for small makers who sell on Shopify.",
+    },
   ];
 }
 
-export async function loader() {
-  const [products, materials, categories, orders] = await Promise.all([
-    container
-      .get<ProductWithVariantsSearcher>(ProductWithVariantsSearcher)
-      .search(),
-    container.get<RawMaterialSearcher>(RawMaterialSearcher).search(),
-    container.get<CategorySearcher>(CategorySearcher).search(),
-    container.get<OrderSearcher>(OrderSearcher).search(),
-  ]);
-
-  const variantCount = products.reduce((sum, p) => sum + p.variants.length, 0);
-
-  const now = Date.now();
-  const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
-  const ordersLast7d = orders.filter(
-    (o) => new Date(o.createdAt).getTime() >= weekAgo
-  );
-  const totalRevenue = orders.reduce((sum, o) => sum + o.totalPrice, 0);
-  const revenueLast7d = ordersLast7d.reduce((sum, o) => sum + o.totalPrice, 0);
-  const avgOrderValue = orders.length ? totalRevenue / orders.length : 0;
-
-  const materialsByCategory = categories
-    .map((c) => ({
-      id: c.id,
-      name: c.name,
-      tag: c.tag,
-      count: materials.filter((m) => m.categoryId === c.id).length,
-    }))
-    .sort((a, b) => b.count - a.count);
-
-  const categoryNameById = new Map(categories.map((c) => [c.id, c.name]));
-  const materialsToReorder = materials
-    .filter((m) => m.stock <= m.reorderPoint)
-    .map((m) => ({
-      id: m.id,
-      name: m.name,
-      categoryName: categoryNameById.get(m.categoryId) ?? "Uncategorised",
-      stock: m.stock,
-      reorderPoint: m.reorderPoint,
-    }))
-    .sort((a, b) => a.stock - a.reorderPoint - (b.stock - b.reorderPoint));
-
-  const recentOrders = orders.slice(0, 6).map((o) => ({
-    id: o.id,
-    orderNumber: o.orderNumber,
-    customer: o.customer.displayName,
-    total: o.totalPrice,
-    createdAt: new Date(o.createdAt).toISOString(),
-    tags: o.tags,
-  }));
-
-  return {
-    stats: {
-      productCount: products.length,
-      variantCount,
-      materialCount: materials.length,
-      categoryCount: categories.length,
-      orderCount: orders.length,
-      ordersLast7dCount: ordersLast7d.length,
-      totalRevenue,
-      revenueLast7d,
-      avgOrderValue,
-    },
-    materialsByCategory,
-    materialsToReorder,
-    recentOrders,
-  };
+export async function loader({ request }: Route.LoaderArgs) {
+  await authenticate(request);
+  return container.get(DashboardSummarySearcher).search(new Date());
 }
 
-const currency = new Intl.NumberFormat("en-IE", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
+const LIST_LIMIT = 5;
 
-const dateFmt = new Intl.DateTimeFormat("en-GB", {
-  day: "2-digit",
-  month: "short",
-});
-
-export default function Home({ loaderData }: Route.ComponentProps) {
-  const { stats, materialsByCategory, materialsToReorder, recentOrders } =
-    loaderData;
-  const maxCategoryCount = Math.max(
-    1,
-    ...materialsByCategory.map((c) => c.count)
+export default function Dashboard({ loaderData: summary }: Route.ComponentProps) {
+  return (
+    <Page
+      title="Dashboard"
+      description="What you can build today, what is running out, and how sales are going."
+      actions={
+        <Link to="/planner" className={buttonVariants()}>
+          Plan production <ArrowRight aria-hidden />
+        </Link>
+      }
+    >
+      <Figures summary={summary} />
+      <div className="grid gap-6 lg:grid-cols-5">
+        <section aria-label="Sales" className="panel lg:col-span-3">
+          <SalesChart weeks={summary.weeklySales} />
+        </section>
+        <BuildCapacity variants={summary.buildCapacity} />
+      </div>
+      <div className="grid items-start gap-6 lg:grid-cols-5">
+        <RecentOrders orders={summary.recentOrders} />
+        <MaterialsToReorder materials={summary.materialsToReorder} />
+      </div>
+    </Page>
   );
+}
+
+function Figures({ summary }: { summary: DashboardSummary }) {
+  const { last30Days, previous30Days } = summary;
+  const change = previous30Days.revenue
+    ? (last30Days.revenue - previous30Days.revenue) / previous30Days.revenue
+    : null;
 
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Inventory, catalogue and orders at a glance.
-        </p>
-      </header>
-
-      {/* KPI strip: one cohesive panel, not a grid of identical cards. */}
-      <div className="grid grid-cols-2 divide-border rounded-xl border border-border bg-card lg:grid-cols-4 lg:divide-x">
-        <Kpi
-          icon={<Receipt size={16} />}
-          label="Revenue"
-          value={currency.format(stats.totalRevenue)}
-          sub={`${currency.format(stats.revenueLast7d)} last 7 days`}
-        />
-        <Kpi
-          icon={<ShoppingCart size={16} />}
-          label="Orders"
-          value={String(stats.orderCount)}
-          sub={`${stats.ordersLast7dCount} new this week`}
-        />
-        <Kpi
-          icon={<Boxes size={16} />}
-          label="Products"
-          value={String(stats.productCount)}
-          sub={`${stats.variantCount} variants`}
-        />
-        <Kpi
-          icon={<Layers size={16} />}
-          label="Raw materials"
-          value={String(stats.materialCount)}
-          sub={`${stats.categoryCount} categories`}
-        />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-5">
-        {/* Recent orders */}
-        <section className="overflow-hidden rounded-xl border border-border bg-card lg:col-span-3">
-          <div className="flex items-center justify-between border-b border-border px-5 py-4">
-            <h2 className="text-sm font-semibold">Recent orders</h2>
-            <Link
-              to="/orders"
-              className="inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
-            >
-              View all <ArrowUpRight size={13} />
-            </Link>
-          </div>
-
-          {recentOrders.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-muted-foreground">
-              No orders yet.
-            </p>
-          ) : (
-            <ul className="divide-y divide-border">
-              {recentOrders.map((order) => (
-                <li
-                  key={order.id}
-                  className="flex items-center gap-4 px-5 py-3.5 text-sm"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-medium">{order.customer}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {order.orderNumber} ·{" "}
-                      {dateFmt.format(new Date(order.createdAt))}
-                    </p>
-                  </div>
-                  {order.tags.slice(0, 1).map((tag) => (
-                    <span
-                      key={tag}
-                      className="badge badge-neutral"
-                      title={`Shopify order tag: ${tag}`}
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                  <span className="font-medium tabular-nums">
-                    {currency.format(order.total)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-
-        <div className="space-y-6 lg:col-span-2">
-          {/* Materials to reorder */}
-          <section className="rounded-xl border border-border bg-card">
-            <div className="flex items-center gap-2 border-b border-border px-5 py-4">
-              <AlertTriangle size={15} className="text-warning" />
-              <h2 className="text-sm font-semibold">Materials to reorder</h2>
-            </div>
-            {materialsToReorder.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-muted-foreground">
-                Everything is above its reorder point.
-              </p>
-            ) : (
-              <ul className="divide-y divide-border">
-                {materialsToReorder.map((material) => (
-                  <li
-                    key={material.id}
-                    className="flex items-center justify-between gap-4 px-5 py-3 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{material.name}</p>
-                      <p className="text-xs text-muted-foreground">
-                        {material.categoryName}
-                      </p>
-                    </div>
-                    <span className="flex items-center gap-2 whitespace-nowrap">
-                      <span className="tabular-nums text-muted-foreground">
-                        {material.stock} / {material.reorderPoint}
-                      </span>
-                      <span className="badge badge-warning">Reorder</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-
-          {/* Materials by category */}
-          <section className="rounded-xl border border-border bg-card">
-            <div className="border-b border-border px-5 py-4">
-              <h2 className="text-sm font-semibold">Materials by category</h2>
-            </div>
-            {materialsByCategory.length === 0 ? (
-              <p className="px-5 py-10 text-center text-sm text-muted-foreground">
-                No categories yet.
-              </p>
-            ) : (
-              <ul className="space-y-3 px-5 py-4">
-                {materialsByCategory.map((cat) => (
-                  <li key={cat.id}>
-                    <div className="mb-1.5 flex items-center justify-between text-sm">
-                      <span className="flex items-center gap-2">
-                        {cat.name}
-                        <span
-                          className={
-                            cat.tag === "PACKAGING"
-                              ? "badge badge-warning"
-                              : "badge badge-success"
-                          }
-                        >
-                          {cat.tag.toLowerCase()}
-                        </span>
-                      </span>
-                      <span className="tabular-nums text-muted-foreground">
-                        {cat.count}
-                      </span>
-                    </div>
-                    <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-                      <div
-                        className="h-full rounded-full bg-primary"
-                        style={{
-                          width: `${(cat.count / maxCategoryCount) * 100}%`,
-                        }}
-                      />
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-      </div>
-    </div>
+    <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
+      <Figure
+        label="Revenue, last 30 days"
+        value={formatWholeMoney(last30Days.revenue)}
+        detail={
+          change === null
+            ? "No earlier sales to compare"
+            : `${formatPercent(Math.abs(change))} ${change < 0 ? "less" : "more"} than the 30 days before`
+        }
+      />
+      <Figure
+        label="Orders, last 30 days"
+        value={formatNumber(last30Days.orderCount)}
+        detail={`${formatNumber(previous30Days.orderCount)} in the 30 days before`}
+      />
+      <Figure
+        label="Average material margin"
+        value={
+          summary.averageMarginRate === null
+            ? "Unknown"
+            : formatPercent(summary.averageMarginRate)
+        }
+        detail={`Across ${pluralize(summary.costedVariantCount, "costed variant")}`}
+      />
+      <Figure
+        label="Stock value"
+        value={formatWholeMoney(summary.stockValue)}
+        detail={`${pluralize(summary.materialCount, "raw material")}, at unit cost`}
+      />
+    </dl>
   );
 }
 
-function Kpi({
-  icon,
+function Figure({
   label,
   value,
-  sub,
+  detail,
 }: {
-  icon: React.ReactNode;
   label: string;
   value: string;
-  sub: string;
+  detail: string;
 }) {
   return (
-    <div className="p-5">
-      <div className="flex items-center gap-2 text-muted-foreground">
-        <span className="flex size-7 items-center justify-center rounded-md bg-accent text-accent-foreground">
-          {icon}
-        </span>
-        <span className="text-xs font-medium uppercase tracking-wide">
-          {label}
-        </span>
-      </div>
-      <p className="mt-3 text-2xl font-semibold tracking-tight tabular-nums">
-        {value}
-      </p>
-      <p className="mt-1 text-xs text-muted-foreground">{sub}</p>
+    <div className="bg-card p-4 sm:p-5">
+      <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
+      <dd className="mt-1.5 text-2xl font-semibold tracking-tight">{value}</dd>
+      <dd className="mt-1 text-xs text-muted-foreground">{detail}</dd>
     </div>
+  );
+}
+
+function Panel({
+  title,
+  link,
+  className,
+  children,
+}: {
+  title: string;
+  link: { to: string; label: string };
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className={`panel overflow-hidden ${className}`}>
+      <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3.5 sm:px-5">
+        <h2 className="text-sm font-semibold">{title}</h2>
+        <Link
+          to={link.to}
+          className="rounded text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          {link.label}
+        </Link>
+      </div>
+      {children}
+    </section>
+  );
+}
+
+const ROW = "flex items-center justify-between gap-4 px-4 py-3 text-sm sm:px-5";
+
+function BuildCapacity({
+  variants,
+}: {
+  variants: DashboardSummary["buildCapacity"];
+}) {
+  return (
+    <Panel
+      title="Lowest build capacity"
+      link={{ to: "/products", label: "All products" }}
+      className="lg:col-span-2"
+    >
+      {variants.length === 0 ? (
+        <EmptyState title="No bills of materials yet">
+          Link materials to a variant to see how many you can build.
+        </EmptyState>
+      ) : (
+        <ul className="divide-y divide-border">
+          {variants.slice(0, LIST_LIMIT).map((variant) => (
+            <li key={variant.id} className={ROW}>
+              <div className="min-w-0">
+                <p className="font-medium">
+                  {variant.productName}, {variant.name}
+                </p>
+                <p className="truncate text-xs text-muted-foreground">
+                  Limited by {variant.capacity?.bottleneck.name.toLowerCase()}
+                </p>
+              </div>
+              <p className="shrink-0 whitespace-nowrap text-muted-foreground">
+                <span className="text-base font-semibold tabular-nums text-foreground">
+                  {formatNumber(variant.capacity?.units ?? 0)}
+                </span>{" "}
+                {variant.capacity?.units === 1 ? "unit" : "units"}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+function RecentOrders({ orders }: { orders: DashboardSummary["recentOrders"] }) {
+  return (
+    <Panel
+      title="Recent orders"
+      link={{ to: "/orders", label: "All orders" }}
+      className="lg:col-span-3"
+    >
+      {orders.length === 0 ? (
+        <EmptyState title="No orders yet">
+          Orders appear here after you sync them from Shopify.
+        </EmptyState>
+      ) : (
+        <ul className="divide-y divide-border">
+          {orders.map((order) => (
+            <li key={order.id} className={ROW}>
+              <div className="min-w-0">
+                <p className="truncate font-medium">
+                  {order.customer?.displayName ?? "Guest"}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {order.orderNumber}, {formatShortDate(order.createdAt)}
+                </p>
+              </div>
+              <p className="font-medium tabular-nums">
+                {formatMoney(order.totalPrice)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
+function MaterialsToReorder({
+  materials,
+}: {
+  materials: DashboardSummary["materialsToReorder"];
+}) {
+  return (
+    <Panel
+      title="Materials to reorder"
+      link={{ to: "/materials", label: "All materials" }}
+      className="lg:col-span-2"
+    >
+      {materials.length === 0 ? (
+        <EmptyState title="Stock looks good">
+          Every material is above its reorder point.
+        </EmptyState>
+      ) : (
+        <ul className="divide-y divide-border">
+          {materials.slice(0, LIST_LIMIT).map((material) => (
+            <li key={material.id} className={ROW}>
+              <div className="min-w-0">
+                <p className="truncate font-medium">{material.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  Reorder at {formatNumber(material.reorderPoint)}
+                </p>
+              </div>
+              <span className="badge badge-warning">
+                {formatNumber(material.stock)} left
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
   );
 }
