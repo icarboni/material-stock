@@ -29,7 +29,6 @@ services:
       # Run without Shopify: seeds the DB and skips OAuth so the app is browsable.
       DEMO_MODE: "true"
       SEED_DB: "true"
-      SESSION_SECRET: change-me-in-production
     depends_on:
       db:
         condition: service_healthy
