@@ -48,6 +48,15 @@ describe("salesByPeriod", () => {
     ]);
   });
 
+  it("leaves out cancelled orders", () => {
+    const [period] = salesByPeriod(
+      [anOrder({ createdAt: now, cancelledAt: now }), order("2026-03-15T11:00:00Z", 10)],
+      now,
+      { periods: 1, days: 7 }
+    );
+    expect(period).toMatchObject({ revenue: 10, orderCount: 1 });
+  });
+
   it("counts an order on a boundary exactly once", () => {
     const [older, newer] = salesByPeriod([], now, { periods: 2, days: 7 });
     expect(older.end).toEqual(newer.start);

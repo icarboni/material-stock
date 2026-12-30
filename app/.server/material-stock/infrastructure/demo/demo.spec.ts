@@ -32,6 +32,31 @@ describe("demo dataset", () => {
     expect(new Set(data.orders.map(({ id }) => id)).size).toBe(data.orders.length);
     expect(data.orders.every(({ createdAt }) => createdAt < now)).toBe(true);
   });
+
+  it("does not rewrite past orders as days go by", () => {
+    const nextWeek = createDemoDataset(new Date(now.getTime() + 7 * 86_400_000));
+    const known = new Map(nextWeek.orders.map((order) => [order.id, order]));
+    for (const order of data.orders.slice(0, 50)) {
+      expect(known.get(order.id)).toEqual(order);
+    }
+  });
+
+  it("only sells variants that exist, and totals each order", () => {
+    const variants = new Set(data.products.flatMap((p) => p.variants.map(({ id }) => id)));
+    for (const order of data.orders) {
+      const items = order.items.reduce((sum, i) => sum + i.quantity * i.unitPrice, 0);
+      expect(order.items.every((i) => variants.has(i.variantId ?? ""))).toBe(true);
+      expect(order.totalPrice).toBeCloseTo(items + order.shippingPrice);
+    }
+  });
+
+  it("has a year to compare, a best seller and a Christmas peak", () => {
+    const newYear = createDemoDataset(new Date("2027-01-01T00:00:00Z")).orders;
+    const inMonth = (month: string) =>
+      newYear.filter(({ createdAt }) => createdAt.toISOString().startsWith(month)).length;
+    expect(inMonth("2025-12")).toBeGreaterThan(0);
+    expect(inMonth("2026-12")).toBeGreaterThan(2 * inMonth("2026-07"));
+  });
 });
 
 // Both ways of running the demo must be protected. No query is made here, so
@@ -43,10 +68,17 @@ describe.each(["memory", "postgres"] as const)("demo on %s", (dataSource) => {
     await expect(
       container.get(RawMaterialRepository).createRawMaterial(aMaterial())
     ).rejects.toThrow(ReadOnlyModeError);
+    await expect(
+      container.get(RawMaterialRepository).updateStockSettings("gift-box", {
+        stock: 1,
+        reorderPoint: 1,
+        leadTimeDays: null,
+      })
+    ).rejects.toThrow(ReadOnlyModeError);
     await expect(container.get(ProductRepository).saveProducts([])).rejects.toThrow(
       ReadOnlyModeError
     );
-    await expect(container.get(OrderRepository).saveNewOrders([])).rejects.toThrow(
+    await expect(container.get(OrderRepository).saveOrders([])).rejects.toThrow(
       ReadOnlyModeError
     );
   });
@@ -64,7 +96,7 @@ describe.each(["memory", "postgres"] as const)("demo on %s", (dataSource) => {
 describe("order rows", () => {
   it("reads a missing customer and address back as null", () => {
     const order = anOrder({ customer: null, shippingAddress: null });
-    const row = { ...toRow(order), extraProd: null, updatedAt: now };
+    const row = { ...toRow(order), items: [], extraProd: null, updatedAt: now };
     expect(toOrder(row as Parameters<typeof toOrder>[0])).toEqual(order);
   });
 });

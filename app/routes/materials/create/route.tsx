@@ -3,7 +3,7 @@ import { z } from "zod";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
 import { CategorySearcher } from "~/.server/material-stock/application/category/category-searcher";
-import { CreateRawMaterialDtoSchema } from "~/.server/material-stock/application/raw-material/create-raw-material-dto";
+import { CreateRawMaterialDtoSchema } from "~/.server/material-stock/application/raw-material/raw-material-dto";
 import { RawMaterialCreator } from "~/.server/material-stock/application/raw-material/raw-material-creator";
 import { ReadOnlyModeError } from "~/.server/material-stock/domain/shared/errors";
 import { Notice } from "~/components/page";

@@ -9,7 +9,7 @@ export class DemoOrderRepository implements OrderRepository {
     return createDemoDataset(new Date()).orders;
   }
 
-  async saveNewOrders(): Promise<number> {
+  async saveOrders(): Promise<number> {
     throw new ReadOnlyModeError();
   }
 }

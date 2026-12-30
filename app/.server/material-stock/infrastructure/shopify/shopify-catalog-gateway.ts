@@ -4,6 +4,7 @@ import type { ShopConnection } from "../../domain/shop/shop-connection";
 import type { ShopCatalogGateway } from "../../domain/shop/shop-gateways";
 import { fetchAllPages, PageInfoSchema } from "./paginate";
 import { createShopifyQuery, type ShopifyQuery } from "./shopify-client";
+import { variantName } from "./variant-name";
 
 const PRODUCTS_QUERY = `#graphql
   query Products($after: String) {
@@ -49,9 +50,6 @@ const ResponseSchema = z.object({
   }),
 });
 
-/** Shopify's name for the only variant of a product that has no options. */
-const SINGLE_VARIANT_TITLE = "Default Title";
-
 export class ShopifyCatalogGateway implements ShopCatalogGateway {
   constructor(
     private readonly connect: (
@@ -82,7 +80,7 @@ function toProduct(node: z.infer<typeof ProductNodeSchema>): ProductWithVariants
     updatedAt: node.updatedAt,
     variants: node.variants.nodes.map(({ title, ...variant }) => ({
       ...variant,
-      name: title === SINGLE_VARIANT_TITLE ? "Standard" : title,
+      name: variantName(title),
       productId: node.id,
     })),
   };

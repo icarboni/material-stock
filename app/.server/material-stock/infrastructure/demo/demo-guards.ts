@@ -26,6 +26,10 @@ export class ReadOnlyRawMaterialRepository implements RawMaterialRepository {
   async createRawMaterial(): Promise<RawMaterial> {
     throw new ReadOnlyModeError();
   }
+
+  async updateStockSettings(): Promise<RawMaterial | null> {
+    throw new ReadOnlyModeError();
+  }
 }
 
 export class ReadOnlyProductRepository implements ProductRepository {
@@ -47,7 +51,7 @@ export class ReadOnlyOrderRepository implements OrderRepository {
     return this.inner.getOrders();
   }
 
-  async saveNewOrders(): Promise<number> {
+  async saveOrders(): Promise<number> {
     throw new ReadOnlyModeError();
   }
 }

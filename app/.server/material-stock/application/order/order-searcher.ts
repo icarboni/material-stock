@@ -1,5 +1,5 @@
 import { inject, injectable } from "inversify";
-import type { Order } from "../../domain/order/order";
+import { isSale, type Order } from "../../domain/order/order";
 import { monthOf } from "../../domain/order/order-calendar";
 import { OrderRepository } from "../../domain/order/order-repository";
 
@@ -14,11 +14,14 @@ export class OrderSearcher {
     return this.orders.getOrders();
   }
 
-  /** Orders of a `YYYY-MM` month that have an address to print on a label. */
+  /** Orders of a `YYYY-MM` month to print a label for: not cancelled, with an address. */
   async searchShippable(month: string): Promise<Order[]> {
     const orders = await this.orders.getOrders();
     return orders.filter(
-      (order) => order.shippingAddress && monthOf(order.createdAt) === month
+      (order) =>
+        isSale(order) &&
+        order.shippingAddress &&
+        monthOf(order.createdAt) === month
     );
   }
 }

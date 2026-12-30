@@ -22,7 +22,7 @@ import { DashboardSummarySearcher } from "./dashboard/dashboard-summary-searcher
 import { OrderSearcher } from "./order/order-searcher";
 import { OrderSyncer } from "./order/order-syncer";
 import { parseDemand, ProductionPlanner } from "./production/production-planner";
-import { CreateRawMaterialDtoSchema } from "./raw-material/create-raw-material-dto";
+import { CreateRawMaterialDtoSchema } from "./raw-material/raw-material-dto";
 import { RawMaterialCreator } from "./raw-material/raw-material-creator";
 import { RawMaterialSearcher } from "./raw-material/raw-material-searcher";
 
@@ -113,7 +113,7 @@ describe("RawMaterialCreator", () => {
     const created = await new RawMaterialCreator(repository).create(
       CreateRawMaterialDtoSchema.parse(form)
     );
-    expect(created).toMatchObject({ name: "Twine", price: 0.25, stock: 0, reorderPoint: 10 });
+    expect(created).toMatchObject({ name: "Twine", price: 0.25, stock: 0, reorderPoint: 10, leadTimeDays: null });
     expect(await repository.getRawMaterials()).toEqual([created]);
   });
 
@@ -141,6 +141,7 @@ describe("OrderSearcher", () => {
       new InMemoryOrderRepository([
         shipped,
         anOrder({ createdAt, shippingAddress: null }),
+        anOrder({ createdAt, cancelledAt: createdAt }),
         anOrder({ createdAt: new Date("2026-02-10") }),
       ])
     );
@@ -149,13 +150,16 @@ describe("OrderSearcher", () => {
 });
 
 describe("syncing", () => {
-  it("adds only orders that are new", async () => {
+  it("adds new orders and refreshes known ones, without counting them", async () => {
     const known = anOrder();
+    const cancelledAt = new Date();
     const repository = new InMemoryOrderRepository([known]);
-    const gateway = { fetchOrders: async () => [known, anOrder()] };
+    const gateway = { fetchOrders: async () => [{ ...known, cancelledAt }, anOrder()] };
 
     expect(await new OrderSyncer(gateway, repository).sync(connection)).toBe(1);
-    expect(await repository.getOrders()).toHaveLength(2);
+    const orders = await repository.getOrders();
+    expect(orders).toHaveLength(2);
+    expect(orders.find(({ id }) => id === known.id)?.cancelledAt).toEqual(cancelledAt);
   });
 
   it("updates products that already exist", async () => {

@@ -6,7 +6,10 @@ import type { ProductMaterials } from "../../domain/product-materials/product-ma
 import type { ProductMaterialsRepository } from "../../domain/product-materials/product-materials-repository";
 import type { ProductWithVariants } from "../../domain/product/product";
 import type { ProductRepository } from "../../domain/product/product-repository";
-import type { RawMaterial } from "../../domain/raw-material/raw-material";
+import type {
+  RawMaterial,
+  StockSettings,
+} from "../../domain/raw-material/raw-material";
 import type { RawMaterialRepository } from "../../domain/raw-material/raw-material-repository";
 import type { SupplierOrder } from "../../domain/supplier-order/supplier-order";
 import type { SupplierOrderRepository } from "../../domain/supplier-order/supplier-order-repository";
@@ -35,6 +38,17 @@ export class InMemoryRawMaterialRepository implements RawMaterialRepository {
   async createRawMaterial(rawMaterial: RawMaterial): Promise<RawMaterial> {
     this.materials.push(rawMaterial);
     return rawMaterial;
+  }
+
+  async updateStockSettings(
+    id: string,
+    settings: StockSettings
+  ): Promise<RawMaterial | null> {
+    const index = this.materials.findIndex((material) => material.id === id);
+    if (index === -1) return null;
+    const updated = { ...this.materials[index], ...settings, updatedAt: new Date() };
+    this.materials[index] = updated;
+    return updated;
   }
 }
 
@@ -87,11 +101,9 @@ export class InMemoryOrderRepository implements OrderRepository {
     );
   }
 
-  async saveNewOrders(orders: Order[]): Promise<number> {
+  async saveOrders(orders: Order[]): Promise<number> {
     const sizeBefore = this.orders.size;
-    for (const order of orders) {
-      if (!this.orders.has(order.id)) this.orders.set(order.id, order);
-    }
+    for (const order of orders) this.orders.set(order.id, order);
     return this.orders.size - sizeBefore;
   }
 }

@@ -7,11 +7,19 @@ export const RawMaterialSchema = z.object({
   categoryId: z.string(),
   stock: z.number().int(),
   reorderPoint: z.number().int(),
+  /** Days between ordering and receiving it, or null if not known. */
+  leadTimeDays: z.number().int().nullable(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
 
 export type RawMaterial = z.infer<typeof RawMaterialSchema>;
+
+/** What a stock count can change. */
+export type StockSettings = Pick<
+  RawMaterial,
+  "stock" | "reorderPoint" | "leadTimeDays"
+>;
 
 export function needsReorder(
   material: Pick<RawMaterial, "stock" | "reorderPoint">
