@@ -3,7 +3,7 @@ import { OrderRepository } from "../../domain/order/order-repository";
 import type { ShopConnection } from "../../domain/shop/shop-connection";
 import { ShopOrderGateway } from "../../domain/shop/shop-gateways";
 
-/** Copies orders from the shop. Returns how many were new. */
+/** Copies orders from the shop and refreshes known ones. Returns how many were new. */
 @injectable()
 export class OrderSyncer {
   constructor(
@@ -14,6 +14,6 @@ export class OrderSyncer {
   ) {}
 
   async sync(connection: ShopConnection): Promise<number> {
-    return this.orders.saveNewOrders(await this.shop.fetchOrders(connection));
+    return this.orders.saveOrders(await this.shop.fetchOrders(connection));
   }
 }

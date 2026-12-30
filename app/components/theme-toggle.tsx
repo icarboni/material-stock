@@ -1,40 +1,38 @@
-import { useEffect, useState } from "react";
+import { cn } from "cn";
 import { Moon, Sun } from "lucide-react";
+import { Button } from "~/components/ui/button";
+
+const STORAGE_KEY = "theme";
 
 /**
- * Toggles the `.dark` class on <html> and persists the choice to localStorage.
- * The initial class is set by a blocking inline script in root.tsx, so there is
- * no theme flash on first paint; this control just flips it afterwards.
+ * Runs before the first paint, so the wrong theme never flashes. Light is the
+ * default, whatever the system uses.
  */
-export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
+export const THEME_SCRIPT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="dark")document.documentElement.dataset.theme="dark"}catch{}`;
 
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-    setMounted(true);
-  }, []);
-
-  function toggle() {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {
-      // ignore storage errors (private mode, etc.)
-    }
-    setIsDark(next);
+function toggleTheme() {
+  const { dataset } = document.documentElement;
+  dataset.theme = dataset.theme === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem(STORAGE_KEY, dataset.theme);
+  } catch {
+    // Storage can be blocked. The theme then lasts until the next visit.
   }
+}
 
+/** CSS shows the right icon and label, so the server need not know the theme. */
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const label = compact && "sr-only";
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    <Button
+      variant={compact ? "ghost" : "outline"}
+      size={compact ? "icon" : "default"}
+      onClick={toggleTheme}
     >
-      {/* Render a stable icon until mounted to avoid hydration mismatch. */}
-      {mounted && isDark ? <Sun size={18} /> : <Moon size={18} />}
-    </button>
+      <Moon aria-hidden className="dark:hidden" />
+      <Sun aria-hidden className="not-dark:hidden" />
+      <span className={cn(label, "dark:hidden")}>Dark mode</span>
+      <span className={cn(label, "not-dark:hidden")}>Light mode</span>
+    </Button>
   );
 }

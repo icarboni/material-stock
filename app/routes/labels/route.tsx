@@ -1,7 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Form, useSubmit } from "react-router";
+import { data, Form, useSubmit } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
 import { OrderSearcher } from "~/.server/material-stock/application/order/order-searcher";
@@ -11,20 +11,31 @@ import {
   recentMonths,
 } from "~/.server/material-stock/domain/order/order-calendar";
 import { DataTable } from "~/components/data-table";
-import { EmptyState, Notice, Page } from "~/components/page";
+import { EmptyState } from "~/components/empty-state";
+import { Page } from "~/components/page";
+import { Text } from "~/components/text";
+import { Alert } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Card } from "~/components/ui/card";
+import { Checkbox } from "~/components/ui/checkbox";
+import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select";
+import { FEATURES } from "~/lib/features";
 import { formatDate, formatMonth, pluralize } from "~/lib/format";
 import { addressLines, downloadLabels } from "~/lib/shipping-label";
+import { pageTitle } from "~/lib/page-title";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
-export function meta() {
-  return [{ title: "Labels · Material Stock" }];
+export function meta({ loaderData }: Route.MetaArgs) {
+  return [pageTitle(loaderData ? "Labels" : "Page not found")];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
   await authenticate(request);
+  if (!FEATURES.labels) throw data(null, { status: 404 });
+
   const now = new Date();
   const month = parseMonth(new URL(request.url).searchParams.get("month"), now);
   const months = recentMonths(now, 12);
@@ -47,25 +58,20 @@ export default function Labels({
       description="Select orders and download a print-ready PDF with one 5 × 3 cm label per page."
       actions={
         <Form onChange={(event) => submit(event.currentTarget, { replace: true })}>
-          <label htmlFor="month" className="sr-only">
-            Month
-          </label>
-          <select id="month" name="month" defaultValue={month} className="field min-w-44">
+          <NativeSelect name="month" aria-label="Month" defaultValue={month} className="min-w-44">
             {months.map((value) => (
-              <option key={value} value={value}>
+              <NativeSelectOption key={value} value={value}>
                 {formatMonth(value)}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </Form>
       }
     >
       {orders.length === 0 ? (
-        <div className="panel">
-          <EmptyState title={`Nothing to ship in ${formatMonth(month)}`}>
-            Choose another month to find orders with a shipping address.
-          </EmptyState>
-        </div>
+        <EmptyState variant="card" title={`Nothing to ship in ${formatMonth(month)}`}>
+          Choose another month to find orders with a shipping address.
+        </EmptyState>
       ) : (
         // The key clears the selection when the month changes.
         <LabelSelection key={month} orders={orders} />
@@ -86,18 +92,16 @@ function LabelSelection({ orders }: { orders: Order[] }) {
         header: () => <span className="sr-only">Select</span>,
         enableSorting: false,
         cell: ({ row: { original: order } }) => (
-          <input
-            type="checkbox"
+          <Checkbox
             aria-label={`Select order ${order.orderNumber}`}
             checked={selected.has(order.id)}
-            onChange={() =>
+            onCheckedChange={() =>
               setSelected((current) => {
                 const next = new Set(current);
                 if (!next.delete(order.id)) next.add(order.id);
                 return next;
               })
             }
-            className="block size-5 accent-primary"
           />
         ),
         meta: { className: "w-px" },
@@ -106,9 +110,7 @@ function LabelSelection({ orders }: { orders: Order[] }) {
         accessorKey: "orderNumber",
         header: "Order",
         cell: ({ row }) => (
-          <span className="font-medium tabular-nums">
-            {row.original.orderNumber}
-          </span>
+          <Text variant="strong">{row.original.orderNumber}</Text>
         ),
       },
       {
@@ -119,8 +121,8 @@ function LabelSelection({ orders }: { orders: Order[] }) {
           const [name, ...address] = addressLines(row.original);
           return (
             <>
-              <span className="block font-medium">{name}</span>
-              <span className="text-muted-foreground">{address.join(", ")}</span>
+              {name}
+              <Text variant="detail">{address.join(", ")}</Text>
             </>
           );
         },
@@ -129,7 +131,7 @@ function LabelSelection({ orders }: { orders: Order[] }) {
         accessorKey: "createdAt",
         header: "Date",
         cell: ({ row }) => formatDate(row.original.createdAt),
-        meta: { className: "whitespace-nowrap hidden md:table-cell" },
+        meta: { className: "whitespace-nowrap max-md:hidden" },
       },
     ],
     [selected]
@@ -147,9 +149,9 @@ function LabelSelection({ orders }: { orders: Order[] }) {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <ButtonGroup>
           <Button
             variant="outline"
             onClick={() =>
@@ -158,10 +160,10 @@ function LabelSelection({ orders }: { orders: Order[] }) {
           >
             {allSelected ? "Clear selection" : "Select all"}
           </Button>
-          <p aria-live="polite" className="text-sm text-muted-foreground">
+          <Text aria-live="polite">
             {selected.size} of {orders.length} selected
-          </p>
-        </div>
+          </Text>
+        </ButtonGroup>
         <Button
           onClick={download}
           disabled={selected.size === 0 || status === "working"}
@@ -175,9 +177,11 @@ function LabelSelection({ orders }: { orders: Order[] }) {
         </Button>
       </div>
       {status === "failed" && (
-        <Notice tone="danger">The PDF could not be created. Try again.</Notice>
+        <Alert variant="destructive">The PDF could not be created. Try again.</Alert>
       )}
-      <DataTable caption="Orders to label" columns={columns} data={orders} />
+      <Card>
+        <DataTable caption="Orders to label" columns={columns} data={orders} />
+      </Card>
     </div>
   );
 }

@@ -1,7 +1,7 @@
-import type { Order } from "./order";
+import { isSale, type Order } from "./order";
 import { sumMoney } from "../shared/money";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /** Months are compared in UTC so results do not depend on the server's zone. */
@@ -33,6 +33,7 @@ export interface PeriodSales {
 /**
  * Splits the time before `now` into equal, back-to-back periods, oldest first.
  * Rolling periods are used so that every one is complete and comparable.
+ * Cancelled orders are left out.
  */
 export function salesByPeriod(
   orders: Order[],
@@ -43,10 +44,12 @@ export function salesByPeriod(
   // Half-open periods would drop an order placed exactly at `now`.
   const finalEnd = now.getTime() + 1;
 
+  const sales = orders.filter(isSale);
+
   return Array.from({ length: options.periods }, (_, index) => {
     const end = finalEnd - (options.periods - 1 - index) * length;
     const start = end - length;
-    const inPeriod = orders.filter((order) => {
+    const inPeriod = sales.filter((order) => {
       const time = order.createdAt.getTime();
       return time >= start && time < end;
     });

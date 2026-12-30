@@ -5,6 +5,7 @@ export const SupplierOrderSchema = z.object({
   supplierName: z.string(),
   rawMaterialId: z.string(),
   quantity: z.number(),
+  /** Price of one unit. */
   price: z.number(),
   createdAt: z.date(),
   updatedAt: z.date(),

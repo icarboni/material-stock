@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import type { Order } from "../domain/order/order";
+import type { Order, OrderItem } from "../domain/order/order";
 import type { ProductMaterials } from "../domain/product-materials/product-materials";
 import type { ProductWithVariants } from "../domain/product/product";
 import type { RawMaterial } from "../domain/raw-material/raw-material";
@@ -22,6 +22,7 @@ export function aMaterial(values: Partial<RawMaterial> = {}): RawMaterial {
     categoryId: faker.string.uuid(),
     stock: 100,
     reorderPoint: 10,
+    leadTimeDays: null,
     ...dates(),
     ...values,
   };
@@ -72,6 +73,18 @@ export function aSupplierOrder(
   };
 }
 
+export function anItem(values: Partial<OrderItem> = {}): OrderItem {
+  return {
+    id: faker.string.uuid(),
+    variantId: faker.string.uuid(),
+    productName: faker.commerce.productName(),
+    variantName: "Standard",
+    quantity: 1,
+    unitPrice: 10,
+    ...values,
+  };
+}
+
 export function anOrder(values: Partial<Order> = {}): Order {
   return {
     id: faker.string.uuid(),
@@ -91,6 +104,8 @@ export function anOrder(values: Partial<Order> = {}): Order {
     shippingPrice: 3.5,
     totalPrice: 20,
     notes: null,
+    items: [],
+    cancelledAt: null,
     createdAt: faker.date.recent(),
     ...values,
   };

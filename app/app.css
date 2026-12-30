@@ -1,249 +1,185 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource-variable/inter";
 
-@custom-variant dark (&:is(.dark *));
+/* A shadcn theme. Everything visual is decided here and in components/ui. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif,
-    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  --font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-weight-normal: 475;
+  --font-weight-medium: 550;
+  --font-weight-semibold: 650;
+  --font-weight-bold: 730;
 
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-info: var(--info);
-  --color-info-foreground: var(--info-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
   --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
 
-  --color-success-text: var(--success-text);
-  --color-warning-text: var(--warning-text);
-  --color-danger-text: var(--danger-text);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-track: var(--chart-track);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 
   --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 3px);
+  --radius-xl: var(--radius-card);
+
+  --shadow-xs: var(--shadow-card);
+  --shadow-lg: var(--shadow-overlay);
+
+  --spacing-card: var(--card-padding);
+  --spacing-gutter: clamp(1rem, 2.65vw, 2.75rem);
+  --spacing-sidebar: 13.5rem;
+  --container-page: 81.5rem;
 }
 
-/* ===========================================================================
-   Light theme: warm tinted neutrals (hue ~70) + terracotta primary.
-   Deliberately avoids the inventory/SaaS reflex of green or blue accents.
-   =========================================================================== */
 :root {
-  --radius: 0.625rem;
-
-  --background: oklch(0.985 0.004 75);
-  --foreground: oklch(0.24 0.012 60);
-
-  --card: oklch(0.999 0.002 80);
-  --card-foreground: oklch(0.24 0.012 60);
-  --popover: oklch(0.999 0.002 80);
-  --popover-foreground: oklch(0.24 0.012 60);
-
-  /* Terracotta brand accent: primary actions, active nav, focus, key numbers. */
-  --primary: oklch(0.53 0.14 41);
-  --primary-foreground: oklch(0.99 0.01 80);
-
-  --secondary: oklch(0.95 0.006 75);
-  --secondary-foreground: oklch(0.32 0.012 60);
-
-  --muted: oklch(0.96 0.005 75);
-  --muted-foreground: oklch(0.52 0.012 60);
-
-  /* Neutral hover/selected background (shadcn `accent`), faintly warm. */
-  --accent: oklch(0.95 0.012 58);
-  --accent-foreground: oklch(0.34 0.02 48);
-
-  --success: oklch(0.58 0.11 150);
-  --success-foreground: oklch(0.99 0.01 150);
-  --warning: oklch(0.72 0.13 71);
-  --warning-foreground: oklch(0.3 0.05 70);
-  --info: oklch(0.58 0.1 245);
-  --info-foreground: oklch(0.99 0.01 245);
-  --destructive: oklch(0.57 0.19 27);
-  --destructive-foreground: oklch(0.99 0.01 27);
-
-  /* Status colours dark enough to read as text on a tinted background. */
-  --success-text: oklch(0.43 0.1 150);
-  --warning-text: oklch(0.44 0.09 65);
-  --danger-text: oklch(0.47 0.17 27);
-
-  --border: oklch(0.9 0.006 72);
-  --input: oklch(0.9 0.006 72);
-  --ring: oklch(0.53 0.14 41);
-
-  --chart-1: oklch(0.6 0.14 42);
-  --chart-2: oklch(0.66 0.11 72);
-  --chart-3: oklch(0.6 0.09 152);
-  --chart-4: oklch(0.55 0.1 250);
-  --chart-5: oklch(0.58 0.13 330);
-
-  --sidebar: oklch(0.965 0.006 70);
-  --sidebar-foreground: oklch(0.34 0.012 60);
-  --sidebar-primary: oklch(0.53 0.14 41);
-  --sidebar-primary-foreground: oklch(0.99 0.01 80);
-  --sidebar-accent: oklch(0.93 0.014 54);
-  --sidebar-accent-foreground: oklch(0.4 0.07 44);
-  --sidebar-border: oklch(0.9 0.006 72);
-  --sidebar-ring: oklch(0.53 0.14 41);
+  --radius: 9px;
+  --radius-card: 14px;
+  --card-padding: 1.125rem;
 }
 
-/* ===========================================================================
-   Dark theme: warm charcoal (not pure black) + lifted terracotta primary.
-   For late-night order packing.
-   =========================================================================== */
-.dark {
-  --background: oklch(0.19 0.008 65);
-  --foreground: oklch(0.95 0.005 80);
+@media (width >= 40rem) {
+  :root {
+    --radius-card: 16px;
+    --card-padding: 1.5rem;
+  }
+}
 
-  --card: oklch(0.23 0.009 65);
-  --card-foreground: oklch(0.95 0.005 80);
-  --popover: oklch(0.23 0.009 65);
-  --popover-foreground: oklch(0.95 0.005 80);
+/* Calm blues on white. This is the default, whatever the system uses. */
+[data-theme="light"] {
+  color-scheme: light;
+  --background: #fff;
+  --foreground: #152743;
+  --card: #fff;
+  --card-foreground: #152743;
+  --popover: #fff;
+  --popover-foreground: #152743;
+  --primary: #4d7197;
+  --primary-hover: #3e6084;
+  --primary-foreground: #fff;
+  /* Selected items and links. */
+  --secondary: #e9f0f7;
+  --secondary-foreground: #41678d;
+  --muted: #eff4f9;
+  --muted-foreground: #51637b;
+  --accent: #eff4f9;
+  --accent-foreground: #152743;
+  --destructive: #a6334a;
+  --destructive-muted: #ffedf1;
+  --success: #086c57;
+  --success-muted: #e2f6ef;
+  --border: #dfe6f0;
+  --input: #788aa1;
+  --ring: #41678d;
+  --overlay: #0b24466b;
 
-  --primary: oklch(0.7 0.13 46);
-  --primary-foreground: oklch(0.2 0.02 45);
+  /* Neighbours differ in lightness, also for colour-blind readers. */
+  --chart-1: #4c759f;
+  --chart-2: #7cc4c4;
+  --chart-3: #1f3a57;
+  --chart-4: #8fb4dc;
+  --chart-5: #1f7a78;
+  --chart-other: #c3cedb;
+  --chart-previous: #5f7085;
+  --chart-bar: #6084a9;
+  --chart-track: #eaf1fa;
 
-  --secondary: oklch(0.27 0.009 65);
-  --secondary-foreground: oklch(0.92 0.005 80);
+  --sidebar: #fff;
+  --sidebar-foreground: #51637b;
+  --sidebar-accent: #e9f0f7;
+  --sidebar-accent-foreground: #41678d;
+  --sidebar-border: #dfe6f0;
+  --sidebar-ring: #41678d;
 
-  --muted: oklch(0.27 0.009 65);
-  --muted-foreground: oklch(0.71 0.01 70);
+  --shadow-card: 0 2px 4px #122d5607;
+  --shadow-overlay: 0 14px 64px #0a214833;
+}
 
-  --accent: oklch(0.31 0.014 58);
-  --accent-foreground: oklch(0.92 0.012 70);
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #121c27;
+  --foreground: #eef4fa;
+  --card: #1c2a39;
+  --card-foreground: #eef4fa;
+  --popover: #1c2a39;
+  --popover-foreground: #eef4fa;
+  --primary: #a1bed9;
+  --primary-hover: #b5cfe6;
+  --primary-foreground: #121c27;
+  --secondary: #2b435a;
+  --secondary-foreground: #aecae5;
+  --muted: #263c50;
+  --muted-foreground: #c1cedc;
+  --accent: #263c50;
+  --accent-foreground: #eef4fa;
+  --destructive: #f6b6c3;
+  --destructive-muted: #4c303e;
+  --success: #a1d9c6;
+  --success-muted: #223f3b;
+  --border: #354657;
+  --input: #7f93a8;
+  --ring: #aecae5;
+  --overlay: #08121da8;
 
-  --success: oklch(0.68 0.12 152);
-  --success-foreground: oklch(0.18 0.03 152);
-  --warning: oklch(0.78 0.13 73);
-  --warning-foreground: oklch(0.24 0.05 70);
-  --info: oklch(0.68 0.1 245);
-  --info-foreground: oklch(0.18 0.03 245);
-  --destructive: oklch(0.66 0.17 26);
-  --destructive-foreground: oklch(0.98 0.01 27);
+  --chart-1: #9dbede;
+  --chart-2: #2f8a8c;
+  --chart-3: #dbe8f5;
+  --chart-4: #5583b3;
+  --chart-5: #8fdcd0;
+  --chart-other: #64788c;
+  --chart-previous: #a4b1bf;
+  --chart-bar: #8cadcd;
+  --chart-track: #354b60;
 
-  --success-text: oklch(0.8 0.12 152);
-  --warning-text: oklch(0.84 0.12 75);
-  --danger-text: oklch(0.78 0.13 26);
+  --sidebar: #1c2a39;
+  --sidebar-foreground: #c1cedc;
+  --sidebar-accent: #2b435a;
+  --sidebar-accent-foreground: #aecae5;
+  --sidebar-border: #354657;
+  --sidebar-ring: #aecae5;
 
-  --border: oklch(0.31 0.008 65);
-  --input: oklch(0.34 0.008 65);
-  --ring: oklch(0.7 0.13 46);
-
-  --chart-1: oklch(0.7 0.13 46);
-  --chart-2: oklch(0.74 0.11 74);
-  --chart-3: oklch(0.7 0.1 152);
-  --chart-4: oklch(0.66 0.1 252);
-  --chart-5: oklch(0.68 0.12 330);
-
-  --sidebar: oklch(0.16 0.008 65);
-  --sidebar-foreground: oklch(0.86 0.006 75);
-  --sidebar-primary: oklch(0.7 0.13 46);
-  --sidebar-primary-foreground: oklch(0.2 0.02 45);
-  --sidebar-accent: oklch(0.29 0.018 50);
-  --sidebar-accent-foreground: oklch(0.9 0.02 60);
-  --sidebar-border: oklch(0.27 0.008 65);
-  --sidebar-ring: oklch(0.7 0.13 46);
+  --shadow-card: 0 2px 4px #08121d26;
+  --shadow-overlay: 0 14px 64px #070d15a6;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  html {
-    color-scheme: light;
-  }
-  html.dark {
-    color-scheme: dark;
+    @apply border-border outline-ring;
   }
   body {
-    @apply bg-background text-foreground antialiased;
-  }
-}
-
-@layer components {
-  .panel {
-    @apply rounded-xl border border-border bg-card;
-  }
-
-  .badge {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium;
-  }
-  .badge-success {
-    background: color-mix(in oklab, var(--success) 16%, transparent);
-    color: var(--success-text);
-  }
-  .badge-warning {
-    background: color-mix(in oklab, var(--warning) 20%, transparent);
-    color: var(--warning-text);
-  }
-  .badge-danger {
-    background: color-mix(in oklab, var(--destructive) 14%, transparent);
-    color: var(--danger-text);
-  }
-  .badge-neutral {
-    @apply bg-muted text-muted-foreground;
-  }
-
-  .field {
-    @apply block h-10 w-full rounded-md border border-input bg-background px-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-destructive sm:text-sm;
-  }
-  .field-label {
-    @apply mb-1.5 block text-sm font-medium;
-  }
-  .field-error {
-    @apply mt-1.5 text-sm text-danger-text;
-  }
-
-  .data-table {
-    @apply w-full text-left text-sm;
-  }
-  .data-table thead {
-    @apply border-b border-border bg-muted/60 text-xs text-muted-foreground;
-  }
-  .data-table th {
-    @apply px-4 py-3 font-medium sm:px-5;
-  }
-  .data-table td {
-    @apply px-4 py-3 align-middle sm:px-5;
-  }
-  .data-table tbody tr {
-    @apply border-b border-border last:border-b-0;
-  }
-  .data-table .numeric {
-    @apply text-right tabular-nums;
+    @apply bg-background text-sm font-normal text-foreground tabular-nums antialiased;
   }
 }
 

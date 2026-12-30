@@ -1,16 +1,24 @@
 import "reflect-metadata";
 import { Container } from "inversify";
 import { config, type AppConfig } from "./config";
+import { SalesAnalyst } from "./material-stock/application/analytics/sales-analyst";
 import { CatalogSyncer } from "./material-stock/application/catalog/catalog-syncer";
+import { ProductDetailSearcher } from "./material-stock/application/catalog/product-detail-searcher";
 import { ProductEconomicsSearcher } from "./material-stock/application/catalog/product-economics-searcher";
-import { VariantBomSearcher } from "./material-stock/application/catalog/variant-bom-searcher";
 import { CategorySearcher } from "./material-stock/application/category/category-searcher";
 import { DashboardSummarySearcher } from "./material-stock/application/dashboard/dashboard-summary-searcher";
+import { TableExporter } from "./material-stock/application/export/table-exporter";
 import { OrderSearcher } from "./material-stock/application/order/order-searcher";
 import { OrderSyncer } from "./material-stock/application/order/order-syncer";
 import { ProductionPlanner } from "./material-stock/application/production/production-planner";
+import { RecentDemandSearcher } from "./material-stock/application/production/recent-demand-searcher";
+import { ForecastSearcher } from "./material-stock/application/purchasing/forecast-searcher";
+import { PurchasingSearcher } from "./material-stock/application/purchasing/purchasing-searcher";
 import { RawMaterialCreator } from "./material-stock/application/raw-material/raw-material-creator";
 import { RawMaterialSearcher } from "./material-stock/application/raw-material/raw-material-searcher";
+import { StockUpdater } from "./material-stock/application/raw-material/stock-updater";
+import { SearchIndexBuilder } from "./material-stock/application/search/search-index-builder";
+import { ShopSnapshotLoader } from "./material-stock/application/shop/shop-snapshot-loader";
 import { CategoryRepository } from "./material-stock/domain/category/category-repository";
 import { OrderRepository } from "./material-stock/domain/order/order-repository";
 import { ProductMaterialsRepository } from "./material-stock/domain/product-materials/product-materials-repository";
@@ -124,13 +132,21 @@ export function createContainer({
   container.bind(CatalogSyncer).toSelf();
   container.bind(CategorySearcher).toSelf();
   container.bind(DashboardSummarySearcher).toSelf();
+  container.bind(ForecastSearcher).toSelf();
   container.bind(OrderSearcher).toSelf();
   container.bind(OrderSyncer).toSelf();
+  container.bind(ProductDetailSearcher).toSelf();
   container.bind(ProductEconomicsSearcher).toSelf();
   container.bind(ProductionPlanner).toSelf();
+  container.bind(PurchasingSearcher).toSelf();
   container.bind(RawMaterialCreator).toSelf();
   container.bind(RawMaterialSearcher).toSelf();
-  container.bind(VariantBomSearcher).toSelf();
+  container.bind(RecentDemandSearcher).toSelf();
+  container.bind(SalesAnalyst).toSelf();
+  container.bind(SearchIndexBuilder).toSelf();
+  container.bind(ShopSnapshotLoader).toSelf();
+  container.bind(StockUpdater).toSelf();
+  container.bind(TableExporter).toSelf();
 
   return container;
 }

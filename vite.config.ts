@@ -17,7 +17,8 @@ export default defineConfig({
     alias: { "~": fileURLToPath(new URL("./app", import.meta.url)) },
   },
   test: {
-    env: { DEMO_MODE: "true" },
+    // Without a database URL, tests can never reach a real database.
+    env: { DEMO_MODE: "true", DATABASE_URL: "" },
     coverage: {
       provider: "v8",
       include: ["app/.server/**/*.ts", "app/lib/**/*.ts"],

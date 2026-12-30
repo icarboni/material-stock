@@ -4,7 +4,7 @@ import {
   type RawMaterial,
 } from "../../domain/raw-material/raw-material";
 import { RawMaterialRepository } from "../../domain/raw-material/raw-material-repository";
-import type { CreateRawMaterialDto } from "./create-raw-material-dto";
+import type { CreateRawMaterialDto } from "./raw-material-dto";
 
 @injectable()
 export class RawMaterialCreator {

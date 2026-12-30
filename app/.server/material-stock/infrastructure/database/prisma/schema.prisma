@@ -51,6 +51,7 @@ model RawMaterial {
   categoryId   String
   stock        Int         @default(0)
   reorderPoint Int         @default(10)
+  leadTimeDays Int?
   createdAt    DateTime    @default(now())
   updatedAt    DateTime    @updatedAt
 
@@ -117,9 +118,29 @@ model Order {
   shippingPrice   Float
   notes           String?
   extraProd       String?
+  cancelledAt     DateTime?
   createdAt       DateTime    @default(now())
   updatedAt       DateTime    @updatedAt
 
+  items OrderItem[]
+
   @@index([createdAt])
   @@map("orders")
+}
+
+model OrderItem {
+  id          String  @id
+  orderId     String
+  // No foreign key: a variant can be sold and later removed from the shop.
+  variantId   String?
+  productName String
+  variantName String
+  quantity    Int
+  unitPrice   Float
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([variantId])
+  @@map("order_items")
 }

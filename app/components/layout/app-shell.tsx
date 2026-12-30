@@ -1,12 +1,21 @@
-import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useNavigation } from "react-router";
+import { StationerySketch } from "~/components/illustrations";
 import { ThemeToggle } from "~/components/theme-toggle";
+import { Badge } from "~/components/ui/badge";
+import { Button } from "~/components/ui/button";
+import { Kbd } from "~/components/ui/kbd";
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger,
+} from "~/components/ui/sheet";
+import { Sidebar, SidebarFooter, SidebarHeader, SidebarInset } from "~/components/ui/sidebar";
 import { Brand, Navigation } from "./navigation";
-
-const ICON_BUTTON =
-  "inline-flex size-10 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
+import { QuickSearch, useQuickSearch } from "./quick-search";
 
 export function AppShell({
   demoMode,
@@ -15,42 +24,72 @@ export function AppShell({
   demoMode: boolean;
   children: ReactNode;
 }) {
+  const search = useQuickSearch();
+
   return (
-    <div className="min-h-dvh bg-background">
-      <a
-        href="#main"
-        className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
-      >
-        Skip to content
-      </a>
+    <div className="min-h-dvh">
+      <Button asChild className="fixed top-3 left-4 z-50 not-focus:-translate-y-20">
+        <a href="#main">Skip to content</a>
+      </Button>
       <LoadingBar />
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
-        <div className="flex h-14 items-center border-b border-sidebar-border px-5">
+      <Sidebar>
+        <SidebarHeader>
           <Brand />
-        </div>
+          <Button
+            variant="outline"
+            onClick={search.open}
+            aria-keyshortcuts="Meta+K Control+K"
+            className="w-full justify-start"
+          >
+            <Search aria-hidden />
+            Search
+            <Kbd aria-hidden className="ml-auto">⌘K</Kbd>
+          </Button>
+        </SidebarHeader>
         <Navigation />
-      </aside>
-
-      <div className="md:pl-60">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md md:px-8">
-          <MobileNavigation />
-          <div className="flex-1" />
-          {demoMode && (
-            <span className="badge badge-neutral">
-              Demo with sample data
-            </span>
-          )}
+        <SidebarFooter>
+          {/* Only where it fits without making the menu scroll. */}
+          <StationerySketch className="w-full [@media(height<50rem)]:hidden" />
           <ThemeToggle />
-        </header>
-        <main
-          id="main"
-          tabIndex={-1}
-          className="px-4 py-6 outline-none md:px-8 md:py-8"
-        >
-          {children}
-        </main>
-      </div>
+          {demoMode && <DemoBadge />}
+        </SidebarFooter>
+      </Sidebar>
+
+      <header className="sticky top-0 z-20 lg:hidden">
+        <TopBar>
+          <Button variant="ghost" size="icon" aria-label="Search" onClick={search.open}>
+            <Search aria-hidden />
+          </Button>
+          <ThemeToggle compact />
+          <MobileNavigation />
+        </TopBar>
+      </header>
+
+      <SidebarInset id="main" tabIndex={-1}>
+        {demoMode && (
+          <p className="mb-4 lg:hidden">
+            <DemoBadge />
+          </p>
+        )}
+        {children}
+      </SidebarInset>
+      <QuickSearch {...search} />
+    </div>
+  );
+}
+
+function DemoBadge() {
+  return <Badge>Demo with sample data</Badge>;
+}
+
+/** The brand and a few icon buttons, on narrow screens. */
+function TopBar({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex h-17 items-center gap-1 border-b bg-sidebar pr-2 pl-gutter">
+      <Brand />
+      <div className="flex-1" />
+      {children}
     </div>
   );
 }
@@ -59,30 +98,24 @@ function MobileNavigation() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
-        aria-label="Open navigation"
-        className={`${ICON_BUTTON} md:hidden`}
-      >
-        <Menu aria-hidden size={20} />
-      </Dialog.Trigger>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 animate-in fade-in-0 md:hidden" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground outline-none animate-in slide-in-from-left md:hidden"
-        >
-          <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-          <div className="flex h-14 items-center justify-between border-b border-sidebar-border pl-5 pr-2">
-            <Brand />
-            <Dialog.Close aria-label="Close navigation" className={ICON_BUTTON}>
-              <X aria-hidden size={18} />
-            </Dialog.Close>
-          </div>
-          <Navigation onNavigate={() => setOpen(false)} />
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <SheetTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="Open navigation">
+          <Menu aria-hidden />
+        </Button>
+      </SheetTrigger>
+      <SheetContent aria-describedby={undefined} className="lg:hidden">
+        <SheetTitle className="sr-only">Navigation</SheetTitle>
+        <TopBar>
+          <SheetClose asChild>
+            <Button variant="ghost" size="icon" aria-label="Close navigation">
+              <X aria-hidden />
+            </Button>
+          </SheetClose>
+        </TopBar>
+        <Navigation onNavigate={() => setOpen(false)} />
+      </SheetContent>
+    </Sheet>
   );
 }
 

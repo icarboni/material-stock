@@ -1,5 +1,3 @@
-import { Form, Link, Outlet, useNavigation } from "react-router";
-import { RefreshCw } from "lucide-react";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
 import { CatalogSyncer } from "~/.server/material-stock/application/catalog/catalog-syncer";
@@ -8,15 +6,33 @@ import {
   type ProductEconomics,
 } from "~/.server/material-stock/application/catalog/product-economics-searcher";
 import type { VariantEconomics } from "~/.server/material-stock/domain/production/variant-economics";
-import { EmptyState, Notice, Page } from "~/components/page";
-import { Button } from "~/components/ui/button";
+import { ProductIcon } from "~/components/icon";
+import { EmptyState } from "~/components/empty-state";
+import { Page } from "~/components/page";
+import { SyncButton } from "~/components/sync-button";
+import { Note, Text } from "~/components/text";
+import { TruncatedText } from "~/components/truncated-text";
+import { Alert } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
+import { Card } from "~/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { formatMoney, formatNumber, formatPercent, pluralize } from "~/lib/format";
+import { pageTitle } from "~/lib/page-title";
+import { productPath } from "~/lib/paths";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
 export function meta() {
-  return [{ title: "Products · Material Stock" }];
+  return [pageTitle("Products")];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -43,127 +59,104 @@ export default function Products({
   loaderData: { products, canSync },
   actionData,
 }: Route.ComponentProps) {
-  const isSyncing = useNavigation().formMethod === "POST";
-
   return (
-    <>
-      <Page
-        title="Products"
-        description="What each variant costs in materials, what it earns, and how many you can build from today's stock."
-        actions={
-          canSync && (
-            <Form method="post">
-              <Button disabled={isSyncing}>
-                <RefreshCw aria-hidden className={isSyncing ? "animate-spin" : ""} />
-                {isSyncing ? "Syncing…" : "Sync from Shopify"}
-              </Button>
-            </Form>
-          )
-        }
-      >
-        {actionData?.error && (
-          <Notice tone="danger">{actionData.error}</Notice>
-        )}
-        {actionData?.synced !== undefined && (
-          <Notice tone="success">
-            {pluralize(actionData.synced, "product")} synced from Shopify.
-          </Notice>
-        )}
-        {products.length === 0 ? (
-          <div className="panel">
-            <EmptyState title="No products yet">
-              Sync your Shopify catalogue to see costs and margins here.
-            </EmptyState>
-          </div>
-        ) : (
-          <ProductTable products={products} />
-        )}
-        <p className="text-xs text-muted-foreground">
-          Margins cover materials only, not labour, fees or shipping. "Can
-          build" assumes all stock goes to that one variant.
-        </p>
-      </Page>
-      <Outlet />
-    </>
+    <Page
+      title="Products"
+      description="What each variant costs in materials, what it earns, and how many you can build from today's stock."
+      actions={canSync && <SyncButton />}
+    >
+      {actionData?.error && <Alert variant="destructive">{actionData.error}</Alert>}
+      {actionData?.synced !== undefined && (
+        <Alert variant="success">
+          {pluralize(actionData.synced, "product")} synced from Shopify.
+        </Alert>
+      )}
+      {products.length === 0 ? (
+        <EmptyState variant="card" title="No products yet">
+          Sync your Shopify catalogue to see costs and margins here.
+        </EmptyState>
+      ) : (
+        <ProductTable products={products} />
+      )}
+      <Note>
+        Margins cover materials only, not labour, fees or shipping. "Can
+        build" assumes all stock goes to that one variant.
+      </Note>
+    </Page>
   );
 }
 
 function ProductTable({ products }: { products: ProductEconomics[] }) {
   return (
-    <div className="panel overflow-x-auto">
-      <table className="data-table">
-        <caption className="sr-only">Variants grouped by product</caption>
-        <thead>
+    <Card>
+      <Table>
+        <TableCaption>Variants grouped by product</TableCaption>
+        <TableHeader>
           <tr>
-            <th scope="col">Variant</th>
-            <th scope="col" className="numeric hidden sm:table-cell">Price</th>
-            <th scope="col" className="numeric hidden md:table-cell">Materials</th>
-            <th scope="col" className="numeric">Margin</th>
-            <th scope="col" className="numeric">Can build</th>
-            <th scope="col" className="hidden lg:table-cell">Limited by</th>
+            <TableHead>Variant</TableHead>
+            <TableHead align="right" className="max-sm:hidden">Price</TableHead>
+            <TableHead align="right" className="max-md:hidden">Materials</TableHead>
+            <TableHead align="right">Margin</TableHead>
+            <TableHead align="right">Can build</TableHead>
+            <TableHead className="max-lg:hidden">Limited by</TableHead>
           </tr>
-        </thead>
+        </TableHeader>
         {products.map((product) => (
-          <tbody key={product.id} className="border-b border-border last:border-b-0">
-            <tr className="bg-muted/40">
-              <th scope="rowgroup" colSpan={6} className="font-semibold">
-                {product.name}
-              </th>
-            </tr>
+          <TableBody key={product.id}>
+            <TableRow variant="group">
+              <TableHead scope="rowgroup" colSpan={6}>
+                <span className="flex items-center gap-3">
+                  <ProductIcon />
+                  <TruncatedText variant="cell" link={{ to: productPath(product.id) }}>
+                    {product.name}
+                  </TruncatedText>
+                </span>
+              </TableHead>
+            </TableRow>
             {product.variants.map((variant) => (
-              <VariantRow key={variant.id} variant={variant} />
+              <VariantRow key={variant.id} productId={product.id} variant={variant} />
             ))}
-          </tbody>
+          </TableBody>
         ))}
-      </table>
-    </div>
+      </Table>
+    </Card>
   );
 }
 
-function VariantRow({ variant }: { variant: VariantEconomics }) {
-  const { costing, capacity } = variant;
+function VariantRow({
+  productId,
+  variant: { id, name, price, costing, capacity },
+}: {
+  productId: string;
+  variant: VariantEconomics;
+}) {
+  const unknown = <Text>Unknown</Text>;
   return (
-    <tr className="transition-colors hover:bg-accent/50">
-      <th scope="row" className="font-normal">
-        <Link
-          to={`/products/${encodeURIComponent(variant.id)}/materials`}
-          preventScrollReset
-          className="rounded font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+    <TableRow>
+      <TableHead scope="row">
+        <TruncatedText
+          variant="cell"
+          link={{ to: productPath(productId, id), variant: "link-subtle" }}
         >
-          {variant.name}
-        </Link>
-      </th>
-      <td className="numeric hidden sm:table-cell">{formatMoney(variant.price)}</td>
-      {costing ? (
-        <>
-          <td className="numeric hidden md:table-cell">
-            {formatMoney(costing.materialCost)}
-          </td>
-          <td className="numeric">
-            {formatMoney(costing.margin)}
-            {costing.marginRate !== null && (
-              <span className="ml-2 inline-block w-9 text-muted-foreground">
-                {formatPercent(costing.marginRate)}
-              </span>
-            )}
-          </td>
-        </>
-      ) : (
-        <>
-          <td className="numeric hidden text-muted-foreground md:table-cell">Unknown</td>
-          <td className="numeric text-muted-foreground">Unknown</td>
-        </>
-      )}
-      <td className="numeric font-medium">
-        {capacity ? (
-          formatNumber(capacity.units)
-        ) : (
-          <span className="badge badge-neutral">No BOM</span>
+          {name}
+        </TruncatedText>
+      </TableHead>
+      <TableCell align="right" className="max-sm:hidden">{formatMoney(price)}</TableCell>
+      <TableCell align="right" className="max-md:hidden">
+        {costing ? formatMoney(costing.materialCost) : unknown}
+      </TableCell>
+      <TableCell align="right">
+        {costing ? formatMoney(costing.margin) : unknown}
+        {costing && costing.marginRate !== null && (
+          <Text className="ml-2 inline-block w-9">{formatPercent(costing.marginRate)}</Text>
         )}
-      </td>
-      <td className="hidden text-muted-foreground lg:table-cell">
-        {capacity?.bottleneck.name ?? "Unknown"}
-      </td>
-    </tr>
+      </TableCell>
+      <TableCell align="right">
+        {capacity ? formatNumber(capacity.units) : <Badge>No BOM</Badge>}
+      </TableCell>
+      <TableCell className="max-lg:hidden">
+        <Text>{capacity?.bottleneck.name ?? "Unknown"}</Text>
+      </TableCell>
+    </TableRow>
   );
 }

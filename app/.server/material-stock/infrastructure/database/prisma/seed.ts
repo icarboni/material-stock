@@ -1,6 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { createDemoDataset } from "../../demo/demo-dataset";
-import { toRow } from "../repositories/prisma-order-repository";
+import { toItemRows, toRow } from "../repositories/prisma-order-repository";
 
 /**
  * Replaces everything in the database with sample data. Because it deletes
@@ -27,6 +27,7 @@ async function main() {
       db.product.deleteMany(),
       db.rawMaterial.deleteMany(),
       db.category.deleteMany(),
+      db.orderItem.deleteMany(),
       db.order.deleteMany(),
       db.category.createMany({ data: data.categories }),
       db.rawMaterial.createMany({ data: data.rawMaterials }),
@@ -35,6 +36,7 @@ async function main() {
       db.variant.createMany({ data: variants }),
       db.productMaterials.createMany({ data: data.productMaterials }),
       db.order.createMany({ data: data.orders.map(toRow) }),
+      db.orderItem.createMany({ data: data.orders.flatMap(toItemRows) }),
     ]);
     console.log(
       `Seeded ${products.length} products, ${variants.length} variants, ` +

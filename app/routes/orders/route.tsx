@@ -1,27 +1,48 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { RefreshCw } from "lucide-react";
-import { Form, useNavigation } from "react-router";
+import { Search } from "lucide-react";
+import { Form, useSubmit } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
-import { OrderSearcher } from "~/.server/material-stock/application/order/order-searcher";
+import {
+  OrderSearcher,
+  parseOrderStatus,
+  type OrderStatusFilter,
+} from "~/.server/material-stock/application/order/order-searcher";
 import { OrderSyncer } from "~/.server/material-stock/application/order/order-syncer";
-import type { Order } from "~/.server/material-stock/domain/order/order";
+import type { Order, OrderItem } from "~/.server/material-stock/domain/order/order";
 import { DataTable } from "~/components/data-table";
-import { EmptyState, Notice, Page } from "~/components/page";
+import { DownloadButton } from "~/components/download-button";
+import { EmptyState } from "~/components/empty-state";
+import { Page } from "~/components/page";
+import { SyncButton } from "~/components/sync-button";
+import { Text } from "~/components/text";
+import { TextLink } from "~/components/text-link";
+import { Alert } from "~/components/ui/alert";
+import { Badge } from "~/components/ui/badge";
 import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
+import { Card } from "~/components/ui/card";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "~/components/ui/input-group";
+import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select";
 import { formatDate, formatMoney, pluralize } from "~/lib/format";
+import { pageTitle } from "~/lib/page-title";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
 export function meta() {
-  return [{ title: "Orders · Material Stock" }];
+  return [pageTitle("Orders")];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
   const connection = await authenticate(request);
+  const params = new URL(request.url).searchParams;
+  const text = params.get("q")?.trim() ?? "";
+  const status = parseOrderStatus(params.get("status"));
   return {
-    orders: await container.get(OrderSearcher).search(),
+    orders: await container.get(OrderSearcher).search({ text, status }),
+    text,
+    status,
     canSync: connection !== null,
   };
 }
@@ -43,19 +64,31 @@ const COLUMNS: ColumnDef<Order>[] = [
     accessorKey: "orderNumber",
     header: "Order",
     cell: ({ row }) => (
-      <span className="font-medium tabular-nums">{row.original.orderNumber}</span>
+      <>
+        <Text variant="strong">{row.original.orderNumber}</Text>
+        {row.original.cancelledAt && (
+          <Badge className="ml-2">Cancelled</Badge>
+        )}
+      </>
     ),
   },
   {
     accessorKey: "createdAt",
     header: "Date",
     cell: ({ row }) => formatDate(row.original.createdAt),
-    meta: { className: "whitespace-nowrap hidden sm:table-cell" },
+    meta: { className: "whitespace-nowrap max-sm:hidden" },
   },
   {
     id: "customer",
     header: "Customer",
     accessorFn: (order) => order.customer?.displayName ?? "Guest",
+  },
+  {
+    id: "products",
+    header: "Products",
+    enableSorting: false,
+    cell: ({ row }) => <Items items={row.original.items} />,
+    meta: { className: "max-md:hidden" },
   },
   {
     id: "destination",
@@ -64,12 +97,12 @@ const COLUMNS: ColumnDef<Order>[] = [
       [shippingAddress?.city, shippingAddress?.country]
         .filter(Boolean)
         .join(", ") || "No shipping",
-    meta: { className: "hidden md:table-cell" },
+    meta: { className: "max-lg:hidden" },
   },
   {
     accessorKey: "shippingType",
     header: "Method",
-    meta: { className: "hidden lg:table-cell" },
+    meta: { className: "max-lg:hidden" },
   },
   {
     id: "tags",
@@ -78,60 +111,111 @@ const COLUMNS: ColumnDef<Order>[] = [
     cell: ({ row }) => (
       <span className="flex flex-wrap gap-1">
         {row.original.tags.map((tag) => (
-          <span key={tag} className="badge badge-neutral">
-            {tag}
-          </span>
+          <Badge key={tag}>{tag}</Badge>
         ))}
       </span>
     ),
-    meta: { className: "hidden lg:table-cell" },
+    meta: { className: "max-lg:hidden" },
   },
   {
     accessorKey: "totalPrice",
     header: "Total",
     cell: ({ row }) => formatMoney(row.original.totalPrice),
-    meta: { className: "numeric" },
+    meta: { align: "right" },
   },
 ];
 
+function Items({ items }: { items: OrderItem[] }) {
+  const sold = items.filter(({ quantity }) => quantity > 0);
+  if (sold.length === 0) return <Text>Not recorded</Text>;
+  return (
+    <ul>
+      {sold.map(({ id, quantity, productName, variantName }) => (
+        <li key={id}>
+          {quantity} × {productName}{" "}
+          <Text>{variantName}</Text>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default function Orders({
-  loaderData: { orders, canSync },
+  loaderData: { orders, text, status, canSync },
   actionData,
 }: Route.ComponentProps) {
-  const isSyncing = useNavigation().formMethod === "POST";
-
   return (
     <Page
       title="Orders"
       description="Customer orders from your Shopify store."
       actions={
-        canSync && (
-          <Form method="post">
-            <Button disabled={isSyncing}>
-              <RefreshCw aria-hidden className={isSyncing ? "animate-spin" : ""} />
-              {isSyncing ? "Syncing…" : "Sync from Shopify"}
-            </Button>
-          </Form>
-        )
+        <ButtonGroup>
+          <DownloadButton href="/api/export/orders">Export all as CSV</DownloadButton>
+          {canSync && <SyncButton />}
+        </ButtonGroup>
       }
     >
-      {actionData?.error && (
-        <Notice tone="danger">{actionData.error}</Notice>
-      )}
+      {actionData?.error && <Alert variant="destructive">{actionData.error}</Alert>}
       {actionData?.added !== undefined && (
-        <Notice tone="success">
+        <Alert variant="success">
           {pluralize(actionData.added, "new order")} synced from Shopify.
-        </Notice>
+        </Alert>
       )}
-      {orders.length === 0 ? (
-        <div className="panel">
-          <EmptyState title="No orders yet">
-            Orders appear here after you sync them from Shopify.
-          </EmptyState>
-        </div>
+      <Filters text={text} status={status} />
+      {orders.length === 0 && (text || status !== "all") ? (
+        <EmptyState variant="card" title="No matching orders">
+          Try another number, customer or product, or{" "}
+          <TextLink to="/orders">show all orders</TextLink>.
+        </EmptyState>
+      ) : orders.length === 0 ? (
+        <EmptyState variant="card" title="No orders yet">
+          Orders appear here after you sync them from Shopify.
+        </EmptyState>
       ) : (
-        <DataTable caption="Orders" columns={COLUMNS} data={orders} />
+        <Card>
+          <DataTable
+            // Starts at the top again when the filter changes.
+            key={`${status} ${text}`}
+            caption="Orders"
+            columns={COLUMNS}
+            data={orders}
+            rowsShown={50}
+          />
+        </Card>
       )}
     </Page>
+  );
+}
+
+function Filters({ text, status }: { text: string; status: OrderStatusFilter }) {
+  const submit = useSubmit();
+  return (
+    <Form role="search" className="flex flex-wrap gap-3" key={`${status} ${text}`}>
+      <InputGroup className="flex-1 sm:max-w-sm">
+        <InputGroupAddon>
+          <Search aria-hidden />
+        </InputGroupAddon>
+        <InputGroupInput
+          type="search"
+          name="q"
+          aria-label="Search orders"
+          placeholder="Number, customer or product"
+          defaultValue={text}
+        />
+      </InputGroup>
+      <div>
+        <NativeSelect
+          name="status"
+          aria-label="Status"
+          defaultValue={status}
+          onChange={(event) => submit(event.currentTarget.form)}
+        >
+          <NativeSelectOption value="all">All orders</NativeSelectOption>
+          <NativeSelectOption value="sold">Not cancelled</NativeSelectOption>
+          <NativeSelectOption value="cancelled">Cancelled</NativeSelectOption>
+        </NativeSelect>
+      </div>
+      <Button variant="outline">Search</Button>
+    </Form>
   );
 }
