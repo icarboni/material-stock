@@ -11,8 +11,13 @@ import {
 } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import { Logo } from "~/components/illustrations";
+import {
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarSeparator,
+} from "~/components/ui/sidebar";
 import { APP_NAME } from "~/lib/page-title";
-import { cn } from "~/lib/utils";
 
 interface NavigationItem {
   to: string;
@@ -40,7 +45,7 @@ export function Brand() {
   return (
     <Link
       to="/"
-      className="inline-flex items-center gap-2.5 whitespace-nowrap rounded-md text-lg font-bold tracking-tight outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className="inline-flex items-center gap-2.5 rounded-md text-lg font-bold tracking-tight whitespace-nowrap text-foreground outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
     >
       <Logo />
       {APP_NAME}
@@ -48,44 +53,27 @@ export function Brand() {
   );
 }
 
-export function Navigation({
-  onNavigate,
-  className,
-}: {
-  onNavigate?: () => void;
-  className?: string;
-}) {
-  const listOf = (items: NavigationItem[]) => (
-    <ul className="contents">
+export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+  const menuOf = (items: NavigationItem[]) => (
+    <SidebarMenu>
       {items.map(({ to, icon: Icon, label }) => (
-        <li key={to}>
-          <NavLink
-            to={to}
-            end={to === "/"}
-            prefetch="intent"
-            onClick={onNavigate}
-            className={({ isActive }) =>
-              cn(
-                "flex h-11 items-center gap-3.5 rounded-md px-3.5 text-[0.9375rem] outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-inset focus-visible:ring-ring/50",
-                isActive
-                  ? "bg-selected font-semibold text-link"
-                  : "text-muted-foreground hover:bg-accent hover:text-foreground"
-              )
-            }
-          >
-            <Icon aria-hidden size={20} strokeWidth={1.8} />
-            {label}
-          </NavLink>
-        </li>
+        <SidebarMenuItem key={to}>
+          <SidebarMenuButton asChild>
+            <NavLink to={to} end={to === "/"} prefetch="intent" onClick={onNavigate}>
+              <Icon aria-hidden strokeWidth={1.8} />
+              {label}
+            </NavLink>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
       ))}
-    </ul>
+    </SidebarMenu>
   );
 
   return (
-    <nav aria-label="Main" className={className}>
-      {listOf(OVERVIEW)}
-      <hr className="mx-3 my-3 border-border max-lg:hidden" />
-      {listOf(RECORDS)}
+    <nav aria-label="Main" className="max-lg:py-2">
+      {menuOf(OVERVIEW)}
+      <SidebarSeparator />
+      {menuOf(RECORDS)}
     </nav>
   );
 }

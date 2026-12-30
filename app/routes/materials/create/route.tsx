@@ -6,10 +6,11 @@ import { CategorySearcher } from "~/.server/material-stock/application/category/
 import { CreateRawMaterialDtoSchema } from "~/.server/material-stock/application/raw-material/raw-material-dto";
 import { RawMaterialCreator } from "~/.server/material-stock/application/raw-material/raw-material-creator";
 import { ReadOnlyModeError } from "~/.server/material-stock/domain/shared/errors";
-import { Field, FieldError } from "~/components/field";
-import { Notice } from "~/components/page";
+import { InputField, SelectField } from "~/components/form-field";
 import { RouteDialog } from "~/components/route-dialog";
+import { Alert } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { FieldGroup } from "~/components/ui/field";
 import type { Route } from "./+types/route";
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -66,34 +67,21 @@ export default function CreateMaterial({
     >
       <Form method="post" className="space-y-5">
         {actionData?.message && (
-          <Notice tone={actionData.readOnly ? "neutral" : "danger"}>
+          <Alert variant={actionData.readOnly ? "default" : "destructive"}>
             {actionData.message}
-          </Notice>
+          </Alert>
         )}
-        <Field label="Name" name="name" errors={errors.name} required maxLength={120} />
+        <InputField label="Name" name="name" errors={errors.name} required maxLength={120} />
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label htmlFor="categoryId" className="field-label">
-              Category
-            </label>
-            <select
-              id="categoryId"
-              name="categoryId"
-              className="field"
-              required
-              aria-invalid={errors.categoryId ? true : undefined}
-              aria-describedby={errors.categoryId ? "categoryId-error" : undefined}
-            >
-              {categories.map(({ id, name }) => (
-                <option key={id} value={id}>
-                  {name}
-                </option>
-              ))}
-            </select>
-            <FieldError name="categoryId" errors={errors.categoryId} />
-          </div>
-          <Field
+        <FieldGroup>
+          <SelectField
+            label="Category"
+            name="categoryId"
+            errors={errors.categoryId}
+            options={categories}
+            required
+          />
+          <InputField
             label="Unit price (€)"
             name="price"
             errors={errors.price}
@@ -103,7 +91,7 @@ export default function CreateMaterial({
             step="any"
             required
           />
-          <Field
+          <InputField
             label="In stock"
             name="stock"
             errors={errors.stock}
@@ -112,7 +100,7 @@ export default function CreateMaterial({
             min="0"
             defaultValue="0"
           />
-          <Field
+          <InputField
             label="Reorder at"
             name="reorderPoint"
             errors={errors.reorderPoint}
@@ -121,7 +109,7 @@ export default function CreateMaterial({
             min="0"
             defaultValue="10"
           />
-          <Field
+          <InputField
             label="Delivery time in days"
             name="leadTimeDays"
             errors={errors.leadTimeDays}
@@ -131,7 +119,7 @@ export default function CreateMaterial({
             max="365"
             hint="Optional. Used to work out the last day to order."
           />
-        </div>
+        </FieldGroup>
 
         <Button type="submit" disabled={isSaving} className="w-full">
           {isSaving ? "Adding…" : "Add material"}

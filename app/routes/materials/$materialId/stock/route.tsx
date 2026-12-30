@@ -6,10 +6,11 @@ import { UpdateStockDtoSchema } from "~/.server/material-stock/application/raw-m
 import { RawMaterialSearcher } from "~/.server/material-stock/application/raw-material/raw-material-searcher";
 import { StockUpdater } from "~/.server/material-stock/application/raw-material/stock-updater";
 import { ReadOnlyModeError } from "~/.server/material-stock/domain/shared/errors";
-import { Field } from "~/components/field";
-import { Notice } from "~/components/page";
+import { InputField } from "~/components/form-field";
 import { RouteDialog } from "~/components/route-dialog";
+import { Alert } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
+import { FieldGroup } from "~/components/ui/field";
 import type { Route } from "./+types/route";
 
 export async function loader({ request, params }: Route.LoaderArgs) {
@@ -70,12 +71,12 @@ export default function UpdateStock({
     >
       <Form method="post" className="space-y-5">
         {actionData?.message && (
-          <Notice tone={actionData.readOnly ? "neutral" : "danger"}>
+          <Alert variant={actionData.readOnly ? "default" : "destructive"}>
             {actionData.message}
-          </Notice>
+          </Alert>
         )}
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field
+        <FieldGroup>
+          <InputField
             {...number}
             label="In stock"
             name="stock"
@@ -83,7 +84,7 @@ export default function UpdateStock({
             errors={errors.stock}
             required
           />
-          <Field
+          <InputField
             {...number}
             label="Reorder at"
             name="reorderPoint"
@@ -91,8 +92,8 @@ export default function UpdateStock({
             errors={errors.reorderPoint}
             required
           />
-        </div>
-        <Field
+        </FieldGroup>
+        <InputField
           {...number}
           label="Delivery time in days"
           name="leadTimeDays"

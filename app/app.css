@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+/* A shadcn theme. Everything visual is decided here and in components/ui. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
@@ -10,149 +11,176 @@
   --font-weight-semibold: 650;
   --font-weight-bold: 730;
 
-  --color-background: var(--canvas);
-  --color-foreground: var(--ink);
-  --color-card: var(--paper);
-  --color-popover: var(--paper);
-  --color-popover-foreground: var(--ink);
-  --color-muted: var(--wash);
-  --color-muted-foreground: var(--soft);
-  --color-accent: var(--wash);
-  --color-selected: var(--selected);
-  --color-link: var(--blue);
-  --color-primary: var(--button);
-  --color-primary-hover: var(--button-hover);
-  --color-primary-foreground: var(--on-button);
-  --color-border: var(--edge);
-  --color-input: var(--field-edge);
-  --color-ring: var(--blue);
-  --color-veil: var(--veil);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-muted: var(--destructive-muted);
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
 
-  --color-success: var(--good);
-  --color-success-soft: var(--good-soft);
-  --color-danger: var(--bad);
-  --color-danger-soft: var(--bad-soft);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-bar: var(--chart-bar);
+  --color-chart-track: var(--chart-track);
 
-  --color-logo: var(--line);
-  --color-chart-line: var(--line);
-  --color-chart-previous: var(--previous);
-  --color-chart-bar: var(--bar);
-  --color-chart-track: var(--track);
-  --color-chart-1: var(--share-1);
-  --color-chart-2: var(--share-2);
-  --color-chart-3: var(--share-3);
-  --color-chart-4: var(--share-4);
-  --color-chart-5: var(--share-5);
-  --color-chart-other: var(--share-other);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
 
-  --radius-md: 9px;
-  --radius-lg: 12px;
-  --radius-xl: var(--panel-radius);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 3px);
+  --radius-xl: var(--radius-card);
 
-  --shadow-card: var(--card-shadow);
-  --shadow-dialog: var(--dialog-shadow);
+  --shadow-xs: var(--shadow-card);
+  --shadow-lg: var(--shadow-overlay);
 
-  --spacing-panel: var(--panel-padding);
+  --spacing-card: var(--card-padding);
   --spacing-gutter: clamp(1rem, 2.65vw, 2.75rem);
-  --spacing-rail: 13.5rem;
-  --container-content: 81.5rem;
+  --spacing-sidebar: 13.5rem;
+  --container-page: 81.5rem;
 }
 
-/* The design: calm blues on white. Change a colour here to change it everywhere. */
 :root {
-  --panel-radius: 14px;
-  --panel-padding: 1.125rem;
+  --radius: 9px;
+  --radius-card: 14px;
+  --card-padding: 1.125rem;
 
   /* Inks of the small stationery drawings, the same in both themes. */
-  --leaf: #f8fbff;
-  --binding: #304c68;
-  --cover: #83a2bf;
-  --fold: #a8c0d7;
-  --sky: #c8ddeb;
-  --tape: #567da3;
-  --aqua: #518b8f;
+  --ink-page: #f8fbff;
+  --ink-binding: #304c68;
+  --ink-cover: #83a2bf;
+  --ink-fold: #a8c0d7;
+  --ink-sky: #c8ddeb;
+  --ink-tape: #567da3;
+  --ink-hill: #518b8f;
 }
 
 @media (width >= 40rem) {
   :root {
-    --panel-radius: 16px;
-    --panel-padding: 1.5rem;
+    --radius-card: 16px;
+    --card-padding: 1.5rem;
   }
 }
 
+/* Calm blues on white. This is the default, whatever the system uses. */
 [data-theme="light"] {
   color-scheme: light;
-  --canvas: #fff;
-  --paper: #fff;
-  --ink: #152743;
-  --soft: #51637b;
-  --edge: #dfe6f0;
-  --field-edge: #788aa1;
-  --wash: #eff4f9;
-  --selected: #e9f0f7;
+  --background: #fff;
+  --foreground: #152743;
+  --card: #fff;
+  --card-foreground: #152743;
+  --popover: #fff;
+  --popover-foreground: #152743;
+  --primary: #4d7197;
+  --primary-hover: #3e6084;
+  --primary-foreground: #fff;
+  /* Selected items and links. */
+  --secondary: #e9f0f7;
+  --secondary-foreground: #41678d;
+  --muted: #eff4f9;
+  --muted-foreground: #51637b;
+  --accent: #eff4f9;
+  --accent-foreground: #152743;
+  --destructive: #a6334a;
+  --destructive-muted: #ffedf1;
+  --success: #086c57;
+  --success-muted: #e2f6ef;
+  --border: #dfe6f0;
+  --input: #788aa1;
+  --ring: #41678d;
+  --overlay: #0b24466b;
 
-  --blue: #41678d;
-  --button: #4d7197;
-  --button-hover: #3e6084;
-  --on-button: #fff;
+  /* Neighbours differ in lightness, also for colour-blind readers. */
+  --chart-1: #4c759f;
+  --chart-2: #7cc4c4;
+  --chart-3: #1f3a57;
+  --chart-4: #8fb4dc;
+  --chart-5: #1f7a78;
+  --chart-other: #c3cedb;
+  --chart-previous: #5f7085;
+  --chart-bar: #6084a9;
+  --chart-track: #eaf1fa;
 
-  --good: #086c57;
-  --good-soft: #e2f6ef;
-  --bad: #a6334a;
-  --bad-soft: #ffedf1;
+  --sidebar: #fff;
+  --sidebar-foreground: #51637b;
+  --sidebar-accent: #e9f0f7;
+  --sidebar-accent-foreground: #41678d;
+  --sidebar-border: #dfe6f0;
+  --sidebar-ring: #41678d;
 
-  --line: #4c759f;
-  --previous: #5f7085;
-  --bar: #6084a9;
-  --track: #eaf1fa;
-  /* Neighbours in the ring differ in lightness, also for colour-blind readers. */
-  --share-1: #4c759f;
-  --share-2: #7cc4c4;
-  --share-3: #1f3a57;
-  --share-4: #8fb4dc;
-  --share-5: #1f7a78;
-  --share-other: #c3cedb;
-
-  --card-shadow: 0 2px 4px #122d5607;
-  --dialog-shadow: 0 14px 64px #0a214833;
-  --veil: #0b24466b;
+  --shadow-card: 0 2px 4px #122d5607;
+  --shadow-overlay: 0 14px 64px #0a214833;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #121c27;
-  --paper: #1c2a39;
-  --ink: #eef4fa;
-  --soft: #c1cedc;
-  --edge: #354657;
-  --field-edge: #7f93a8;
-  --wash: #263c50;
-  --selected: #2b435a;
+  --background: #121c27;
+  --foreground: #eef4fa;
+  --card: #1c2a39;
+  --card-foreground: #eef4fa;
+  --popover: #1c2a39;
+  --popover-foreground: #eef4fa;
+  --primary: #a1bed9;
+  --primary-hover: #b5cfe6;
+  --primary-foreground: #121c27;
+  --secondary: #2b435a;
+  --secondary-foreground: #aecae5;
+  --muted: #263c50;
+  --muted-foreground: #c1cedc;
+  --accent: #263c50;
+  --accent-foreground: #eef4fa;
+  --destructive: #f6b6c3;
+  --destructive-muted: #4c303e;
+  --success: #a1d9c6;
+  --success-muted: #223f3b;
+  --border: #354657;
+  --input: #7f93a8;
+  --ring: #aecae5;
+  --overlay: #08121da8;
 
-  --blue: #aecae5;
-  --button: #a1bed9;
-  --button-hover: #b5cfe6;
-  --on-button: #121c27;
+  --chart-1: #9dbede;
+  --chart-2: #2f8a8c;
+  --chart-3: #dbe8f5;
+  --chart-4: #5583b3;
+  --chart-5: #8fdcd0;
+  --chart-other: #64788c;
+  --chart-previous: #a4b1bf;
+  --chart-bar: #8cadcd;
+  --chart-track: #354b60;
 
-  --good: #a1d9c6;
-  --good-soft: #223f3b;
-  --bad: #f6b6c3;
-  --bad-soft: #4c303e;
+  --sidebar: #1c2a39;
+  --sidebar-foreground: #c1cedc;
+  --sidebar-accent: #2b435a;
+  --sidebar-accent-foreground: #aecae5;
+  --sidebar-border: #354657;
+  --sidebar-ring: #aecae5;
 
-  --line: #9dbede;
-  --previous: #a4b1bf;
-  --bar: #8cadcd;
-  --track: #354b60;
-  --share-1: #9dbede;
-  --share-2: #2f8a8c;
-  --share-3: #dbe8f5;
-  --share-4: #5583b3;
-  --share-5: #8fdcd0;
-  --share-other: #64788c;
-
-  --card-shadow: 0 2px 4px #08121d26;
-  --dialog-shadow: 0 14px 64px #070d15a6;
-  --veil: #08121da8;
+  --shadow-card: 0 2px 4px #08121d26;
+  --shadow-overlay: 0 14px 64px #070d15a6;
 }
 
 @layer base {
@@ -161,61 +189,6 @@
   }
   body {
     @apply bg-background text-sm font-normal text-foreground tabular-nums antialiased;
-  }
-}
-
-@layer components {
-  .panel {
-    @apply rounded-xl border border-border bg-card shadow-card;
-  }
-
-  .text-link {
-    @apply rounded font-medium text-link underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50;
-  }
-
-  .badge {
-    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold;
-  }
-  .badge-success {
-    @apply bg-success-soft text-success;
-  }
-  .badge-low {
-    @apply bg-selected text-link;
-  }
-  .badge-danger {
-    @apply bg-danger-soft text-danger;
-  }
-  .badge-neutral {
-    @apply bg-muted text-muted-foreground;
-  }
-
-  .field {
-    @apply block h-10.5 w-full rounded-md border border-input bg-background px-3 text-base text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 aria-invalid:border-danger sm:text-sm;
-  }
-  .field-label {
-    @apply mb-1.5 block text-sm font-medium;
-  }
-  .field-error {
-    @apply mt-1.5 text-sm text-danger;
-  }
-
-  .data-table {
-    @apply w-full text-left text-sm;
-  }
-  .data-table thead {
-    @apply border-b border-border text-xs text-muted-foreground;
-  }
-  .data-table th {
-    @apply px-3 py-3 font-medium first:pl-panel last:pr-panel;
-  }
-  .data-table td {
-    @apply px-3 py-3 align-middle first:pl-panel last:pr-panel;
-  }
-  .data-table tbody tr {
-    @apply border-b border-border last:border-b-0;
-  }
-  .data-table .numeric {
-    @apply text-right tabular-nums;
   }
 }
 

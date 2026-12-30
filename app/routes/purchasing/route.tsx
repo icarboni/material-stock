@@ -1,6 +1,4 @@
 import type { ColumnDef } from "@tanstack/react-table";
-import { Download } from "lucide-react";
-import { Link } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
 import {
@@ -10,13 +8,26 @@ import {
   type PurchasingOverview,
   type ReorderGroup,
 } from "~/.server/material-stock/application/purchasing/purchasing-searcher";
+import { ChartCard } from "~/components/chart-card";
 import { BarList } from "~/components/charts/bar-list";
 import { ColumnChart } from "~/components/charts/column-chart";
 import { DataTable } from "~/components/data-table";
-import { ForecastBadge } from "~/components/forecast-status";
-import { EmptyState, Page } from "~/components/page";
-import { Panel } from "~/components/panel";
-import { buttonVariants } from "~/components/ui/button";
+import { DownloadButton } from "~/components/download-button";
+import { EmptyState } from "~/components/empty-state";
+import { Page } from "~/components/page";
+import { SectionCard } from "~/components/section-card";
+import { ForecastBadge } from "~/components/stock-status";
+import { Text } from "~/components/text";
+import { TextLink } from "~/components/text-link";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import {
   formatChange,
   formatDate,
@@ -51,28 +62,20 @@ export default function Purchasing({
       description="What to buy next, grouped by who you buy it from, and what materials have cost you."
       actions={
         reorder.length > 0 && (
-          <a
-            href="/api/export/reorder"
-            download
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <Download aria-hidden /> Export list as CSV
-          </a>
+          <DownloadButton href="/api/export/reorder">Export list as CSV</DownloadButton>
         )
       }
     >
       <ReorderList groups={reorder} total={reorderTotal} />
       {purchases.length === 0 ? (
-        <div className="panel">
-          <EmptyState title="No purchases recorded yet">
-            Spending and prices appear here once there are supplier orders.
-          </EmptyState>
-        </div>
+        <EmptyState variant="card" title="No purchases recorded yet">
+          Spending and prices appear here once there are supplier orders.
+        </EmptyState>
       ) : (
         <>
-          <div className="grid items-start gap-5 lg:grid-cols-5">
+          <div className="grid gap-5 lg:grid-cols-5">
             <Spending spend={spend} />
-            <Panel
+            <SectionCard
               title="Spend by supplier"
               description="The last 12 months"
               className="lg:col-span-2"
@@ -87,18 +90,17 @@ export default function Purchasing({
                 }))}
                 formatValue={formatMoney}
               />
-            </Panel>
+            </SectionCard>
           </div>
           <Prices prices={prices} />
-          <section aria-label="Purchase history" className="space-y-3">
-            <h2 className="font-semibold">Purchase history</h2>
+          <SectionCard title="Purchase history">
             <DataTable
               caption="Purchase history"
               columns={COLUMNS}
               data={purchases}
               rowsShown={10}
             />
-          </section>
+          </SectionCard>
         </>
       )}
     </Page>
@@ -107,7 +109,7 @@ export default function Purchasing({
 
 function ReorderList({ groups, total }: { groups: ReorderGroup[]; total: number }) {
   return (
-    <Panel
+    <SectionCard
       title={total > 0 ? `To buy now: about ${formatMoney(total)}` : "To buy now"}
       description="Enough for the delivery time and 30 days after it, if sales of the last 60 days continue"
     >
@@ -116,132 +118,121 @@ function ReorderList({ groups, total }: { groups: ReorderGroup[]; total: number 
           Every material lasts long enough for now.
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <caption className="sr-only">Materials to buy, grouped by supplier</caption>
-            <thead>
-              <tr>
-                <th scope="col">Material</th>
-                <th scope="col" className="numeric hidden sm:table-cell">In stock</th>
-                <th scope="col" className="numeric">Buy</th>
-                <th scope="col" className="numeric hidden sm:table-cell">About</th>
-                <th scope="col">When</th>
-              </tr>
-            </thead>
-            {groups.map(({ supplier, lines, total: groupTotal }) => (
-              <tbody key={supplier ?? ""} className="border-b border-border last:border-b-0">
-                <tr className="bg-muted/40">
-                  <th scope="rowgroup" colSpan={5}>
-                    <span className="flex justify-between gap-4 font-semibold">
-                      {supplier ?? "No supplier yet"}
-                      <span className="tabular-nums">{formatMoney(groupTotal)}</span>
-                    </span>
-                  </th>
-                </tr>
-                {lines.map((line) => (
-                  <tr key={line.materialId}>
-                    <th scope="row" className="font-normal">
-                      <Link to={stockPath(line.materialId)} className="text-link">
-                        {line.name}
-                      </Link>
-                    </th>
-                    <td className="numeric hidden sm:table-cell">{formatNumber(line.stock)}</td>
-                    <td className="numeric font-semibold">{formatNumber(line.suggestedPurchase)}</td>
-                    <td className="numeric hidden sm:table-cell">{formatMoney(line.purchaseCost)}</td>
-                    <td>
+        <Table>
+          <TableCaption>Materials to buy, grouped by supplier</TableCaption>
+          <TableHeader>
+            <tr>
+              <TableHead>Material</TableHead>
+              <TableHead align="right" className="max-sm:hidden">In stock</TableHead>
+              <TableHead align="right">Buy</TableHead>
+              <TableHead align="right" className="max-sm:hidden">About</TableHead>
+              <TableHead>When</TableHead>
+            </tr>
+          </TableHeader>
+          {groups.map(({ supplier, lines, total: groupTotal }) => (
+            <TableBody key={supplier ?? ""}>
+              <TableRow variant="group">
+                <TableHead scope="rowgroup" colSpan={5}>
+                  <span className="flex justify-between gap-4">
+                    {supplier ?? "No supplier yet"}
+                    <span>{formatMoney(groupTotal)}</span>
+                  </span>
+                </TableHead>
+              </TableRow>
+              {lines.map((line) => (
+                <TableRow key={line.materialId}>
+                  <TableHead scope="row">
+                    <TextLink to={stockPath(line.materialId)}>{line.name}</TextLink>
+                  </TableHead>
+                  <TableCell align="right" className="max-sm:hidden">
+                    {formatNumber(line.stock)}
+                  </TableCell>
+                  <TableCell align="right">
+                    <Text variant="strong">{formatNumber(line.suggestedPurchase)}</Text>
+                  </TableCell>
+                  <TableCell align="right" className="max-sm:hidden">
+                    {formatMoney(line.purchaseCost)}
+                  </TableCell>
+                  <TableCell>
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <ForecastBadge status={line.status} />
                       {line.reorderBy && line.status !== "order-now" && (
-                        <span className="mt-1 block text-xs text-muted-foreground sm:ml-2 sm:mt-0 sm:inline">
-                          by {formatShortDate(line.reorderBy)}
-                        </span>
+                        <Text variant="detail">by {formatShortDate(line.reorderBy)}</Text>
                       )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            ))}
-          </table>
-        </div>
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          ))}
+        </Table>
       )}
-    </Panel>
+    </SectionCard>
   );
 }
 
 function Spending({ spend }: { spend: PurchasingOverview["spend"] }) {
   const { total, byMonth } = spend;
   return (
-    <Panel
+    <ChartCard
       title="Spend on materials"
       description={`${formatMoney(total)} in the last 12 months`}
       className="lg:col-span-3"
     >
-      <div className="flex min-h-64 flex-1 flex-col px-panel pb-5 pt-4">
-        <ColumnChart
-          label="Spend on materials per month"
-          columns={byMonth.map(({ month, total: value }) => ({
-            label: formatMonth(month),
-            value,
-            detail: formatMoney(value),
-          }))}
-          formatTick={formatWholeMoney}
-          start={formatMonth(byMonth[0].month)}
-          end="This month"
-        />
-      </div>
-    </Panel>
+      <ColumnChart
+        label="Spend on materials per month"
+        columns={byMonth.map(({ month, total: value }) => ({
+          tick: formatMonth(month),
+          label: formatMonth(month),
+          value,
+          detail: formatMoney(value),
+        }))}
+        formatTick={formatWholeMoney}
+      />
+    </ChartCard>
   );
 }
 
 function Prices({ prices }: { prices: MaterialPrices[] }) {
   return (
-    <Panel title="Price changes" description="The first price you paid compared with the latest">
-      <div className="overflow-x-auto">
-        <table className="data-table">
-          <caption className="sr-only">Material price changes</caption>
-          <thead>
-            <tr>
-              <th scope="col">Material</th>
-              <th scope="col" className="numeric">First</th>
-              <th scope="col" className="numeric">Latest</th>
-              <th scope="col" className="numeric">Change</th>
-            </tr>
-          </thead>
-          <tbody>
-            {prices.map(({ materialId, name, history, change }) => {
-              const first = history[0];
-              const latest = history[history.length - 1];
-              return (
-                <tr key={materialId}>
-                  <th scope="row">{name}</th>
-                  <td className="numeric">
-                    {formatMoney(first.price)}
-                    <span className="block text-xs text-muted-foreground">
-                      {formatDate(first.date)}
-                    </span>
-                  </td>
-                  <td className="numeric">
-                    {formatMoney(latest.price)}
-                    <span className="block text-xs text-muted-foreground">
-                      {formatDate(latest.date)}
-                    </span>
-                  </td>
-                  <td className="numeric font-semibold">
-                    {change === null ? (
-                      <span className="font-normal text-muted-foreground">Bought once</span>
-                    ) : change === 0 ? (
-                      "Same"
-                    ) : (
-                      formatChange(change)
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-    </Panel>
+    <SectionCard
+      title="Price changes"
+      description="The first price you paid compared with the latest"
+    >
+      <Table>
+        <TableCaption>Material price changes</TableCaption>
+        <TableHeader>
+          <tr>
+            <TableHead>Material</TableHead>
+            <TableHead align="right">First</TableHead>
+            <TableHead align="right">Latest</TableHead>
+            <TableHead align="right">Change</TableHead>
+          </tr>
+        </TableHeader>
+        <TableBody>
+          {prices.map(({ materialId, name, history, change }) => (
+            <TableRow key={materialId}>
+              <TableHead scope="row">{name}</TableHead>
+              {[history[0], history[history.length - 1]].map(({ price, date }, index) => (
+                <TableCell key={index} align="right">
+                  {formatMoney(price)}
+                  <Text variant="detail">{formatDate(date)}</Text>
+                </TableCell>
+              ))}
+              <TableCell align="right">
+                <PriceChange change={change} />
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </SectionCard>
   );
+}
+
+function PriceChange({ change }: { change: number | null }) {
+  if (change === null) return <Text>Bought once</Text>;
+  return <Text variant="strong">{change === 0 ? "Same" : formatChange(change)}</Text>;
 }
 
 const COLUMNS: ColumnDef<Purchase>[] = [
@@ -255,24 +246,24 @@ const COLUMNS: ColumnDef<Purchase>[] = [
   {
     accessorKey: "supplierName",
     header: "Supplier",
-    meta: { className: "hidden sm:table-cell" },
+    meta: { className: "max-sm:hidden" },
   },
   {
     accessorKey: "quantity",
     header: "Quantity",
     cell: ({ row }) => formatNumber(row.original.quantity),
-    meta: { className: "numeric hidden sm:table-cell" },
+    meta: { align: "right", className: "max-sm:hidden" },
   },
   {
     accessorKey: "price",
     header: "Unit price",
     cell: ({ row }) => formatMoney(row.original.price),
-    meta: { className: "numeric hidden md:table-cell" },
+    meta: { align: "right", className: "max-md:hidden" },
   },
   {
     accessorKey: "total",
     header: "Total",
     cell: ({ row }) => formatMoney(row.original.total),
-    meta: { className: "numeric" },
+    meta: { align: "right" },
   },
 ];

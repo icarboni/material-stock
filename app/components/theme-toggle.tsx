@@ -1,5 +1,6 @@
+import { cn } from "cn";
 import { Moon, Sun } from "lucide-react";
-import { cn } from "~/lib/utils";
+import { Button } from "~/components/ui/button";
 
 const STORAGE_KEY = "theme";
 
@@ -21,20 +22,17 @@ function toggleTheme() {
 
 /** CSS shows the right icon and label, so the server need not know the theme. */
 export function ThemeToggle({ compact = false }: { compact?: boolean }) {
-  const label = compact ? "sr-only" : undefined;
+  const label = compact && "sr-only";
   return (
-    <button
-      type="button"
+    <Button
+      variant={compact ? "ghost" : "outline"}
+      size={compact ? "icon" : "default"}
       onClick={toggleTheme}
-      className={cn(
-        "inline-flex h-10.5 items-center justify-center gap-2 rounded-md font-semibold text-link outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        compact ? "w-10.5" : "border border-border bg-card px-4 shadow-card"
-      )}
     >
-      <Moon aria-hidden size={19} className="dark:hidden" />
-      <Sun aria-hidden size={19} className="hidden dark:block" />
+      <Moon aria-hidden className="dark:hidden" />
+      <Sun aria-hidden className="not-dark:hidden" />
       <span className={cn(label, "dark:hidden")}>Dark mode</span>
-      <span className={cn(label, "hidden dark:inline")}>Light mode</span>
-    </button>
+      <span className={cn(label, "not-dark:hidden")}>Light mode</span>
+    </Button>
   );
 }

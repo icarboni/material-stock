@@ -1,11 +1,17 @@
-import * as Dialog from "@radix-ui/react-dialog";
-import { Search } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useFetcher, useNavigate } from "react-router";
 import type { SearchEntry } from "~/.server/material-stock/application/search/search-index-builder";
+import { Text } from "~/components/text";
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "~/components/ui/command";
+import { Dialog, DialogContent, DialogTitle } from "~/components/ui/dialog";
 import { productPath, stockPath } from "~/lib/paths";
 import { findMatches, type SearchResult } from "~/lib/quick-search";
-import { cn } from "~/lib/utils";
 import { PAGES } from "./navigation";
 
 const PAGE_RESULTS: SearchResult[] = PAGES.map(({ to, label }) => ({
@@ -42,7 +48,7 @@ export function useQuickSearch() {
   }, []);
 
   useEffect(() => {
-    function onKeyDown(event: globalThis.KeyboardEvent) {
+    function onKeyDown(event: KeyboardEvent) {
       if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
       event.preventDefault();
       if (isOpen) close();
@@ -62,29 +68,23 @@ export function QuickSearch({
   restoreFocus,
 }: ReturnType<typeof useQuickSearch>) {
   return (
-    <Dialog.Root open={isOpen} onOpenChange={(next) => !next && close()}>
-      <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-veil animate-in fade-in-0" />
-        <Dialog.Content
-          aria-describedby={undefined}
-          onCloseAutoFocus={restoreFocus}
-          className="fixed inset-x-4 top-[12dvh] z-50 mx-auto flex max-h-[70dvh] max-w-xl flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-dialog outline-none animate-in fade-in-0"
-        >
-          <Dialog.Title className="sr-only">Search</Dialog.Title>
-          <SearchBox onDone={close} />
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Dialog open={isOpen} onOpenChange={(next) => !next && close()}>
+      <DialogContent
+        variant="command"
+        aria-describedby={undefined}
+        onCloseAutoFocus={restoreFocus}
+      >
+        <DialogTitle className="sr-only">Search</DialogTitle>
+        <SearchBox onDone={close} />
+      </DialogContent>
+    </Dialog>
   );
 }
-
-const optionId = (index: number) => `search-option-${index}`;
 
 function SearchBox({ onDone }: { onDone: () => void }) {
   const navigate = useNavigate();
   const { data, load } = useFetcher<SearchEntry[]>();
   const [text, setText] = useState("");
-  const [active, setActive] = useState(0);
 
   // Loaded when search opens, so pages do not wait for it.
   useEffect(() => {
@@ -94,81 +94,33 @@ function SearchBox({ onDone }: { onDone: () => void }) {
   const entries = useMemo(() => [...PAGE_RESULTS, ...(data ?? []).map(toResult)], [data]);
   const results = useMemo(() => findMatches(entries, text), [entries, text]);
 
-  function openResult(result: SearchResult | undefined) {
-    if (!result) return;
-    onDone();
-    navigate(result.to);
-  }
-
-  function onKeyDown(event: KeyboardEvent) {
-    if (event.nativeEvent.isComposing) return;
-    if (event.key === "Enter") {
-      event.preventDefault();
-      openResult(results[active]);
-    } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && results.length > 0) {
-      event.preventDefault();
-      const step = event.key === "ArrowDown" ? 1 : -1;
-      const next = (active + step + results.length) % results.length;
-      setActive(next);
-      document.getElementById(optionId(next))?.scrollIntoView({ block: "nearest" });
-    }
-  }
-
   return (
-    <>
-      <div className="flex items-center gap-3 border-b border-border px-4">
-        <Search aria-hidden size={18} className="shrink-0 text-muted-foreground" />
-        <input
-          autoFocus
-          role="combobox"
-          aria-label="Search pages, products, materials and orders"
-          aria-expanded={results.length > 0}
-          aria-controls="search-results"
-          aria-autocomplete="list"
-          aria-activedescendant={results.length > 0 ? optionId(active) : undefined}
-          placeholder="Search pages, products, materials, orders"
-          autoComplete="off"
-          spellCheck={false}
-          value={text}
-          onChange={(event) => {
-            setText(event.currentTarget.value);
-            setActive(0);
-          }}
-          onKeyDown={onKeyDown}
-          className="h-13 w-full bg-transparent text-base outline-none placeholder:text-muted-foreground"
-        />
-      </div>
-      <p role="status" className={results.length > 0 ? "sr-only" : "px-4 py-8 text-center text-sm text-muted-foreground"}>
-        {results.length > 0
-          ? `${results.length} results`
-          : data
-            ? "Nothing found."
-            : "Loading…"}
-      </p>
-      <ul id="search-results" role="listbox" aria-label="Results" className="overflow-y-auto p-2 empty:hidden">
-        {results.map((result, index) => (
-          <li
-            key={`${result.group}-${result.id}`}
-            id={optionId(index)}
-            role="option"
-            aria-selected={index === active}
-            onPointerMove={() => setActive(index)}
-            onClick={() => openResult(result)}
-            className={cn(
-              "flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 text-sm",
-              index === active && "bg-selected"
-            )}
+    // `findMatches` decides what matches, and in which order.
+    <Command shouldFilter={false} loop label="Search pages, products, materials and orders">
+      <CommandInput
+        autoFocus
+        placeholder="Search pages, products, materials, orders"
+        value={text}
+        onValueChange={setText}
+      />
+      <CommandList label="Results">
+        <CommandEmpty>{data ? "Nothing found." : "Loading…"}</CommandEmpty>
+        {results.map(({ group, id, title, detail, to }) => (
+          <CommandItem
+            key={`${group}-${id}`}
+            value={`${group}-${id}`}
+            onSelect={() => {
+              onDone();
+              navigate(to);
+            }}
           >
-            <span className="min-w-0 truncate">
-              <span className="font-medium">{result.title}</span>
-              {result.detail && (
-                <span className="ml-2 text-muted-foreground">{result.detail}</span>
-              )}
+            <span className="min-w-0 flex-1 truncate">
+              {title} <Text>{detail}</Text>
             </span>
-            <span className="shrink-0 text-xs text-muted-foreground">{result.group}</span>
-          </li>
+            <Text variant="detail">{group}</Text>
+          </CommandItem>
         ))}
-      </ul>
-    </>
+      </CommandList>
+    </Command>
   );
 }

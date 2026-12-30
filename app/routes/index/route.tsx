@@ -6,12 +6,24 @@ import {
   DashboardSummarySearcher,
   type DashboardSummary,
 } from "~/.server/material-stock/application/dashboard/dashboard-summary-searcher";
-import { EmptyState, Page } from "~/components/page";
+import { ChartCard } from "~/components/chart-card";
 import { BarList } from "~/components/charts/bar-list";
 import { ColumnChart } from "~/components/charts/column-chart";
-import { ForecastBadge } from "~/components/forecast-status";
-import { Figure, Figures, Panel } from "~/components/panel";
-import { buttonVariants } from "~/components/ui/button";
+import { EmptyState } from "~/components/empty-state";
+import { MetricCard, MetricGrid } from "~/components/metric-card";
+import { Page } from "~/components/page";
+import { SectionCard } from "~/components/section-card";
+import { ForecastBadge } from "~/components/stock-status";
+import { TextLink } from "~/components/text-link";
+import { Button } from "~/components/ui/button";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemTitle,
+} from "~/components/ui/item";
 import {
   formatDaysLeft,
   formatMoney,
@@ -51,9 +63,11 @@ export default function Home({ loaderData: summary }: Route.ComponentProps) {
       title="Home"
       description="What sells, what is running out, and what you can build today."
       actions={
-        <Link to="/planner" className={buttonVariants()}>
-          <CalendarDays aria-hidden /> Plan production
-        </Link>
+        <Button asChild>
+          <Link to="/planner">
+            <CalendarDays aria-hidden /> Plan production
+          </Link>
+        </Button>
       }
     >
       <Totals summary={summary} />
@@ -77,8 +91,8 @@ function Totals({ summary }: { summary: DashboardSummary }) {
     : null;
 
   return (
-    <Figures>
-      <Figure
+    <MetricGrid>
+      <MetricCard
         icon={Wallet}
         label="Revenue, last 30 days"
         value={formatWholeMoney(last30Days.revenue)}
@@ -89,13 +103,13 @@ function Totals({ summary }: { summary: DashboardSummary }) {
             : "Compared with the 30 days before"
         }
       />
-      <Figure
+      <MetricCard
         icon={ShoppingBag}
         label="Orders, last 30 days"
         value={formatNumber(last30Days.orderCount)}
         detail={`${formatNumber(previous30Days.orderCount)} in the 30 days before`}
       />
-      <Figure
+      <MetricCard
         icon={Percent}
         label="Average material margin"
         value={
@@ -105,17 +119,15 @@ function Totals({ summary }: { summary: DashboardSummary }) {
         }
         detail={`Across ${pluralize(summary.costedVariantCount, "costed variant")}`}
       />
-      <Figure
+      <MetricCard
         icon={Layers}
         label="Stock value"
         value={formatWholeMoney(summary.stockValue)}
         detail={`${pluralize(summary.materialCount, "raw material")}, at unit cost`}
       />
-    </Figures>
+    </MetricGrid>
   );
 }
-
-const ROW = "flex items-center justify-between gap-4 px-panel py-3 text-sm";
 
 function BuildCapacity({
   variants,
@@ -123,7 +135,7 @@ function BuildCapacity({
   variants: DashboardSummary["buildCapacity"];
 }) {
   return (
-    <Panel
+    <SectionCard
       title="Build capacity"
       description="What you can make least of today"
       link={{ to: "/products", label: "Products" }}
@@ -133,98 +145,83 @@ function BuildCapacity({
           Link materials to a variant to see how many you can build.
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-border">
+        <ItemGroup>
           {variants.slice(0, LIST_LIMIT).map((variant) => (
-            <li key={variant.id} className={ROW}>
-              <div className="min-w-0">
-                <p className="font-medium">
+            <Item key={variant.id}>
+              <ItemContent>
+                <ItemTitle>
                   {variant.productName}, {variant.name}
-                </p>
-                <p className="truncate text-xs text-muted-foreground">
+                </ItemTitle>
+                <ItemDescription>
                   Limited by {variant.capacity?.bottleneck.name.toLowerCase()}
-                </p>
-              </div>
-              <p className="shrink-0 whitespace-nowrap text-muted-foreground">
-                <span className="text-base font-semibold tabular-nums text-foreground">
-                  {formatNumber(variant.capacity?.units ?? 0)}
-                </span>{" "}
-                {variant.capacity?.units === 1 ? "unit" : "units"}
-              </p>
-            </li>
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>{pluralize(variant.capacity?.units ?? 0, "unit")}</ItemActions>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
-    </Panel>
+    </SectionCard>
   );
 }
 
 function RecentOrders({ orders }: { orders: DashboardSummary["recentOrders"] }) {
   return (
-    <Panel
-      title="Recent orders"
-      link={{ to: "/orders", label: "Orders" }}
-    >
+    <SectionCard title="Recent orders" link={{ to: "/orders", label: "Orders" }}>
       {orders.length === 0 ? (
         <EmptyState title="No orders yet">
           Orders appear here after you sync them from Shopify.
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-border">
+        <ItemGroup>
           {orders.map((order) => (
-            <li key={order.id} className={ROW}>
-              <div className="min-w-0">
-                <p className="truncate font-medium">
-                  {order.customer?.displayName ?? "Guest"}
-                </p>
-                <p className="text-xs text-muted-foreground">
+            <Item key={order.id}>
+              <ItemContent>
+                <ItemTitle>{order.customer?.displayName ?? "Guest"}</ItemTitle>
+                <ItemDescription>
                   {order.orderNumber}, {formatShortDate(order.createdAt)}
-                </p>
-              </div>
-              <p className="font-medium tabular-nums">
-                {formatMoney(order.totalPrice)}
-              </p>
-            </li>
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>{formatMoney(order.totalPrice)}</ItemActions>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
-    </Panel>
+    </SectionCard>
   );
 }
 
 function Sales({ weeks }: { weeks: DashboardSummary["weeklySales"] }) {
   return (
-    <Panel
+    <ChartCard
       title="Sales per week"
       description="Orders including shipping, the last 12 weeks"
       link={{ to: "/analytics", label: "Analytics" }}
-      className="flex flex-col lg:col-span-3"
+      className="lg:col-span-3"
+      empty={
+        weeks.every(({ orderCount }) => orderCount === 0) && {
+          title: "No sales in the last 12 weeks",
+          description: "Orders appear here after you sync them from Shopify.",
+        }
+      }
     >
-      {weeks.every(({ orderCount }) => orderCount === 0) ? (
-        <EmptyState title="No sales in the last 12 weeks">
-          Orders appear here after you sync them from Shopify.
-        </EmptyState>
-      ) : (
-        <div className="flex min-h-64 flex-1 flex-col px-panel pb-5 pt-4">
-          <ColumnChart
-            label="Sales per week"
-            columns={weeks.map(({ start, revenue, orderCount }) => ({
-              label: `Week of ${formatShortDate(start)}`,
-              value: revenue,
-              detail: `${formatMoney(revenue)}, ${pluralize(orderCount, "order")}`,
-            }))}
-            formatTick={formatWholeMoney}
-            start={formatShortDate(weeks[0].start)}
-            end="Today"
-          />
-        </div>
-      )}
-    </Panel>
+      <ColumnChart
+        label="Sales per week"
+        columns={weeks.map(({ start, revenue, orderCount }) => ({
+          tick: formatShortDate(start),
+          label: `Week of ${formatShortDate(start)}`,
+          value: revenue,
+          detail: `${formatMoney(revenue)}, ${pluralize(orderCount, "order")}`,
+        }))}
+        formatTick={formatWholeMoney}
+      />
+    </ChartCard>
   );
 }
 
 function TopSellers({ products }: { products: DashboardSummary["topSellers"] }) {
   return (
-    <Panel
+    <SectionCard
       title="Best sellers"
       description="Units sold in the last 30 days"
       link={{ to: "/analytics", label: "Analytics" }}
@@ -244,13 +241,13 @@ function TopSellers({ products }: { products: DashboardSummary["topSellers"] }) 
           formatValue={formatNumber}
         />
       )}
-    </Panel>
+    </SectionCard>
   );
 }
 
 function RunningOut({ materials }: { materials: DashboardSummary["runningOut"] }) {
   return (
-    <Panel
+    <SectionCard
       title="Running out"
       link={{ to: "/purchasing", label: "What to buy" }}
       className="lg:col-span-2"
@@ -260,23 +257,23 @@ function RunningOut({ materials }: { materials: DashboardSummary["runningOut"] }
           Every material lasts long enough for now.
         </EmptyState>
       ) : (
-        <ul className="divide-y divide-border">
+        <ItemGroup>
           {materials.slice(0, LIST_LIMIT).map(({ materialId, name, stock, daysLeft, status }) => (
-            <li key={materialId} className={ROW}>
-              <div className="min-w-0">
-                <Link to={stockPath(materialId)} className="font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+            <Item key={materialId}>
+              <ItemContent>
+                <TextLink variant="link-subtle" to={stockPath(materialId)}>
                   {name}
-                </Link>
-                <p className="text-xs text-muted-foreground">
+                </TextLink>
+                <ItemDescription>
                   {formatNumber(stock)} left
                   {daysLeft !== null && `, lasts ${formatDaysLeft(daysLeft).toLowerCase()}`}
-                </p>
-              </div>
+                </ItemDescription>
+              </ItemContent>
               <ForecastBadge status={status} />
-            </li>
+            </Item>
           ))}
-        </ul>
+        </ItemGroup>
       )}
-    </Panel>
+    </SectionCard>
   );
 }

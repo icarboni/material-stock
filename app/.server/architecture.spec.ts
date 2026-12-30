@@ -14,6 +14,10 @@ const read = (file: string) => readFileSync(join(APP, file), "utf8");
 const imports = (source: string) =>
   [...source.matchAll(/(?:from|import)\s+"([^"]+)"/g)].map((match) => match[1]);
 
+/** Classes for colour, type, corners and shadows, but not for text alignment. */
+const LOOKS =
+  /^(bg|border|divide|fill|font|leading|opacity|outline|ring|rounded|shadow|stroke|tracking)(-|$)|^text-(?!left|center|right|balance|pretty)/;
+
 describe("dependencies point inward", () => {
   it.each(sourceFiles(".server/material-stock/domain"))(
     "%s uses only the domain and Zod",
@@ -54,5 +58,19 @@ describe("every page authenticates its own data", () => {
       const [, firstStatement] = handler.split(/\) \{\n/, 2);
       expect(firstStatement).toMatch(/^\s*(const connection = )?await authenticate\(request\);/);
     }
+  });
+});
+
+describe("pages only lay out shared components", () => {
+  const pages = sourceFiles("routes").filter((file) => file.endsWith(".tsx"));
+
+  it.each(pages)("%s", (file) => {
+    const source = read(file);
+    const classes = [...source.matchAll(/className="([^"]*)"/g)]
+      .flatMap((match) => match[1].split(/\s+/))
+      .map((name) => name.slice(name.lastIndexOf(":") + 1));
+
+    expect(classes.filter((name) => LOOKS.test(name))).toEqual([]);
+    expect(source.match(/<(button|input|select|table|th|td|label|dialog)\b/g)).toBeNull();
   });
 });

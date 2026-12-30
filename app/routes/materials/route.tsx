@@ -10,9 +10,14 @@ import {
 } from "~/.server/material-stock/application/raw-material/raw-material-searcher";
 import type { MaterialForecast } from "~/.server/material-stock/domain/purchasing/material-forecast";
 import { DataTable } from "~/components/data-table";
-import { ForecastBadge } from "~/components/forecast-status";
-import { EmptyState, Notice, Page } from "~/components/page";
-import { buttonVariants } from "~/components/ui/button";
+import { EmptyState } from "~/components/empty-state";
+import { Page } from "~/components/page";
+import { ForecastBadge } from "~/components/stock-status";
+import { Note, Text } from "~/components/text";
+import { TextLink } from "~/components/text-link";
+import { Alert } from "~/components/ui/alert";
+import { Button } from "~/components/ui/button";
+import { Card } from "~/components/ui/card";
 import { formatDaysLeft, formatMoney, formatNumber, formatShortDate } from "~/lib/format";
 import { pageTitle } from "~/lib/page-title";
 import { stockPath } from "~/lib/paths";
@@ -55,13 +60,11 @@ const COLUMNS: ColumnDef<MaterialRow>[] = [
     header: "Name",
     cell: ({ row }) => (
       <>
-        <Link to={stockPath(row.original.id)} preventScrollReset className="text-link">
+        <TextLink to={stockPath(row.original.id)} preventScrollReset>
           {row.original.name}
           <span className="sr-only">, update stock</span>
-        </Link>
-        <span className="block text-xs text-muted-foreground">
-          {row.original.categoryName}
-        </span>
+        </TextLink>
+        <Text variant="detail">{row.original.categoryName}</Text>
       </>
     ),
   },
@@ -69,25 +72,25 @@ const COLUMNS: ColumnDef<MaterialRow>[] = [
     accessorKey: "price",
     header: "Unit price",
     cell: ({ row }) => formatMoney(row.original.price),
-    meta: { className: "numeric hidden lg:table-cell" },
+    meta: { align: "right", className: "max-lg:hidden" },
   },
   {
     accessorKey: "stockValue",
     header: "Stock value",
     cell: ({ row }) => formatMoney(row.original.stockValue),
-    meta: { className: "numeric hidden lg:table-cell" },
+    meta: { align: "right", className: "max-lg:hidden" },
   },
   {
     accessorKey: "reorderPoint",
     header: "Reorder at",
     cell: ({ row }) => formatNumber(row.original.reorderPoint),
-    meta: { className: "numeric hidden sm:table-cell" },
+    meta: { align: "right", className: "max-sm:hidden" },
   },
   {
     accessorKey: "stock",
     header: "In stock",
     cell: ({ row }) => formatNumber(row.original.stock),
-    meta: { className: "numeric" },
+    meta: { align: "right" },
   },
   {
     id: "daysLeft",
@@ -95,16 +98,14 @@ const COLUMNS: ColumnDef<MaterialRow>[] = [
     accessorFn: ({ daysLeft }) => daysLeft ?? Infinity,
     cell: ({ row: { original: { daysLeft, runsOutOn } } }) =>
       daysLeft === null || !runsOutOn ? (
-        <span className="text-muted-foreground">Not in use</span>
+        <Text>Not in use</Text>
       ) : (
         <>
           {formatDaysLeft(daysLeft)}
-          <span className="block text-xs text-muted-foreground">
-            until {formatShortDate(runsOutOn)}
-          </span>
+          <Text variant="detail">until {formatShortDate(runsOutOn)}</Text>
         </>
       ),
-    meta: { className: "numeric whitespace-nowrap hidden sm:table-cell" },
+    meta: { align: "right", className: "whitespace-nowrap max-sm:hidden" },
   },
   {
     id: "status",
@@ -114,9 +115,7 @@ const COLUMNS: ColumnDef<MaterialRow>[] = [
       <>
         <ForecastBadge status={status} />
         {status === "order-soon" && reorderBy && (
-          <span className="mt-1 block text-xs text-muted-foreground">
-            by {formatShortDate(reorderBy)}
-          </span>
+          <Text variant="detail">by {formatShortDate(reorderBy)}</Text>
         )}
       </>
     ),
@@ -132,31 +131,29 @@ export default function Materials({
         title="Raw materials"
         description="Everything your products are made from, and how long it will last. Choose a material to update its stock."
         actions={
-          <Link to="/materials/create" className={buttonVariants()}>
-            <Plus aria-hidden /> Add material
-          </Link>
+          <Button asChild>
+            <Link to="/materials/create">
+              <Plus aria-hidden /> Add material
+            </Link>
+          </Button>
         }
       >
-        {createdName && (
-          <Notice tone="success">{createdName} was added.</Notice>
-        )}
-        {updatedName && (
-          <Notice tone="success">{updatedName} was updated.</Notice>
-        )}
+        {createdName && <Alert variant="success">{createdName} was added.</Alert>}
+        {updatedName && <Alert variant="success">{updatedName} was updated.</Alert>}
         {materials.length === 0 ? (
-          <div className="panel">
-            <EmptyState title="No materials yet">
-              Add your first material to start tracking stock and costs.
-            </EmptyState>
-          </div>
+          <EmptyState variant="card" title="No materials yet">
+            Add your first material to start tracking stock and costs.
+          </EmptyState>
         ) : (
           <>
-            <DataTable caption="Raw materials" columns={COLUMNS} data={materials} />
-            <p className="text-xs text-muted-foreground">
+            <Card>
+              <DataTable caption="Raw materials" columns={COLUMNS} data={materials} />
+            </Card>
+            <Note>
               How long a material lasts assumes that sales of the last 60 days
               continue and that every sale is made to order. The order date
               also needs the supplier's delivery time.
-            </p>
+            </Note>
           </>
         )}
       </Page>

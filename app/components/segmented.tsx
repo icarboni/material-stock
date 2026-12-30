@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from "react-router";
-import { cn } from "~/lib/utils";
+import { Button } from "~/components/ui/button";
+import { ButtonGroup } from "~/components/ui/button-group";
 
 /** A choice kept in the URL, so a view can be shared and works without JavaScript. */
 export function Segmented<T extends string>({
@@ -17,29 +18,23 @@ export function Segmented<T extends string>({
   const [searchParams] = useSearchParams();
 
   return (
-    <div role="group" aria-label={label} className="inline-flex rounded-md bg-muted p-0.5">
+    <ButtonGroup variant="segmented" aria-label={label}>
       {options.map((option) => {
         const next = new URLSearchParams(searchParams);
         next.set(param, option.value);
-        const isCurrent = option.value === value;
         return (
-          <Link
-            key={option.value}
-            to={`?${next}`}
-            replace
-            preventScrollReset
-            aria-current={isCurrent ? "true" : undefined}
-            className={cn(
-              "rounded px-3 py-1.5 text-sm font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
-              isCurrent
-                ? "bg-card text-foreground shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            )}
-          >
-            {option.label}
-          </Link>
+          <Button key={option.value} asChild variant="segment" size="sm">
+            <Link
+              to={`?${next}`}
+              replace
+              preventScrollReset
+              aria-current={option.value === value ? "true" : undefined}
+            >
+              {option.label}
+            </Link>
+          </Button>
         );
       })}
-    </div>
+    </ButtonGroup>
   );
 }

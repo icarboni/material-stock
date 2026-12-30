@@ -10,12 +10,22 @@ import {
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
 import { Button } from "~/components/ui/button";
+import { CardFooter } from "~/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import { formatNumber } from "~/lib/format";
-import { cn } from "~/lib/utils";
 
 declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
-    /** Applied to the header and cells, e.g. to hide a column on phones. */
+    align?: "left" | "right";
+    /** Layout only, e.g. to hide a column on phones. */
     className?: string;
   }
 }
@@ -23,6 +33,7 @@ declare module "@tanstack/react-table" {
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
 const SORT_ICON = { asc: ArrowUp, desc: ArrowDown } as const;
 
+/** A sortable table that fills the card around it. */
 export function DataTable<T extends { id: string }>({
   caption,
   columns,
@@ -49,78 +60,71 @@ export function DataTable<T extends { id: string }>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
-
   const { rows } = table.getRowModel();
 
   return (
-    <div className="panel overflow-x-auto">
-      <table className="data-table">
-        <caption className="sr-only">{caption}</caption>
-        <thead>
+    <>
+      <Table>
+        <TableCaption>{caption}</TableCaption>
+        <TableHeader>
           {table.getHeaderGroups().map((group) => (
             <tr key={group.id}>
-              {group.headers.map((header) => {
-                const { column } = header;
+              {group.headers.map(({ id, column, getContext }) => {
+                const { meta, header } = column.columnDef;
                 const direction = column.getIsSorted();
                 const Icon = direction ? SORT_ICON[direction] : ArrowUpDown;
-                const label = flexRender(
-                  column.columnDef.header,
-                  header.getContext()
-                );
+                const label = flexRender(header, getContext());
                 return (
-                  <th
-                    key={header.id}
-                    scope="col"
-                    className={column.columnDef.meta?.className}
+                  <TableHead
+                    key={id}
+                    align={meta?.align}
+                    className={meta?.className}
                     aria-sort={direction ? ARIA_SORT[direction] : undefined}
                   >
                     {column.getCanSort() ? (
-                      <button
-                        type="button"
+                      <Button
+                        variant="plain"
+                        size="inline"
                         onClick={column.getToggleSortingHandler()}
-                        className="-mx-1 inline-flex items-center gap-1 rounded px-1 outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
                       >
                         {label}
-                        <Icon
-                          aria-hidden
-                          size={13}
-                          className={direction ? "" : "opacity-40"}
-                        />
-                      </button>
+                        <Icon aria-hidden className={direction ? undefined : "opacity-40"} />
+                      </Button>
                     ) : (
                       label
                     )}
-                  </th>
+                  </TableHead>
                 );
               })}
             </tr>
           ))}
-        </thead>
-        <tbody>
+        </TableHeader>
+        <TableBody>
           {rows.slice(0, limit).map((row) => (
-            <tr key={row.id} className="transition-colors hover:bg-accent/50">
-              {row.getVisibleCells().map((cell) => (
-                <td
-                  key={cell.id}
-                  className={cn(cell.column.columnDef.meta?.className)}
+            <TableRow key={row.id}>
+              {row.getVisibleCells().map(({ id, column, getContext }) => (
+                <TableCell
+                  key={id}
+                  align={column.columnDef.meta?.align}
+                  className={column.columnDef.meta?.className}
                 >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </td>
+                  {flexRender(column.columnDef.cell, getContext())}
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
+        </TableBody>
+      </Table>
       {rows.length > limit && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-panel py-3">
-          <p role="status" className="text-xs text-muted-foreground">
+        <CardFooter>
+          <p role="status">
             {formatNumber(limit)} of {formatNumber(rows.length)} shown
           </p>
           <Button variant="outline" size="sm" onClick={() => setLimit(limit + rowsShown)}>
             Show more
           </Button>
-        </div>
+        </CardFooter>
       )}
-    </div>
+    </>
   );
 }

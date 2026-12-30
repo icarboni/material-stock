@@ -7,11 +7,26 @@ import {
   type ProductDetail,
   type VariantDetail,
 } from "~/.server/material-stock/application/catalog/product-detail-searcher";
+import { ChartCard } from "~/components/chart-card";
 import { ColumnChart } from "~/components/charts/column-chart";
-import { ForecastBadge } from "~/components/forecast-status";
-import { EmptyState, Page } from "~/components/page";
-import { Figure, Figures, Panel } from "~/components/panel";
-import { buttonVariants } from "~/components/ui/button";
+import { EmptyState } from "~/components/empty-state";
+import { Fact, FactList } from "~/components/fact-list";
+import { MetricCard, MetricGrid } from "~/components/metric-card";
+import { Page } from "~/components/page";
+import { SectionCard } from "~/components/section-card";
+import { ForecastBadge } from "~/components/stock-status";
+import { Note, Text } from "~/components/text";
+import { Button } from "~/components/ui/button";
+import { Separator } from "~/components/ui/separator";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import {
   formatDate,
   formatDaysLeft,
@@ -51,39 +66,42 @@ export default function Product({ loaderData: product }: Route.ComponentProps) {
           : "Not sold yet."
       }
       actions={
-        <Link to="/products" className={buttonVariants({ variant: "outline" })}>
-          <ArrowLeft aria-hidden /> All products
-        </Link>
+        <Button asChild variant="outline">
+          <Link to="/products">
+            <ArrowLeft aria-hidden /> All products
+          </Link>
+        </Button>
       }
     >
       <ProductFigures product={product} />
-      <Panel title="Units sold per week" description="The last 12 weeks">
-        {product.weekly.every(({ units }) => units === 0) ? (
-          <EmptyState title="No sales in the last 12 weeks" />
-        ) : (
-          <div className="flex min-h-60 flex-1 flex-col px-panel pb-5 pt-4">
-            <ColumnChart
-              label="Units sold per week"
-              columns={product.weekly.map(({ start, units, revenue }) => ({
-                label: `Week of ${formatShortDate(start)}`,
-                value: units,
-                detail: `${pluralize(units, "unit")}, ${formatMoney(revenue)}`,
-              }))}
-              formatTick={formatNumber}
-              start={formatShortDate(product.weekly[0].start)}
-              end="Today"
-            />
-          </div>
-        )}
-      </Panel>
+      <ChartCard
+        title="Units sold per week"
+        description="The last 12 weeks"
+        empty={
+          product.weekly.every(({ units }) => units === 0) && {
+            title: "No sales in the last 12 weeks",
+          }
+        }
+      >
+        <ColumnChart
+          label="Units sold per week"
+          columns={product.weekly.map(({ start, units, revenue }) => ({
+            tick: formatShortDate(start),
+            label: `Week of ${formatShortDate(start)}`,
+            value: units,
+            detail: `${pluralize(units, "unit")}, ${formatMoney(revenue)}`,
+          }))}
+          formatTick={formatNumber}
+        />
+      </ChartCard>
       {product.variants.map((variant) => (
         <Variant key={variant.id} variant={variant} />
       ))}
-      <p className="text-xs text-muted-foreground">
+      <Note>
         Profit and margin cover materials only, before labour, fees and
         shipping. "Can build" assumes all stock goes to that one variant. Days
         left assume that sales of the last 60 days continue.
-      </p>
+      </Note>
     </Page>
   );
 }
@@ -91,8 +109,8 @@ export default function Product({ loaderData: product }: Route.ComponentProps) {
 function ProductFigures({ product }: { product: ProductDetail }) {
   const { sales, unitsChange, rank, productCount } = product;
   return (
-    <Figures>
-      <Figure
+    <MetricGrid>
+      <MetricCard
         icon={Package}
         label="Units, last 30 days"
         value={formatNumber(sales.units)}
@@ -103,13 +121,13 @@ function ProductFigures({ product }: { product: ProductDetail }) {
             : "Compared with the 30 days before"
         }
       />
-      <Figure
+      <MetricCard
         icon={ShoppingBag}
         label="Sales, last 30 days"
         value={formatWholeMoney(sales.revenue)}
         detail="After discounts, without shipping"
       />
-      <Figure
+      <MetricCard
         icon={Wallet}
         label="Profit after materials"
         value={sales.profit === null ? "Unknown" : formatWholeMoney(sales.profit)}
@@ -117,13 +135,13 @@ function ProductFigures({ product }: { product: ProductDetail }) {
           sales.profit === null ? "Needs a bill of materials" : "Before labour, fees and shipping"
         }
       />
-      <Figure
+      <MetricCard
         icon={Trophy}
         label="Sales rank"
         value={rank === null ? "None" : `${rank} of ${productCount}`}
         detail={rank === null ? "No sales in 30 days" : "By units, last 30 days"}
       />
-    </Figures>
+    </MetricGrid>
   );
 }
 
@@ -131,18 +149,17 @@ function Variant({ variant }: { variant: VariantDetail }) {
   const { costing, capacity, recipe, sales } = variant;
 
   return (
-    <Panel
+    <SectionCard
       id={variant.id}
       title={variant.name}
       description={`${formatMoney(variant.price)}, ${pluralize(sales.units, "unit")} sold in 30 days`}
       actions={
         capacity && (
-          <Link
-            to={plannerPath([[variant.id, Math.max(1, capacity.units)]])}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
-            Plan a batch
-          </Link>
+          <Button asChild variant="outline" size="sm">
+            <Link to={plannerPath([[variant.id, Math.max(1, capacity.units)]])}>
+              Plan a batch
+            </Link>
+          </Button>
         )
       }
     >
@@ -152,9 +169,9 @@ function Variant({ variant }: { variant: VariantDetail }) {
         </EmptyState>
       ) : (
         <>
-          <dl className="grid grid-cols-3 gap-4 border-b border-border px-panel py-4">
-            <Detail label="Materials" value={formatMoney(costing.materialCost)} />
-            <Detail
+          <FactList className="grid-cols-3">
+            <Fact label="Materials" value={formatMoney(costing.materialCost)} />
+            <Fact
               label="Margin"
               value={
                 costing.marginRate === null
@@ -162,60 +179,52 @@ function Variant({ variant }: { variant: VariantDetail }) {
                   : `${formatMoney(costing.margin)} (${formatPercent(costing.marginRate)})`
               }
             />
-            <Detail label="Can build" value={pluralize(capacity.units, "unit")} />
-          </dl>
-          <div className="overflow-x-auto">
-            <table className="data-table">
-              <caption className="sr-only">Materials in one unit of {variant.name}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">Material</th>
-                  <th scope="col" className="numeric">Per unit</th>
-                  <th scope="col" className="numeric hidden sm:table-cell">Cost</th>
-                  <th scope="col" className="numeric hidden sm:table-cell">In stock</th>
-                  <th scope="col" className="numeric">Enough for</th>
-                  <th scope="col" className="hidden md:table-cell">Forecast</th>
-                </tr>
-              </thead>
-              <tbody>
-                {recipe.map((line) => (
-                  <tr key={line.materialId}>
-                    <th scope="row" className="font-medium">
-                      {line.name}
-                      {line.materialId === capacity.bottleneck.id && (
-                        <span className="block text-xs font-normal text-muted-foreground">
-                          Runs out first
-                        </span>
-                      )}
-                    </th>
-                    <td className="numeric">{formatNumber(line.quantityPerUnit)}</td>
-                    <td className="numeric hidden sm:table-cell">{formatMoney(line.cost)}</td>
-                    <td className="numeric hidden sm:table-cell">{formatNumber(line.stock)}</td>
-                    <td className="numeric">{formatNumber(line.unitsPossible)}</td>
-                    <td className="hidden md:table-cell">
+            <Fact label="Can build" value={pluralize(capacity.units, "unit")} />
+          </FactList>
+          <Separator />
+          <Table>
+            <TableCaption>Materials in one unit of {variant.name}</TableCaption>
+            <TableHeader>
+              <tr>
+                <TableHead>Material</TableHead>
+                <TableHead align="right">Per unit</TableHead>
+                <TableHead align="right" className="max-sm:hidden">Cost</TableHead>
+                <TableHead align="right" className="max-sm:hidden">In stock</TableHead>
+                <TableHead align="right">Enough for</TableHead>
+                <TableHead className="max-md:hidden">Forecast</TableHead>
+              </tr>
+            </TableHeader>
+            <TableBody>
+              {recipe.map((line) => (
+                <TableRow key={line.materialId}>
+                  <TableHead scope="row">
+                    {line.name}
+                    {line.materialId === capacity.bottleneck.id && (
+                      <Text variant="detail">Runs out first</Text>
+                    )}
+                  </TableHead>
+                  <TableCell align="right">{formatNumber(line.quantityPerUnit)}</TableCell>
+                  <TableCell align="right" className="max-sm:hidden">
+                    {formatMoney(line.cost)}
+                  </TableCell>
+                  <TableCell align="right" className="max-sm:hidden">
+                    {formatNumber(line.stock)}
+                  </TableCell>
+                  <TableCell align="right">{formatNumber(line.unitsPossible)}</TableCell>
+                  <TableCell className="max-md:hidden">
+                    <span className="flex items-center gap-2">
                       <ForecastBadge status={line.status} />
                       {line.daysLeft !== null && (
-                        <span className="ml-2 text-xs text-muted-foreground">
-                          {formatDaysLeft(line.daysLeft)}
-                        </span>
+                        <Text variant="detail">{formatDaysLeft(line.daysLeft)}</Text>
                       )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </span>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </>
       )}
-    </Panel>
-  );
-}
-
-function Detail({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="mt-0.5 text-sm font-semibold tabular-nums">{value}</dd>
-    </div>
+    </SectionCard>
   );
 }

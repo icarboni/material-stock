@@ -1,5 +1,4 @@
-import { ArrowRight, Download, Package, Receipt, ShoppingBag, Wallet } from "lucide-react";
-import { Link } from "react-router";
+import { ArrowRight, Package, Receipt, ShoppingBag, Wallet } from "lucide-react";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
 import {
@@ -8,13 +7,29 @@ import {
   type SalesAnalysis,
 } from "~/.server/material-stock/application/analytics/sales-analyst";
 import type { SlowMover } from "~/.server/material-stock/domain/sales/product-sales";
+import { ChartCard } from "~/components/chart-card";
 import { BarList, type BarItem } from "~/components/charts/bar-list";
 import { ShareRing } from "~/components/charts/share-ring";
-import { TrendChart } from "~/components/charts/trend-chart";
-import { EmptyState, Notice, Page } from "~/components/page";
-import { Figure, Figures, Panel } from "~/components/panel";
+import { TrendChart, trendConfig } from "~/components/charts/trend-chart";
+import { DownloadButton } from "~/components/download-button";
+import { EmptyState } from "~/components/empty-state";
+import { MetricCard, MetricGrid } from "~/components/metric-card";
+import { Page } from "~/components/page";
+import { SectionCard } from "~/components/section-card";
 import { Segmented } from "~/components/segmented";
-import { buttonVariants } from "~/components/ui/button";
+import { Note, Text } from "~/components/text";
+import { TextLink } from "~/components/text-link";
+import { Alert } from "~/components/ui/alert";
+import { ButtonGroup } from "~/components/ui/button-group";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "~/components/ui/table";
 import {
   formatDate,
   formatMoney,
@@ -64,7 +79,7 @@ export default function Analytics({
       title={bestSeller.units > 0 ? `${bestSeller.name} is your best seller` : "Analytics"}
       description="What sells, what it earns after materials, and what is standing still."
       actions={
-        <div className="flex flex-wrap items-center gap-3">
+        <ButtonGroup>
           <Segmented
             label="Period"
             param="days"
@@ -75,37 +90,29 @@ export default function Analytics({
               { value: "365", label: "12 months" },
             ]}
           />
-          <a
-            href={`/api/export/sales?days=${period}`}
-            download
-            className={buttonVariants({ variant: "outline" })}
-          >
-            <Download aria-hidden /> Export CSV
-          </a>
-        </div>
+          <DownloadButton href={`/api/export/sales?days=${period}`}>Export CSV</DownloadButton>
+        </ButtonGroup>
       }
     >
       {ordersWithoutItems > 0 && (
-        <Notice tone="neutral">
+        <Alert>
           {pluralize(ordersWithoutItems, "order")} from before products were
           recorded {ordersWithoutItems === 1 ? "is" : "are"} not included. Sync
-          your <Link to="/orders" className="text-link">orders</Link> again to add them.
-        </Notice>
+          your <TextLink to="/orders">orders</TextLink> again to add them.
+        </Alert>
       )}
       <Totals analysis={analysis} />
       {totals.units === 0 ? (
-        <div className="panel">
-          <EmptyState title="No sales in this period">
-            Choose a longer period, or sync your orders from Shopify.
-          </EmptyState>
-        </div>
+        <EmptyState variant="card" title="No sales in this period">
+          Choose a longer period, or sync your orders from Shopify.
+        </EmptyState>
       ) : (
         <>
           <div className="grid gap-5 lg:grid-cols-5">
             <Revenue analysis={analysis} />
-            <Panel title="Share of sales" className="lg:col-span-2">
+            <SectionCard title="Share of sales" className="lg:col-span-2">
               <ShareRing shares={analysis.shares} total={totals.revenue} />
-            </Panel>
+            </SectionCard>
           </div>
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <BestSellers analysis={analysis} measure={measure} grouping={grouping} />
@@ -114,12 +121,12 @@ export default function Analytics({
           <SlowMovers slowMovers={analysis.slowMovers} />
         </>
       )}
-      <p className="text-xs text-muted-foreground">
+      <Note>
         Revenue is the price paid for products after discounts, without
         shipping. Cancelled orders and refunded units are left out. Profit
         subtracts today's cost of the materials, before labour, fees and
         shipping.
-      </p>
+      </Note>
     </Page>
   );
 }
@@ -128,22 +135,22 @@ function Totals({ analysis: { totals, change } }: { analysis: SalesAnalysis }) {
   const compared = change ? "Compared with the period before" : "No earlier period to compare";
 
   return (
-    <Figures>
-      <Figure
+    <MetricGrid>
+      <MetricCard
         icon={ShoppingBag}
         label="Product sales"
         value={formatWholeMoney(totals.revenue)}
         change={change?.revenue}
         detail={compared}
       />
-      <Figure
+      <MetricCard
         icon={Package}
         label="Units sold"
         value={formatNumber(totals.units)}
         change={change?.units}
         detail={compared}
       />
-      <Figure
+      <MetricCard
         icon={Wallet}
         label="Profit after materials"
         value={formatWholeMoney(totals.profit)}
@@ -154,54 +161,42 @@ function Totals({ analysis: { totals, change } }: { analysis: SalesAnalysis }) {
             : "Before labour, fees and shipping"
         }
       />
-      <Figure
+      <MetricCard
         icon={Receipt}
         label="Sales per order"
         value={totals.orderCount > 0 ? formatMoney(totals.revenue / totals.orderCount) : "None"}
         detail={`Across ${pluralize(totals.orderCount, "order")}`}
       />
-    </Figures>
+    </MetricGrid>
   );
 }
 
 function Revenue({ analysis: { trend, period } }: { analysis: SalesAnalysis }) {
-  const toSeries = (points: SalesAnalysis["trend"]["current"]) =>
-    points.map(({ start, end, revenue }) => ({
-      label: formatRange(start, end),
-      value: revenue,
-    }));
   const interval = { 30: "Per day", 90: "Per six days", 365: "Per month, counted back from today" }[period];
+  const { current, previous } = trend;
 
   return (
-    <Panel
+    <ChartCard
       title="Revenue over time"
       description={interval}
-      className="flex flex-col lg:col-span-3"
-      actions={
-        <div aria-hidden className="flex gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="w-4 border-t-2 border-chart-line" /> This period
-          </span>
-          {trend.previous && (
-            <span className="flex items-center gap-1.5">
-              <span className="w-4 border-t-2 border-dashed border-chart-previous" /> Before
-            </span>
-          )}
-        </div>
-      }
+      className="lg:col-span-3"
+      legend={trendConfig(previous !== null)}
     >
-      <div className="flex min-h-72 flex-1 flex-col px-panel pb-5 pt-4">
-        <TrendChart
-          label="Revenue over time"
-          current={toSeries(trend.current)}
-          previous={trend.previous && toSeries(trend.previous)}
-          formatValue={formatMoney}
-          formatTick={formatWholeMoney}
-          start={formatShortDate(trend.current[0].start)}
-          end="Today"
-        />
-      </div>
-    </Panel>
+      <TrendChart
+        label="Revenue over time"
+        points={current.map(({ start, end, revenue }, index) => ({
+          tick: period === 30 ? formatRange(start, end) : formatShortDate(start),
+          label: formatRange(start, end),
+          current: revenue,
+          previous: previous?.[index].revenue,
+          previousLabel: previous
+            ? formatRange(previous[index].start, previous[index].end)
+            : undefined,
+        }))}
+        formatValue={formatMoney}
+        formatTick={formatWholeMoney}
+      />
+    </ChartCard>
   );
 }
 
@@ -217,10 +212,10 @@ function BestSellers({
   const items = grouping === "product" ? products.map(productItem) : variants.map(variantItem);
 
   return (
-    <Panel
+    <SectionCard
       title="Best sellers"
       actions={
-        <div className="flex flex-wrap gap-2">
+        <ButtonGroup>
           <Segmented
             label="Rank by"
             param="by"
@@ -239,7 +234,7 @@ function BestSellers({
               { value: "variant", label: "Variants" },
             ]}
           />
-        </div>
+        </ButtonGroup>
       }
     >
       <BarList
@@ -254,17 +249,14 @@ function BestSellers({
           measure === "units" ? (units) => pluralize(units, "unit") : formatMoney
         }
       />
-    </Panel>
+    </SectionCard>
   );
 }
 
 function MostProfitable({ analysis: { products } }: { analysis: SalesAnalysis }) {
   const sold = products.filter(({ units }) => units > 0).map(productItem);
   return (
-    <Panel
-      title="Most profitable"
-      description="Before labour, fees and shipping"
-    >
+    <SectionCard title="Most profitable" description="Before labour, fees and shipping">
       <BarList
         showProductIcons
         label="Products by profit after materials"
@@ -274,7 +266,7 @@ function MostProfitable({ analysis: { products } }: { analysis: SalesAnalysis })
           .slice(0, RANKED)}
         formatValue={formatMoney}
       />
-    </Panel>
+    </SectionCard>
   );
 }
 
@@ -300,7 +292,7 @@ const variantItem = ({ id, productId, productName, variantName, units, revenue, 
 
 function SlowMovers({ slowMovers }: { slowMovers: SlowMover[] }) {
   return (
-    <Panel
+    <SectionCard
       title="Slow movers"
       description="Sold less than half as much as the average variant in this period"
     >
@@ -309,54 +301,47 @@ function SlowMovers({ slowMovers }: { slowMovers: SlowMover[] }) {
           Every variant sells at a similar pace.
         </EmptyState>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="data-table">
-            <caption className="sr-only">Slow movers</caption>
-            <thead>
-              <tr>
-                <th scope="col">Variant</th>
-                <th scope="col" className="numeric">Units</th>
-                <th scope="col" className="numeric hidden sm:table-cell">Revenue</th>
-                <th scope="col" className="numeric">Last sold</th>
-                <th scope="col" className="hidden sm:table-cell">
-                  <span className="sr-only">Details</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {slowMovers.slice(0, SLOW_MOVERS).map((variant) => (
-                <tr key={variant.id}>
-                  <th scope="row" className="font-normal">
-                    <span className="font-medium">{variant.productName}</span>
-                    <span className="block text-xs text-muted-foreground">
-                      {variant.variantName}
-                    </span>
-                  </th>
-                  <td className="numeric">{formatNumber(variant.units)}</td>
-                  <td className="numeric hidden sm:table-cell">
-                    {formatMoney(variant.revenue)}
-                  </td>
-                  <td className="numeric whitespace-nowrap">
-                    {variant.lastSoldAt ? formatDate(variant.lastSoldAt) : "Never"}
-                  </td>
-                  <td className="hidden text-right sm:table-cell">
-                    {variant.productId && (
-                      <Link
-                        to={productPath(variant.productId, variant.id)}
-                        className="text-link inline-flex items-center gap-1 text-sm"
-                      >
-                        Details
-                        <span className="sr-only"> of {variant.productName}</span>
-                        <ArrowRight aria-hidden size={14} />
-                      </Link>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <TableCaption>Slow movers</TableCaption>
+          <TableHeader>
+            <tr>
+              <TableHead>Variant</TableHead>
+              <TableHead align="right">Units</TableHead>
+              <TableHead align="right" className="max-sm:hidden">Revenue</TableHead>
+              <TableHead align="right">Last sold</TableHead>
+              <TableHead className="max-sm:hidden">
+                <span className="sr-only">Details</span>
+              </TableHead>
+            </tr>
+          </TableHeader>
+          <TableBody>
+            {slowMovers.slice(0, SLOW_MOVERS).map((variant) => (
+              <TableRow key={variant.id}>
+                <TableHead scope="row">
+                  {variant.productName}
+                  <Text variant="detail">{variant.variantName}</Text>
+                </TableHead>
+                <TableCell align="right">{formatNumber(variant.units)}</TableCell>
+                <TableCell align="right" className="max-sm:hidden">
+                  {formatMoney(variant.revenue)}
+                </TableCell>
+                <TableCell align="right" className="whitespace-nowrap">
+                  {variant.lastSoldAt ? formatDate(variant.lastSoldAt) : "Never"}
+                </TableCell>
+                <TableCell align="right" className="max-sm:hidden">
+                  {variant.productId && (
+                    <TextLink to={productPath(variant.productId, variant.id)}>
+                      Details
+                      <span className="sr-only"> of {variant.productName}</span>
+                      <ArrowRight aria-hidden />
+                    </TextLink>
+                  )}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
-    </Panel>
+    </SectionCard>
   );
 }
