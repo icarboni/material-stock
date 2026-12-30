@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Minus, Plus } from "lucide-react";
+import { AlertTriangle, CheckCircle2, History, Minus, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Form, Link, useSearchParams } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
@@ -12,17 +12,20 @@ import {
   ProductionPlanner,
   type SourcedProductionPlan,
 } from "~/.server/material-stock/application/production/production-planner";
+import { RecentDemandSearcher } from "~/.server/material-stock/application/production/recent-demand-searcher";
 import type { RequirementStatus } from "~/.server/material-stock/domain/production/production-plan";
 import type { VariantEconomics } from "~/.server/material-stock/domain/production/variant-economics";
 import { EmptyState, Page } from "~/components/page";
 import { Button, buttonVariants } from "~/components/ui/button";
 import { formatMoney, formatNumber, pluralize } from "~/lib/format";
+import { pageTitle } from "~/lib/page-title";
+import { plannerPath } from "~/lib/paths";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
 export function meta() {
-  return [{ title: "Planner · Material Stock" }];
+  return [pageTitle("Planner")];
 }
 
 // The plan lives in the URL, so it can be shared or bookmarked, and the page
@@ -30,30 +33,48 @@ export function meta() {
 export async function loader({ request }: Route.LoaderArgs) {
   await authenticate(request);
   const demand = parseDemand(new URL(request.url).searchParams);
-  const [products, plan] = await Promise.all([
+  const [products, plan, recentDemand] = await Promise.all([
     container.get(ProductEconomicsSearcher).search(),
     container.get(ProductionPlanner).plan(demand),
+    container.get(RecentDemandSearcher).search(new Date()),
   ]);
-  return { products, plan, quantities: Object.fromEntries(demand) };
+  return {
+    products,
+    plan,
+    quantities: Object.fromEntries(demand),
+    recentSalesPath: recentDemand.size > 0 ? plannerPath(recentDemand) : null,
+  };
 }
 
 export default function Planner({
-  loaderData: { products, plan, quantities },
+  loaderData: { products, plan, quantities, recentSalesPath },
 }: Route.ComponentProps) {
   return (
     <Page
       title="Production planner"
       description="Choose what to build. Materials are shared across the whole plan, so you see what you will really run out of."
       actions={
-        plan.units > 0 && (
-          <Link
-            to="/planner"
-            preventScrollReset
-            className={buttonVariants({ variant: "outline" })}
-          >
-            Clear plan
-          </Link>
-        )
+        <div className="flex flex-wrap gap-3">
+          {plan.units > 0 && (
+            <Link
+              to="/planner"
+              preventScrollReset
+              className={buttonVariants({ variant: "outline" })}
+            >
+              Clear plan
+            </Link>
+          )}
+          {recentSalesPath && (
+            <Link
+              to={recentSalesPath}
+              preventScrollReset
+              title="Plans what you sold in the last 30 days"
+              className={buttonVariants({ variant: "outline" })}
+            >
+              <History aria-hidden /> Fill from recent sales
+            </Link>
+          )}
+        </div>
       }
     >
       {products.length === 0 ? (
@@ -245,7 +266,8 @@ function PlanResult({ plan }: { plan: SourcedProductionPlan }) {
       <section aria-label="Plan" className="panel">
         <EmptyState title="Your plan is empty">
           Add quantities to see the materials you need, what is missing and what
-          to buy.
+          to buy. "Fill from recent sales" plans what you sold in the last 30
+          days.
         </EmptyState>
       </section>
     );

@@ -4,6 +4,7 @@ import {
   aMaterial,
   anOrder,
   aProduct,
+  anItem,
   aSupplierOrder,
   aVariant,
 } from "../testing/builders";
@@ -17,9 +18,9 @@ import {
 } from "../infrastructure/in-memory/in-memory-repositories";
 import { CatalogSyncer } from "./catalog/catalog-syncer";
 import { ProductEconomicsSearcher } from "./catalog/product-economics-searcher";
-import { VariantBomSearcher } from "./catalog/variant-bom-searcher";
 import { DashboardSummarySearcher } from "./dashboard/dashboard-summary-searcher";
-import { OrderSearcher } from "./order/order-searcher";
+import { OrderSearcher, parseOrderStatus } from "./order/order-searcher";
+import { ShopSnapshotLoader } from "./shop/shop-snapshot-loader";
 import { OrderSyncer } from "./order/order-syncer";
 import { parseDemand, ProductionPlanner } from "./production/production-planner";
 import { CreateRawMaterialDtoSchema } from "./raw-material/raw-material-dto";
@@ -54,23 +55,6 @@ describe("ProductEconomicsSearcher", () => {
       capacity: { units: 9, bottleneck: { id: "box" } },
     });
     expect(calendars.variants[0]).toMatchObject({ costing: null, capacity: null });
-  });
-});
-
-describe("VariantBomSearcher", () => {
-  const searcher = new VariantBomSearcher(products, productMaterials, rawMaterials);
-
-  it("details each material of a variant", async () => {
-    const bom = await searcher.search("gift");
-    expect(bom?.productName).toBe("Gifts");
-    expect(bom?.lines).toEqual([
-      expect.objectContaining({ name: "Box", cost: 1.2, unitsPossible: 9, needsReorder: true }),
-      expect.objectContaining({ name: "Paper", cost: 0.3, unitsPossible: 166, needsReorder: false }),
-    ]);
-  });
-
-  it("returns null for an unknown variant", async () => {
-    expect(await searcher.search("missing")).toBeNull();
   });
 });
 
@@ -174,13 +158,33 @@ describe("syncing", () => {
   });
 });
 
+describe("OrderSearcher.search", () => {
+  const searcher = new OrderSearcher(
+    new InMemoryOrderRepository([
+      anOrder({ orderNumber: "#1001", items: [anItem({ productName: "Gift box" })] }),
+      anOrder({ orderNumber: "#1002", items: [], cancelledAt: new Date() }),
+    ])
+  );
+  const find = async (text: string, status: string | null) =>
+    (await searcher.search({ text, status: parseOrderStatus(status) })).map(
+      ({ orderNumber }) => orderNumber
+    );
+
+  it("finds orders by number, product and status", async () => {
+    expect(await find("1002", null)).toEqual(["#1002"]);
+    expect(await find(" GIFT ", null)).toEqual(["#1001"]);
+    expect(await find("", "cancelled")).toEqual(["#1002"]);
+    expect(await find("", "sold")).toEqual(["#1001"]);
+    expect(await find("", "unknown")).toHaveLength(2);
+  });
+});
+
 describe("DashboardSummarySearcher", () => {
   const now = new Date("2026-03-15T12:00:00Z");
   const summarize = (orders = new InMemoryOrderRepository()) =>
     new DashboardSummarySearcher(
-      orders,
-      economics,
-      new RawMaterialSearcher(rawMaterials, new InMemoryCategoryRepository())
+      new ShopSnapshotLoader(orders, products, productMaterials, rawMaterials),
+      economics
     ).search(now);
 
   it("summarises stock, margins and what limits production", async () => {
@@ -189,7 +193,26 @@ describe("DashboardSummarySearcher", () => {
     expect(summary.costedVariantCount).toBe(2);
     expect(summary.averageMarginRate).toBeCloseTo((22.5 / 24 + 4.9 / 5) / 2);
     expect(summary.buildCapacity.map(({ id }) => id)).toEqual(["gift", "card"]);
-    expect(summary.materialsToReorder.map(({ id }) => id)).toEqual(["box"]);
+    expect(summary.runningOut.map(({ materialId }) => materialId)).toEqual(["box"]);
+  });
+
+  it("ranks what sold in the last 30 days", async () => {
+    const { topSellers } = await summarize(
+      new InMemoryOrderRepository([
+        anOrder({
+          createdAt: new Date("2026-03-10"),
+          items: [anItem({ variantId: "gift", quantity: 2 }), anItem({ variantId: "calendar", quantity: 5 })],
+        }),
+        anOrder({
+          createdAt: new Date("2025-12-10"),
+          items: [anItem({ variantId: "gift", quantity: 9 })],
+        }),
+      ])
+    );
+    expect(topSellers.map(({ name, units }) => [name, units])).toEqual([
+      ["Calendars", 5],
+      ["Gifts", 2],
+    ]);
   });
 
   it("compares the last 30 days with the 30 before", async () => {

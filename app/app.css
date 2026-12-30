@@ -21,6 +21,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
+  --color-chart-previous: var(--chart-previous);
+  --color-chart-other: var(--chart-other);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -109,6 +111,9 @@
   --chart-3: oklch(0.6 0.09 152);
   --chart-4: oklch(0.55 0.1 250);
   --chart-5: oklch(0.58 0.13 330);
+  /* The period before, and everything too small to name. */
+  --chart-previous: var(--muted-foreground);
+  --chart-other: color-mix(in oklab, var(--muted-foreground) 55%, var(--card));
 
   --sidebar: oklch(0.965 0.006 70);
   --sidebar-foreground: oklch(0.34 0.012 60);
@@ -196,6 +201,10 @@
 @layer components {
   .panel {
     @apply rounded-xl border border-border bg-card;
+  }
+
+  .text-link {
+    @apply rounded font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50;
   }
 
   .badge {

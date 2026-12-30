@@ -4,6 +4,7 @@ import { useState, type ReactNode } from "react";
 import { useNavigation } from "react-router";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { Brand, Navigation } from "./navigation";
+import { QuickSearch } from "./quick-search";
 
 const ICON_BUTTON =
   "inline-flex size-10 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
@@ -35,6 +36,7 @@ export function AppShell({
       <div className="md:pl-60">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md md:px-8">
           <MobileNavigation />
+          <QuickSearch />
           <div className="flex-1" />
           {demoMode && (
             <span className="badge badge-neutral">

@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Boxes,
   ClipboardList,
   Layers,
@@ -6,18 +7,23 @@ import {
   Package,
   Printer,
   ShoppingCart,
+  Truck,
   type LucideIcon,
 } from "lucide-react";
 import { NavLink } from "react-router";
+import { APP_NAME } from "~/lib/page-title";
 import { cn } from "~/lib/utils";
 
-const SECTIONS: {
+export const SECTIONS: {
   title: string;
   items: { to: string; icon: LucideIcon; label: string }[];
 }[] = [
   {
     title: "Overview",
-    items: [{ to: "/", icon: LayoutDashboard, label: "Dashboard" }],
+    items: [
+      { to: "/", icon: LayoutDashboard, label: "Home" },
+      { to: "/analytics", icon: BarChart3, label: "Analytics" },
+    ],
   },
   {
     title: "Production",
@@ -25,6 +31,7 @@ const SECTIONS: {
       { to: "/planner", icon: ClipboardList, label: "Planner" },
       { to: "/products", icon: Boxes, label: "Products" },
       { to: "/materials", icon: Layers, label: "Materials" },
+      { to: "/purchasing", icon: Truck, label: "Purchasing" },
     ],
   },
   {
@@ -43,7 +50,7 @@ export function Brand() {
         <Package aria-hidden size={18} />
       </span>
       <span className="text-[15px] font-semibold tracking-tight">
-        Material Stock
+        {APP_NAME}
       </span>
     </span>
   );

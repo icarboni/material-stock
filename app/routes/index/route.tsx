@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
@@ -8,9 +7,14 @@ import {
   type DashboardSummary,
 } from "~/.server/material-stock/application/dashboard/dashboard-summary-searcher";
 import { EmptyState, Page } from "~/components/page";
-import { SalesChart } from "~/components/sales-chart";
+import { BarList } from "~/components/charts/bar-list";
+import { ColumnChart } from "~/components/charts/column-chart";
+import { ForecastBadge } from "~/components/forecast-status";
+import { Figure, Figures, Panel } from "~/components/panel";
 import { buttonVariants } from "~/components/ui/button";
 import {
+  formatChange,
+  formatDaysLeft,
   formatMoney,
   formatNumber,
   formatPercent,
@@ -18,13 +22,15 @@ import {
   formatWholeMoney,
   pluralize,
 } from "~/lib/format";
+import { pageTitle } from "~/lib/page-title";
+import { productPath, stockPath } from "~/lib/paths";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
 export function meta() {
   return [
-    { title: "Dashboard · Material Stock" },
+    pageTitle("Home"),
     {
       name: "description",
       content:
@@ -40,47 +46,46 @@ export async function loader({ request }: Route.LoaderArgs) {
 
 const LIST_LIMIT = 5;
 
-export default function Dashboard({ loaderData: summary }: Route.ComponentProps) {
+export default function Home({ loaderData: summary }: Route.ComponentProps) {
   return (
     <Page
-      title="Dashboard"
-      description="What you can build today, what is running out, and how sales are going."
+      title="Home"
+      description="What sells, what is running out, and what you can build today."
       actions={
         <Link to="/planner" className={buttonVariants()}>
           Plan production <ArrowRight aria-hidden />
         </Link>
       }
     >
-      <Figures summary={summary} />
+      <Totals summary={summary} />
       <div className="grid gap-6 lg:grid-cols-5">
-        <section aria-label="Sales" className="panel lg:col-span-3">
-          <SalesChart weeks={summary.weeklySales} />
-        </section>
-        <BuildCapacity variants={summary.buildCapacity} />
+        <Sales weeks={summary.weeklySales} />
+        <RunningOut materials={summary.runningOut} />
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-5">
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <TopSellers products={summary.topSellers} />
+        <BuildCapacity variants={summary.buildCapacity} />
         <RecentOrders orders={summary.recentOrders} />
-        <MaterialsToReorder materials={summary.materialsToReorder} />
       </div>
     </Page>
   );
 }
 
-function Figures({ summary }: { summary: DashboardSummary }) {
+function Totals({ summary }: { summary: DashboardSummary }) {
   const { last30Days, previous30Days } = summary;
   const change = previous30Days.revenue
     ? (last30Days.revenue - previous30Days.revenue) / previous30Days.revenue
     : null;
 
   return (
-    <dl className="panel grid grid-cols-2 gap-px overflow-hidden bg-border lg:grid-cols-4">
+    <Figures>
       <Figure
         label="Revenue, last 30 days"
         value={formatWholeMoney(last30Days.revenue)}
         detail={
           change === null
             ? "No earlier sales to compare"
-            : `${formatPercent(Math.abs(change))} ${change < 0 ? "less" : "more"} than the 30 days before`
+            : `${formatChange(change)} on the 30 days before`
         }
       />
       <Figure
@@ -102,52 +107,7 @@ function Figures({ summary }: { summary: DashboardSummary }) {
         value={formatWholeMoney(summary.stockValue)}
         detail={`${pluralize(summary.materialCount, "raw material")}, at unit cost`}
       />
-    </dl>
-  );
-}
-
-function Figure({
-  label,
-  value,
-  detail,
-}: {
-  label: string;
-  value: string;
-  detail: string;
-}) {
-  return (
-    <div className="bg-card p-4 sm:p-5">
-      <dt className="text-xs text-muted-foreground sm:text-sm">{label}</dt>
-      <dd className="mt-1.5 text-2xl font-semibold tracking-tight">{value}</dd>
-      <dd className="mt-1 text-xs text-muted-foreground">{detail}</dd>
-    </div>
-  );
-}
-
-function Panel({
-  title,
-  link,
-  className,
-  children,
-}: {
-  title: string;
-  link: { to: string; label: string };
-  className: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className={`panel overflow-hidden ${className}`}>
-      <div className="flex items-center justify-between gap-4 border-b border-border px-4 py-3.5 sm:px-5">
-        <h2 className="text-sm font-semibold">{title}</h2>
-        <Link
-          to={link.to}
-          className="rounded text-sm font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
-        >
-          {link.label}
-        </Link>
-      </div>
-      {children}
-    </section>
+    </Figures>
   );
 }
 
@@ -162,7 +122,6 @@ function BuildCapacity({
     <Panel
       title="Lowest build capacity"
       link={{ to: "/products", label: "All products" }}
-      className="lg:col-span-2"
     >
       {variants.length === 0 ? (
         <EmptyState title="No bills of materials yet">
@@ -199,7 +158,6 @@ function RecentOrders({ orders }: { orders: DashboardSummary["recentOrders"] }) 
     <Panel
       title="Recent orders"
       link={{ to: "/orders", label: "All orders" }}
-      className="lg:col-span-3"
     >
       {orders.length === 0 ? (
         <EmptyState title="No orders yet">
@@ -228,34 +186,86 @@ function RecentOrders({ orders }: { orders: DashboardSummary["recentOrders"] }) 
   );
 }
 
-function MaterialsToReorder({
-  materials,
-}: {
-  materials: DashboardSummary["materialsToReorder"];
-}) {
+function Sales({ weeks }: { weeks: DashboardSummary["weeklySales"] }) {
   return (
     <Panel
-      title="Materials to reorder"
-      link={{ to: "/materials", label: "All materials" }}
+      title="Sales per week"
+      description="Orders including shipping, the last 12 weeks"
+      link={{ to: "/analytics", label: "Analytics" }}
+      className="flex flex-col lg:col-span-3"
+    >
+      {weeks.every(({ orderCount }) => orderCount === 0) ? (
+        <EmptyState title="No sales in the last 12 weeks">
+          Orders appear here after you sync them from Shopify.
+        </EmptyState>
+      ) : (
+        <div className="min-h-64 flex-1 px-4 py-4 sm:px-5">
+          <ColumnChart
+            label="Sales per week"
+            columns={weeks.map(({ start, revenue, orderCount }) => ({
+              label: `Week of ${formatShortDate(start)}`,
+              value: revenue,
+              detail: `${formatMoney(revenue)}, ${pluralize(orderCount, "order")}`,
+            }))}
+            formatTick={formatWholeMoney}
+            start={formatShortDate(weeks[0].start)}
+            end="Today"
+          />
+        </div>
+      )}
+    </Panel>
+  );
+}
+
+function TopSellers({ products }: { products: DashboardSummary["topSellers"] }) {
+  return (
+    <Panel
+      title="Best sellers, last 30 days"
+      link={{ to: "/analytics", label: "Analytics" }}
+    >
+      {products.length === 0 ? (
+        <EmptyState title="Nothing sold in 30 days" />
+      ) : (
+        <BarList
+          label="Best sellers in the last 30 days"
+          items={products.map(({ id, productId, name, units }) => ({
+            id,
+            name,
+            value: units,
+            to: productId ? productPath(productId) : undefined,
+          }))}
+          formatValue={(units) => pluralize(units, "unit")}
+        />
+      )}
+    </Panel>
+  );
+}
+
+function RunningOut({ materials }: { materials: DashboardSummary["runningOut"] }) {
+  return (
+    <Panel
+      title="Running out"
+      link={{ to: "/purchasing", label: "What to buy" }}
       className="lg:col-span-2"
     >
       {materials.length === 0 ? (
         <EmptyState title="Stock looks good">
-          Every material is above its reorder point.
+          Every material lasts long enough for now.
         </EmptyState>
       ) : (
         <ul className="divide-y divide-border">
-          {materials.slice(0, LIST_LIMIT).map((material) => (
-            <li key={material.id} className={ROW}>
+          {materials.slice(0, LIST_LIMIT).map(({ materialId, name, stock, daysLeft, status }) => (
+            <li key={materialId} className={ROW}>
               <div className="min-w-0">
-                <p className="truncate font-medium">{material.name}</p>
+                <Link to={stockPath(materialId)} className="font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50">
+                  {name}
+                </Link>
                 <p className="text-xs text-muted-foreground">
-                  Reorder at {formatNumber(material.reorderPoint)}
+                  {formatNumber(stock)} left
+                  {daysLeft !== null && `, lasts ${formatDaysLeft(daysLeft).toLowerCase()}`}
                 </p>
               </div>
-              <span className="badge badge-warning">
-                {formatNumber(material.stock)} left
-              </span>
+              <ForecastBadge status={status} />
             </li>
           ))}
         </ul>

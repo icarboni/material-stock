@@ -9,6 +9,8 @@ import {
 } from "@tanstack/react-table";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { useState } from "react";
+import { Button } from "~/components/ui/button";
+import { formatNumber } from "~/lib/format";
 import { cn } from "~/lib/utils";
 
 declare module "@tanstack/react-table" {
@@ -26,14 +28,18 @@ export function DataTable<T extends { id: string }>({
   columns,
   data,
   initialSorting = [],
+  rowsShown = Infinity,
 }: {
   /** Describes the table to screen readers. */
   caption: string;
   columns: ColumnDef<T>[];
   data: T[];
   initialSorting?: SortingState;
+  /** Long tables show this many rows at first, and as many more on request. */
+  rowsShown?: number;
 }) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
+  const [limit, setLimit] = useState(rowsShown);
   const table = useReactTable({
     columns,
     data,
@@ -43,6 +49,8 @@ export function DataTable<T extends { id: string }>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
+
+  const { rows } = table.getRowModel();
 
   return (
     <div className="panel overflow-x-auto">
@@ -89,7 +97,7 @@ export function DataTable<T extends { id: string }>({
           ))}
         </thead>
         <tbody>
-          {table.getRowModel().rows.map((row) => (
+          {rows.slice(0, limit).map((row) => (
             <tr key={row.id} className="transition-colors hover:bg-accent/50">
               {row.getVisibleCells().map((cell) => (
                 <td
@@ -103,6 +111,16 @@ export function DataTable<T extends { id: string }>({
           ))}
         </tbody>
       </table>
+      {rows.length > limit && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
+          <p role="status" className="text-xs text-muted-foreground">
+            {formatNumber(limit)} of {formatNumber(rows.length)} shown
+          </p>
+          <Button variant="outline" size="sm" onClick={() => setLimit(limit + rowsShown)}>
+            Show more
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

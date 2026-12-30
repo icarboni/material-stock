@@ -15,12 +15,13 @@ import { EmptyState, Notice, Page } from "~/components/page";
 import { Button } from "~/components/ui/button";
 import { formatDate, formatMonth, pluralize } from "~/lib/format";
 import { addressLines, downloadLabels } from "~/lib/shipping-label";
+import { pageTitle } from "~/lib/page-title";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
 export function meta() {
-  return [{ title: "Labels · Material Stock" }];
+  return [pageTitle("Labels")];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

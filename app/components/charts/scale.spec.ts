@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { niceCeiling } from "./sales-chart";
+import { niceCeiling } from "./scale";
 
 it.each([
   [0, 1],

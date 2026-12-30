@@ -20,7 +20,7 @@ export function RouteError() {
           : "Something went wrong on our side. Try again in a moment."}
       </p>
       <Link to="/" className={buttonVariants({ className: "mt-6" })}>
-        Back to dashboard
+        Back to home
       </Link>
     </div>
   );

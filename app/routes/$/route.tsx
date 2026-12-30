@@ -1,11 +1,12 @@
 import { data } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
+import { pageTitle } from "~/lib/page-title";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
 export function meta() {
-  return [{ title: "Page not found · Material Stock" }];
+  return [pageTitle("Page not found")];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {

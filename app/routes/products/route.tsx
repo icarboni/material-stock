@@ -1,4 +1,4 @@
-import { Form, Link, Outlet, useNavigation } from "react-router";
+import { Form, Link, useNavigation } from "react-router";
 import { RefreshCw } from "lucide-react";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
@@ -11,12 +11,14 @@ import type { VariantEconomics } from "~/.server/material-stock/domain/productio
 import { EmptyState, Notice, Page } from "~/components/page";
 import { Button } from "~/components/ui/button";
 import { formatMoney, formatNumber, formatPercent, pluralize } from "~/lib/format";
+import { pageTitle } from "~/lib/page-title";
+import { productPath } from "~/lib/paths";
 import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
 export function meta() {
-  return [{ title: "Products · Material Stock" }];
+  return [pageTitle("Products")];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
@@ -46,45 +48,42 @@ export default function Products({
   const isSyncing = useNavigation().formMethod === "POST";
 
   return (
-    <>
-      <Page
-        title="Products"
-        description="What each variant costs in materials, what it earns, and how many you can build from today's stock."
-        actions={
-          canSync && (
-            <Form method="post">
-              <Button disabled={isSyncing}>
-                <RefreshCw aria-hidden className={isSyncing ? "animate-spin" : ""} />
-                {isSyncing ? "Syncing…" : "Sync from Shopify"}
-              </Button>
-            </Form>
-          )
-        }
-      >
-        {actionData?.error && (
-          <Notice tone="danger">{actionData.error}</Notice>
-        )}
-        {actionData?.synced !== undefined && (
-          <Notice tone="success">
-            {pluralize(actionData.synced, "product")} synced from Shopify.
-          </Notice>
-        )}
-        {products.length === 0 ? (
-          <div className="panel">
-            <EmptyState title="No products yet">
-              Sync your Shopify catalogue to see costs and margins here.
-            </EmptyState>
-          </div>
-        ) : (
-          <ProductTable products={products} />
-        )}
-        <p className="text-xs text-muted-foreground">
-          Margins cover materials only, not labour, fees or shipping. "Can
-          build" assumes all stock goes to that one variant.
-        </p>
-      </Page>
-      <Outlet />
-    </>
+    <Page
+      title="Products"
+      description="What each variant costs in materials, what it earns, and how many you can build from today's stock."
+      actions={
+        canSync && (
+          <Form method="post">
+            <Button disabled={isSyncing}>
+              <RefreshCw aria-hidden className={isSyncing ? "animate-spin" : ""} />
+              {isSyncing ? "Syncing…" : "Sync from Shopify"}
+            </Button>
+          </Form>
+        )
+      }
+    >
+      {actionData?.error && (
+        <Notice tone="danger">{actionData.error}</Notice>
+      )}
+      {actionData?.synced !== undefined && (
+        <Notice tone="success">
+          {pluralize(actionData.synced, "product")} synced from Shopify.
+        </Notice>
+      )}
+      {products.length === 0 ? (
+        <div className="panel">
+          <EmptyState title="No products yet">
+            Sync your Shopify catalogue to see costs and margins here.
+          </EmptyState>
+        </div>
+      ) : (
+        <ProductTable products={products} />
+      )}
+      <p className="text-xs text-muted-foreground">
+        Margins cover materials only, not labour, fees or shipping. "Can
+        build" assumes all stock goes to that one variant.
+      </p>
+    </Page>
   );
 }
 
@@ -107,11 +106,13 @@ function ProductTable({ products }: { products: ProductEconomics[] }) {
           <tbody key={product.id} className="border-b border-border last:border-b-0">
             <tr className="bg-muted/40">
               <th scope="rowgroup" colSpan={6} className="font-semibold">
-                {product.name}
+                <Link to={productPath(product.id)} className="text-link">
+                  {product.name}
+                </Link>
               </th>
             </tr>
             {product.variants.map((variant) => (
-              <VariantRow key={variant.id} variant={variant} />
+              <VariantRow key={variant.id} productId={product.id} variant={variant} />
             ))}
           </tbody>
         ))}
@@ -120,15 +121,20 @@ function ProductTable({ products }: { products: ProductEconomics[] }) {
   );
 }
 
-function VariantRow({ variant }: { variant: VariantEconomics }) {
+function VariantRow({
+  productId,
+  variant,
+}: {
+  productId: string;
+  variant: VariantEconomics;
+}) {
   const { costing, capacity } = variant;
   return (
     <tr className="transition-colors hover:bg-accent/50">
       <th scope="row" className="font-normal">
         <Link
-          to={`/products/${encodeURIComponent(variant.id)}/materials`}
-          preventScrollReset
-          className="rounded font-medium text-primary underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
+          to={productPath(productId, variant.id)}
+          className="font-medium underline-offset-4 outline-none hover:underline focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           {variant.name}
         </Link>

@@ -5,7 +5,6 @@ import { SalesAnalyst } from "./material-stock/application/analytics/sales-analy
 import { CatalogSyncer } from "./material-stock/application/catalog/catalog-syncer";
 import { ProductDetailSearcher } from "./material-stock/application/catalog/product-detail-searcher";
 import { ProductEconomicsSearcher } from "./material-stock/application/catalog/product-economics-searcher";
-import { VariantBomSearcher } from "./material-stock/application/catalog/variant-bom-searcher";
 import { CategorySearcher } from "./material-stock/application/category/category-searcher";
 import { DashboardSummarySearcher } from "./material-stock/application/dashboard/dashboard-summary-searcher";
 import { TableExporter } from "./material-stock/application/export/table-exporter";
@@ -148,7 +147,6 @@ export function createContainer({
   container.bind(ShopSnapshotLoader).toSelf();
   container.bind(StockUpdater).toSelf();
   container.bind(TableExporter).toSelf();
-  container.bind(VariantBomSearcher).toSelf();
 
   return container;
 }

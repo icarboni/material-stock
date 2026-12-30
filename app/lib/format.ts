@@ -42,3 +42,21 @@ export const formatMonth = (value: string) =>
 
 export const pluralize = (count: number, singular: string, plural = `${singular}s`) =>
   `${formatNumber(count)} ${count === 1 ? singular : plural}`;
+
+/** Formats a relative change with its sign, such as "+12%". */
+export const formatChange = (value: number) =>
+  `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatPercent(Math.abs(value))}`;
+
+/** Formats the days a material lasts, without false precision. */
+export const formatDaysLeft = (days: number) =>
+  days < 1 ? "Less than a day" : pluralize(Math.floor(days), "day");
+
+/** Formats a period given by its start and exclusive end. */
+export function formatRange(start: Date, end: Date): string {
+  const last = new Date(end.getTime() - 1);
+  const from = formatShortDate(start);
+  const to = formatShortDate(last);
+  return from === to || last.getTime() - start.getTime() <= 24 * 60 * 60 * 1000
+    ? to
+    : `${from} to ${to}`;
+}
