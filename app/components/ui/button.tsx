@@ -40,12 +40,10 @@ function Button({
   variant,
   size,
   asChild = false,
-  icon,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
-    asChild?: boolean,
-    icon?: React.ReactNode
+    asChild?: boolean
   }) {
   const Comp = asChild ? Slot : "button"
 
@@ -54,10 +52,7 @@ function Button({
       data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
-    >
-      {icon && <span className="mr-2">{icon}</span>}
-      {props.children}
-    </Comp>
+    />
   )
 }
 

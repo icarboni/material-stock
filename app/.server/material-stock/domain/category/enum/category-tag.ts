@@ -1,4 +1,4 @@
 export enum CategoryTag {
-    PACKAGING = "PACKAGING",
-    PRODUCT = "PRODUCT"
+  PACKAGING = "PACKAGING",
+  PRODUCT = "PRODUCT",
 }

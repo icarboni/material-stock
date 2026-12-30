@@ -1,60 +1,138 @@
+import "reflect-metadata";
 import { Container } from "inversify";
-import { ProductRepository } from "./material-stock/domain/product/product-repository";
-import { CategoryRepository } from "./material-stock/domain/category/category-repository";
-import { ShopifyGraphRepository } from "./material-stock/infrastructure/adapters/products/shopify-product-repository";
-import { PrismaProductRepository } from "./material-stock/infrastructure/database/repositories/product/prisma-product-repository";
-import { PrismaCategoryRepository } from "./material-stock/infrastructure/database/repositories/category/prisma-category-repository";
-import { ShopifyProductRepository } from "./material-stock/domain/product/shopify-product-repository";
-import { RawMaterialRepository } from "./material-stock/domain/raw-material/raw-material-repository";
-import { PrismaRawMaterialRepository } from "./material-stock/infrastructure/database/repositories/raw-material/prisma-raw-material-repository";
-import { RawMaterialCreator } from "./material-stock/application/raw-material/material-creator";
-import { RawMaterialSearcher } from "./material-stock/application/raw-material/material-searcher";
-import { ProductSearcher } from "./material-stock/application/product/product-searcher";
+import { config, type AppConfig } from "./config";
+import { CatalogSyncer } from "./material-stock/application/catalog/catalog-syncer";
+import { ProductEconomicsSearcher } from "./material-stock/application/catalog/product-economics-searcher";
+import { VariantBomSearcher } from "./material-stock/application/catalog/variant-bom-searcher";
 import { CategorySearcher } from "./material-stock/application/category/category-searcher";
-import { ProductWithVariantsSearcher } from "./material-stock/application/product/product-with-variant-searcher";
-import { VariantRepository } from "./material-stock/domain/variant/variant-repository";
-import { PrismaVariantRepository } from "./material-stock/infrastructure/database/repositories/variant/prisma-variant-repository";
+import { DashboardSummarySearcher } from "./material-stock/application/dashboard/dashboard-summary-searcher";
 import { OrderSearcher } from "./material-stock/application/order/order-searcher";
-import { OrderFetcher } from "./material-stock/application/order/fetch-orders";
-import {
-  OrderRepository,
-  ShopifyOrderLabelsRepository,
-  ShopifyOrderRepository,
-} from "./material-stock/domain/order/order-repository";
-import { ShopifyOrderGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-repository";
-import { ShopifyOrderLabelsGraphRepository } from "./material-stock/infrastructure/adapters/orders/shopify-order-labels-repository";
-import { OrderLabelsSearcher } from "./material-stock/application/order/order-label-searcher";
-import { PrismaOrderRepository } from "./material-stock/infrastructure/database/repositories/order/prisma-order-repository";
+import { OrderSyncer } from "./material-stock/application/order/order-syncer";
+import { ProductionPlanner } from "./material-stock/application/production/production-planner";
+import { RawMaterialCreator } from "./material-stock/application/raw-material/raw-material-creator";
+import { RawMaterialSearcher } from "./material-stock/application/raw-material/raw-material-searcher";
+import { CategoryRepository } from "./material-stock/domain/category/category-repository";
+import { OrderRepository } from "./material-stock/domain/order/order-repository";
 import { ProductMaterialsRepository } from "./material-stock/domain/product-materials/product-materials-repository";
-import { PrismaProductMaterialsRepository } from "./material-stock/infrastructure/database/repositories/product-materials/prisma-product-materials-repository";
-import { MaterialsForVariantSearcher } from "./material-stock/application/product-materials/materials-for-variant-searcher";
+import { ProductRepository } from "./material-stock/domain/product/product-repository";
+import { RawMaterialRepository } from "./material-stock/domain/raw-material/raw-material-repository";
+import {
+  ShopCatalogGateway,
+  ShopOrderGateway,
+} from "./material-stock/domain/shop/shop-gateways";
+import { SupplierOrderRepository } from "./material-stock/domain/supplier-order/supplier-order-repository";
+import { PrismaCategoryRepository } from "./material-stock/infrastructure/database/repositories/prisma-category-repository";
+import { PrismaOrderRepository } from "./material-stock/infrastructure/database/repositories/prisma-order-repository";
+import { PrismaProductMaterialsRepository } from "./material-stock/infrastructure/database/repositories/prisma-product-materials-repository";
+import { PrismaProductRepository } from "./material-stock/infrastructure/database/repositories/prisma-product-repository";
+import { PrismaRawMaterialRepository } from "./material-stock/infrastructure/database/repositories/prisma-raw-material-repository";
+import { PrismaSupplierOrderRepository } from "./material-stock/infrastructure/database/repositories/prisma-supplier-order-repository";
+import { createDemoDataset } from "./material-stock/infrastructure/demo/demo-dataset";
+import {
+  DisabledShopGateway,
+  ReadOnlyOrderRepository,
+  ReadOnlyProductRepository,
+  ReadOnlyRawMaterialRepository,
+} from "./material-stock/infrastructure/demo/demo-guards";
+import { DemoOrderRepository } from "./material-stock/infrastructure/demo/demo-order-repository";
+import {
+  InMemoryCategoryRepository,
+  InMemoryProductMaterialsRepository,
+  InMemoryProductRepository,
+  InMemoryRawMaterialRepository,
+  InMemorySupplierOrderRepository,
+} from "./material-stock/infrastructure/in-memory/in-memory-repositories";
+import { ShopifyCatalogGateway } from "./material-stock/infrastructure/shopify/shopify-catalog-gateway";
+import { ShopifyOrderGateway } from "./material-stock/infrastructure/shopify/shopify-order-gateway";
 
-const container = new Container();
+interface Repositories {
+  categories: CategoryRepository;
+  orders: OrderRepository;
+  productMaterials: ProductMaterialsRepository;
+  products: ProductRepository;
+  rawMaterials: RawMaterialRepository;
+  supplierOrders: SupplierOrderRepository;
+}
 
-container.bind(ProductRepository).to(PrismaProductRepository);
-container.bind(CategoryRepository).to(PrismaCategoryRepository);
-container.bind(ShopifyProductRepository).to(ShopifyGraphRepository);
-container.bind(RawMaterialRepository).to(PrismaRawMaterialRepository);
-container.bind(VariantRepository).to(PrismaVariantRepository);
+function createPostgresRepositories(): Repositories {
+  return {
+    categories: new PrismaCategoryRepository(),
+    orders: new PrismaOrderRepository(),
+    productMaterials: new PrismaProductMaterialsRepository(),
+    products: new PrismaProductRepository(),
+    rawMaterials: new PrismaRawMaterialRepository(),
+    supplierOrders: new PrismaSupplierOrderRepository(),
+  };
+}
 
-container.bind(ProductSearcher).toSelf();
-container.bind(ProductWithVariantsSearcher).toSelf();
+function createInMemoryRepositories(): Repositories {
+  const data = createDemoDataset(new Date());
+  return {
+    categories: new InMemoryCategoryRepository(data.categories),
+    orders: new DemoOrderRepository(),
+    productMaterials: new InMemoryProductMaterialsRepository(data.productMaterials),
+    products: new InMemoryProductRepository(data.products),
+    rawMaterials: new InMemoryRawMaterialRepository(data.rawMaterials),
+    supplierOrders: new InMemorySupplierOrderRepository(data.supplierOrders),
+  };
+}
 
-container.bind(RawMaterialSearcher).toSelf();
-container.bind(RawMaterialCreator).toSelf();
+function makeReadOnly(repositories: Repositories): Repositories {
+  return {
+    ...repositories,
+    orders: new ReadOnlyOrderRepository(repositories.orders),
+    products: new ReadOnlyProductRepository(repositories.products),
+    rawMaterials: new ReadOnlyRawMaterialRepository(repositories.rawMaterials),
+  };
+}
 
-container.bind(CategorySearcher).toSelf();
+/** The composition root: the only place that picks implementations. */
+export function createContainer({
+  demoMode,
+  dataSource,
+}: Pick<AppConfig, "demoMode" | "dataSource">): Container {
+  const container = new Container();
 
-container.bind(ProductMaterialsRepository).to(PrismaProductMaterialsRepository);
-container.bind(MaterialsForVariantSearcher).toSelf();
+  const stored =
+    dataSource === "memory"
+      ? createInMemoryRepositories()
+      : createPostgresRepositories();
+  const repositories = demoMode ? makeReadOnly(stored) : stored;
 
-container.bind(ShopifyOrderRepository).to(ShopifyOrderGraphRepository);
-container.bind(OrderRepository).to(PrismaOrderRepository);
-container
-  .bind(ShopifyOrderLabelsRepository)
-  .to(ShopifyOrderLabelsGraphRepository);
-container.bind(OrderSearcher).toSelf();
-container.bind(OrderFetcher).toSelf();
-container.bind(OrderLabelsSearcher).toSelf();
+  container.bind(CategoryRepository).toConstantValue(repositories.categories);
+  container.bind(OrderRepository).toConstantValue(repositories.orders);
+  container
+    .bind(ProductMaterialsRepository)
+    .toConstantValue(repositories.productMaterials);
+  container.bind(ProductRepository).toConstantValue(repositories.products);
+  container.bind(RawMaterialRepository).toConstantValue(repositories.rawMaterials);
+  container
+    .bind(SupplierOrderRepository)
+    .toConstantValue(repositories.supplierOrders);
 
-export { container };
+  container
+    .bind(ShopCatalogGateway)
+    .toConstantValue(
+      demoMode ? new DisabledShopGateway() : new ShopifyCatalogGateway()
+    );
+  container
+    .bind(ShopOrderGateway)
+    .toConstantValue(
+      demoMode ? new DisabledShopGateway() : new ShopifyOrderGateway()
+    );
+
+  container.bind(CatalogSyncer).toSelf();
+  container.bind(CategorySearcher).toSelf();
+  container.bind(DashboardSummarySearcher).toSelf();
+  container.bind(OrderSearcher).toSelf();
+  container.bind(OrderSyncer).toSelf();
+  container.bind(ProductEconomicsSearcher).toSelf();
+  container.bind(ProductionPlanner).toSelf();
+  container.bind(RawMaterialCreator).toSelf();
+  container.bind(RawMaterialSearcher).toSelf();
+  container.bind(VariantBomSearcher).toSelf();
+
+  return container;
+}
+
+export const container = createContainer(config);

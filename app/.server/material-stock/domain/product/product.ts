@@ -1,13 +1,15 @@
 import { z } from "zod";
+import { VariantSchema } from "../variant/variant";
 
 export const ProductSchema = z.object({
   id: z.string(),
   name: z.string(),
-  createdAt: z.date().or(z.string()),
-  updatedAt: z.date().or(z.string()),
+  createdAt: z.date(),
+  updatedAt: z.date(),
 });
 
-export type Product = z.infer<typeof ProductSchema>;
+export const ProductWithVariantsSchema = ProductSchema.extend({
+  variants: z.array(VariantSchema),
+});
 
-export const ProductsArraySchema = z.array(ProductSchema);
-export type ProductsArray = z.infer<typeof ProductsArraySchema>;
+export type ProductWithVariants = z.infer<typeof ProductWithVariantsSchema>;

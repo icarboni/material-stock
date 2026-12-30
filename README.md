@@ -1,129 +1,118 @@
 # Material Stock
 
-A Shopify-integrated inventory manager for small makers. It tracks the **raw materials** that go into products, the **bill of materials** for each product variant, **supplier** purchases, **customer orders** synced from Shopify, and generates **shipping-label PDFs**.
+Shopify tells a small maker what they sold. It does not tell them what it cost to make, how many more they can build, or what to buy first. Material Stock adds that missing layer: raw materials, a bill of materials for each variant, and a production planner on top.
 
-Built with React Router 7, TypeScript, Prisma/PostgreSQL and a domain-driven (hexagonal) architecture.
+**[Live demo](https://shopify-stock-integration.vercel.app)** with sample data, no account needed.
 
 [![CI](https://github.com/icarboni/material-stock/actions/workflows/material-stock-ci.yml/badge.svg)](https://github.com/icarboni/material-stock/actions/workflows/material-stock-ci.yml)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6)
-![License](https://img.shields.io/badge/license-MIT-green)
 
----
+![Dashboard with revenue, build capacity and materials to reorder](docs/screenshots/dashboard.png)
 
-## Why this project
+## What it does
 
-A maker selling on Shopify knows their product catalogue, but not easily: *how much raw stock each product consumes, what a unit costs to build, or what they have spent with suppliers.* Material Stock connects to Shopify for products and orders, then adds the manufacturing layer Shopify doesn't have, a bill of materials linking each variant to the raw materials it's made from.
+- **Production planner.** Choose variants and quantities to see shortages, suggested purchases, cost and margin. The plan lives in the URL, so it can be shared, and it works without JavaScript.
+- **Cost and margin** per variant, from its bill of materials.
+- **Build capacity**: how many units today's stock allows, and which material runs out first.
+- **Dashboard** with weekly revenue, stock value and materials to reorder.
+- **Shopify sync** for products and orders through the GraphQL Admin API.
+- **Shipping labels** as a print-ready 5 × 3 cm PDF.
 
-## Features
-
-- **Dashboard** with revenue, orders, catalogue and material KPIs at a glance.
-- **Products & variants** synced from Shopify via the GraphQL Admin API.
-- **Raw materials** organised by category (packaging vs. product).
-- **Bill of materials**: each variant is linked to the materials and quantities it consumes.
-- **Supplier orders** to track material purchases.
-- **Customer orders** synced from Shopify.
-- **Shipping labels**: select orders and export print-ready 5×3cm labels as a PDF.
-- **Light / dark theme** with no flash on load.
-- **Demo mode**: run the whole app on seeded data, no Shopify account required.
-
-## Screenshots
-
-<!-- Add images to docs/screenshots/ and uncomment:
-![Dashboard](docs/screenshots/dashboard.png)
-![Materials](docs/screenshots/materials.png)
--->
-
-_Run the app in demo mode (below) to populate it with realistic data for screenshots._
-
-## Tech stack
-
-| Area | Tools |
+| Planner | Bill of materials |
 | --- | --- |
-| Framework | React Router 7 (SSR), React 19, TypeScript |
-| Styling | Tailwind CSS 4, Radix UI, Lucide icons |
-| Data | TanStack Table, Zod validation |
-| Backend | Prisma ORM, PostgreSQL, InversifyJS (DI) |
-| Integration | Shopify Admin GraphQL API, jsPDF |
-| Tooling | Vite, Vitest, Docker, GitHub Actions |
+| ![Planner showing two materials short, in dark mode](docs/screenshots/planner-dark.png) | ![Bill of materials with the limiting material marked](docs/screenshots/bill-of-materials.png) |
+
+<p>
+  <img src="docs/screenshots/mobile-dashboard.png" width="260" alt="Dashboard on a phone">
+  <img src="docs/screenshots/mobile-planner.png" width="260" alt="Planner on a phone, in dark mode">
+</p>
 
 ## Architecture
 
-The server code follows a **domain-driven, hexagonal** layout under `app/.server/material-stock`:
+The server code in `app/.server/material-stock` is hexagonal. The domain is plain TypeScript and knows nothing about React Router, Prisma or Shopify.
 
-```
-domain/          Entities, value objects and repository interfaces (no framework code)
-application/     Use cases / application services that orchestrate the domain
-infrastructure/  Prisma repositories, Shopify adapters, database config
-```
-
-Dependencies point inward: the domain knows nothing about Prisma or Shopify. Concrete
-implementations are bound to their interfaces in `app/.server/inversify.config.ts`, so a
-Prisma repository can be swapped for an in-memory one (used in tests) without touching the
-use cases.
-
-## Getting started
-
-### Option A — Docker (everything, one command)
-
-Boots PostgreSQL and the app, runs migrations, seeds demo data and serves on
-`http://localhost:3000`:
-
-```bash
-cd docker
-docker compose up --build
+```mermaid
+flowchart LR
+  Routes["Routes<br>loaders and actions"] --> App["Application<br>use cases"]
+  App --> Domain["Domain<br>costing, capacity, planning<br>and repository ports"]
+  Prisma["Prisma repositories"] -.implements.-> Domain
+  Memory["In-memory repositories"] -.implements.-> Domain
+  Shopify["Shopify gateways"] -.implements.-> Domain
+  Prisma --> PG[(PostgreSQL)]
+  Shopify --> API["Shopify Admin API"]
 ```
 
-This runs in **demo mode**, so no Shopify credentials are needed.
+[`inversify.config.ts`](app/.server/inversify.config.ts) is the only place that picks implementations. [`architecture.spec.ts`](app/.server/architecture.spec.ts) fails the build if an inner layer imports an outer one.
 
-### Option B — Local
+### Design decisions
 
-Requires Node 20+ and a PostgreSQL database.
+**The demo needs no database.** Swapping PostgreSQL for the in-memory repositories is one decision in the composition root. The public demo therefore costs nothing to run, and visitors cannot damage its data. The same repositories back the unit tests.
+
+**Demo rules are enforced where dependencies are wired, not in each page.** In demo mode the container binds repositories that refuse writes and a Shopify gateway that refuses to connect, so a new page cannot forget the rule.
+
+**Every loader and action authenticates itself.** React Router lets a client request one loader on its own, so a check in the root loader protects nothing else. A test checks that each handler starts with `authenticate(request)`.
+
+**Configuration fails closed.** Outside demo mode, a production server refuses to start without a database and a private session secret.
+
+**Plans share stock.** Two variants can each be buildable alone and impossible together. The planner adds up needs across the whole plan before it compares them with stock.
+
+**Unknown is not zero.** A variant without a bill of materials shows an unknown cost, not a 100% margin, and a plan that contains one is never reported as buildable.
+
+**Purchases follow an order-up-to policy.** When a plan leaves a material at or below its reorder point, the suggestion covers the shortage and refills stock to twice that point.
+
+## Run it
+
+Requires Node 22. The demo needs nothing else:
 
 ```bash
 npm install
-cp .env.sample .env          # edit DATABASE_URL to point at your database
-npm run db:migrate           # apply migrations
-npm run db:seed              # load demo data
-npm run dev                  # http://localhost:5173
+cp .env.sample .env
+npm run db:generate
+npm run dev
 ```
 
-With `DEMO_MODE="true"` in `.env`, the app skips Shopify OAuth and runs on the seeded data.
-Set it to `false` and fill in the Shopify variables to connect a real (test or live) store.
+Open http://localhost:5173.
 
-### Option C — Deployed test version
+<details>
+<summary>With PostgreSQL</summary>
 
-You can try the deployed app with test data here: [Test App](shopify-stock-integration.vercel.app)
+Set `DATABASE_URL` in `.env`, then:
 
-## Configuration
+```bash
+npm run db:deploy
+npm run db:seed
+```
 
-See [`.env.sample`](.env.sample) for all variables. The essentials:
+Seeding replaces all data in the database, so it only runs with `DEMO_MODE="true"`. `docker compose up --build` in `docker/` starts the app and a seeded database together on http://localhost:3000.
 
-| Variable | Description |
-| --- | --- |
-| `DATABASE_URL` | PostgreSQL connection string |
-| `DEMO_MODE` | `true` to run on seeded data without Shopify |
-| `SESSION_SECRET` | Secret used to sign session cookies |
-| `VITE_SHOPIFY_*` | Shopify app credentials (only when `DEMO_MODE=false`) |
+</details>
 
-## Scripts
+<details>
+<summary>With a Shopify store</summary>
 
-| Script | Description |
-| --- | --- |
-| `npm run dev` | Start the dev server |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm run typecheck` | Type-check the project |
-| `npm test` | Run unit tests (watch) |
-| `npm run test:ci` | Run tests once with coverage |
-| `npm run db:migrate` | Apply Prisma migrations (dev) |
-| `npm run db:seed` | Seed the database with demo data |
+Set `DEMO_MODE="false"` and fill in the variables described in [`.env.sample`](.env.sample). Then sign in through Shopify and use "Sync from Shopify" on the Products and Orders pages.
 
-## Testing
+</details>
 
-Unit tests use **Vitest**. The hexagonal layout keeps the domain and use cases pure, so
-they're tested against an in-memory repository with the object-mother pattern (no database
-required). Run them with `npm run test:ci`.
+## Tests
 
-## License
+```bash
+npm run test:ci
+npm run typecheck
+```
 
-[MIT](LICENSE)
+Unit tests cover the domain rules, use cases, configuration, authentication and Shopify response mapping, without a database or network. CI also applies the migrations to a real PostgreSQL, checks that they match the Prisma schema, and runs the seed.
+
+## Known limits
+
+- Bills of materials are read-only in the interface and are entered in the database.
+- Margins cover materials only, not labour, fees or shipping.
+- Prices use floating point columns, rounded to cents by the domain. Decimal columns would be the next step for accounting.
+- The Shopify access token is kept in a signed, HTTP-only cookie. Storing it encrypted on the server would be better for more than one user.
+- The Shopify sync is tested with sample API responses. This version has not yet run against a live store.
+- Syncing adds new orders but does not update ones already stored.
+
+## Built with
+
+React Router 7, React 19, TypeScript, Tailwind CSS 4, Radix UI, TanStack Table, Prisma, PostgreSQL, InversifyJS, Zod, Vitest.
+
+[MIT licence](LICENSE)

@@ -23,9 +23,8 @@ ENV NODE_ENV=production
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
 COPY --from=build /app/package.json ./package.json
-# Prisma schema + migrations are needed at runtime for `migrate deploy`/seed.
-COPY --from=build /app/app/.server/material-stock/infrastructure/database/prisma \
-  ./app/.server/material-stock/infrastructure/database/prisma
+# Migrations and the seed, which shares the demo dataset, run at startup.
+COPY --from=build /app/app/.server ./app/.server
 COPY docker/entrypoint.sh ./entrypoint.sh
 RUN chmod +x ./entrypoint.sh
 

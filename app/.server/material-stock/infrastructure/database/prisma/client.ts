@@ -1,13 +1,13 @@
 import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient();
-
 declare global {
-  var prisma: PrismaClient | undefined;
+  // Survives hot reloads in development, which would otherwise open a new
+  // connection pool each time.
+  var prismaClient: PrismaClient | undefined;
 }
 
-export const db = globalThis.prisma || new PrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalThis.prisma = db;
+/** Created on first use, so the in-memory demo never needs a database. */
+export function getDb(): PrismaClient {
+  globalThis.prismaClient ??= new PrismaClient();
+  return globalThis.prismaClient;
 }

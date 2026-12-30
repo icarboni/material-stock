@@ -1,31 +1,56 @@
-# Installs dependencies, type-checks, runs tests with coverage and builds the app.
-# See: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-nodejs
-
 name: Material Stock CI
 
 on:
   push:
-    branches: ["main", "develop"]
   pull_request:
     branches: ["main", "develop"]
 
-jobs:
-  build:
-    runs-on: ubuntu-latest
+permissions:
+  contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Use Node.js 20.x
-        uses: actions/setup-node@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20.x
-          cache: "npm"
+          node-version: 22.x
+          cache: npm
       - run: npm ci
-      - name: Generate Prisma client
-        run: npm run db:generate
-      - name: Type check
-        run: npm run typecheck
-      - name: Test
-        run: npm run test:ci
-      - name: Build
-        run: npm run build
+      - run: npm run db:generate
+      - run: npm run typecheck
+      - run: npm run test:ci
+      - run: npm run build
+
+  database:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/material_stock
+      DEMO_MODE: "true"
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: material_stock
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s
+          --health-timeout 5s --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+      - run: npm ci
+      - run: npm run db:generate
+      - run: npm run db:deploy
+      - name: Migrations match the schema
+        run: npm run db:check
+      - run: npm run db:seed
