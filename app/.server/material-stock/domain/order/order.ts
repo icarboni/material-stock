@@ -5,28 +5,24 @@ export const OrderSchema = z.object({
   orderNumber: z.string(),
   app: z.string(),
   tags: z.array(z.string()),
-  customer: z.object({
-    id: z.string(),
-    displayName: z.string(),
-  }),
-  shippingAddress: z.object({
-    id: z.string(),
-    address1: z.string(),
-    address2: z.string().nullish(),
-    city: z.string(),
-    province: z.string(),
-    country: z.string(),
-    zip: z.string(),
-  }),
+  /** Null for guest or in-person sales with no customer record. */
+  customer: z.object({ id: z.string(), displayName: z.string() }).nullable(),
+  /** Null when nothing is shipped. Shopify may omit any single field. */
+  shippingAddress: z
+    .object({
+      address1: z.string().nullish(),
+      address2: z.string().nullish(),
+      city: z.string().nullish(),
+      province: z.string().nullish(),
+      country: z.string().nullish(),
+      zip: z.string().nullish(),
+    })
+    .nullable(),
   shippingType: z.string(),
-  extraProd: z.string().nullish(),
   shippingPrice: z.number(),
   totalPrice: z.number(),
   notes: z.string().nullish(),
-  createdAt: z.date().or(z.string()),
+  createdAt: z.date(),
 });
 
 export type Order = z.infer<typeof OrderSchema>;
-
-export const OrdersArraySchema = z.array(OrderSchema);
-export type OrdersArray = z.infer<typeof OrdersArraySchema>;

@@ -13,5 +13,8 @@ export const RawMaterialSchema = z.object({
 
 export type RawMaterial = z.infer<typeof RawMaterialSchema>;
 
-export const RawMaterialsArraySchema = z.array(RawMaterialSchema);
-export type RawMaterialsArray = z.infer<typeof RawMaterialsArraySchema>;
+export function needsReorder(
+  material: Pick<RawMaterial, "stock" | "reorderPoint">
+): boolean {
+  return material.stock <= material.reorderPoint;
+}
