@@ -68,15 +68,6 @@
   --radius: 9px;
   --radius-card: 14px;
   --card-padding: 1.125rem;
-
-  /* Inks of the small stationery drawings, the same in both themes. */
-  --ink-page: #f8fbff;
-  --ink-binding: #304c68;
-  --ink-cover: #83a2bf;
-  --ink-fold: #a8c0d7;
-  --ink-sky: #c8ddeb;
-  --ink-tape: #567da3;
-  --ink-hill: #518b8f;
 }
 
 @media (width >= 40rem) {

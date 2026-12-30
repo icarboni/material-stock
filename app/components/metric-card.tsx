@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowUpRight, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
+import { Icon } from "~/components/icon";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
 import { formatPercent } from "~/lib/format";
@@ -9,7 +10,7 @@ export function MetricGrid({ children }: { children: ReactNode }) {
 }
 
 export function MetricCard({
-  icon: Icon,
+  icon,
   label,
   value,
   change,
@@ -25,11 +26,7 @@ export function MetricCard({
   return (
     <Card variant="metric">
       <dt className="flex items-center gap-2 text-xs text-muted-foreground sm:text-sm">
-        <Icon
-          aria-hidden
-          strokeWidth={1.8}
-          className="size-5 shrink-0 text-secondary-foreground max-sm:hidden"
-        />
+        <Icon icon={icon} className="max-sm:hidden" />
         {label}
       </dt>
       <dd className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -46,10 +43,10 @@ export function MetricCard({
 function ChangeBadge({ value }: { value: number }) {
   if (Math.abs(value) < 0.005) return <Badge variant="low">Same</Badge>;
   const isUp = value > 0;
-  const Icon = isUp ? ArrowUpRight : ArrowDownRight;
+  const Arrow = isUp ? ArrowUpRight : ArrowDownRight;
   return (
     <Badge variant={isUp ? "ok" : "low"}>
-      <Icon aria-hidden />
+      <Arrow aria-hidden />
       <span className="sr-only">{isUp ? "Up" : "Down"}</span>
       {formatPercent(Math.abs(value))}
     </Badge>

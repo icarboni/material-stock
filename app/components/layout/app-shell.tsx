@@ -48,10 +48,11 @@ export function AppShell({
           </Button>
         </SidebarHeader>
         <Navigation />
-        <StationerySketch className="mt-auto w-full shrink-0 pt-6 [@media(height<50rem)]:hidden" />
         <SidebarFooter>
-          {demoMode && <DemoBadge />}
+          {/* Only where it fits without making the menu scroll. */}
+          <StationerySketch className="w-full [@media(height<50rem)]:hidden" />
           <ThemeToggle />
+          {demoMode && <DemoBadge />}
         </SidebarFooter>
       </Sidebar>
 

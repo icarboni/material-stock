@@ -6,7 +6,7 @@ import {
   type ProductEconomics,
 } from "~/.server/material-stock/application/catalog/product-economics-searcher";
 import type { VariantEconomics } from "~/.server/material-stock/domain/production/variant-economics";
-import { ProductIcon } from "~/components/illustrations";
+import { ProductIcon } from "~/components/icon";
 import { EmptyState } from "~/components/empty-state";
 import { Page } from "~/components/page";
 import { SyncButton } from "~/components/sync-button";
@@ -106,7 +106,7 @@ function ProductTable({ products }: { products: ProductEconomics[] }) {
             <TableRow variant="group">
               <TableHead scope="rowgroup" colSpan={6}>
                 <span className="flex items-center gap-3">
-                  <ProductIcon name={product.name} />
+                  <ProductIcon />
                   <TextLink to={productPath(product.id)}>{product.name}</TextLink>
                 </span>
               </TableHead>

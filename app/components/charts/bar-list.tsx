@@ -1,4 +1,4 @@
-import { ProductIcon } from "~/components/illustrations";
+import { ProductIcon } from "~/components/icon";
 import { Text } from "~/components/text";
 import { TextLink } from "~/components/text-link";
 import { CardContent } from "~/components/ui/card";
@@ -36,7 +36,7 @@ export function BarList({
         {items.map(({ id, name, detail, value, to }) => (
           <li key={id} className="col-span-full grid min-h-9 grid-cols-subgrid items-center">
             <span className="flex min-w-0 items-center gap-3 font-medium">
-              {showProductIcons && <ProductIcon name={name} />}
+              {showProductIcons && <ProductIcon />}
               <span className="min-w-0">
                 {to ? <TextLink variant="link-subtle" to={to}>{name}</TextLink> : name}
                 {detail && <Text variant="detail">{detail}</Text>}

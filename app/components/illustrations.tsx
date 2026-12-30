@@ -1,6 +1,4 @@
 import { cn } from "cn";
-import { CalendarDays, Gift, Package, type LucideIcon } from "lucide-react";
-import type { ReactNode } from "react";
 
 /** The app's logo, without its name. */
 export function Logo() {
@@ -43,61 +41,5 @@ export function StationerySketch({ className }: { className?: string }) {
       </g>
       <path d="M106 4q0 10 9 10-9 0-9 10 0-10-9-10 9 0 9-10ZM23 93v12m-6-6h12m121-70V19m-5 5h10M158 90q0 8 7 8-7 0-7 8 0-8-7-8 7 0 7-8Z" />
     </svg>
-  );
-}
-
-const NOTEBOOK = (
-  <g transform="rotate(-13 20 20)">
-    <rect x="10" y="6" width="22" height="30" rx="3" fill="var(--ink-binding)" />
-    <rect x="10" y="6" width="21" height="29" rx="3" fill="var(--ink-page)" />
-    <rect x="9" y="4" width="22" height="29" rx="2" fill="var(--ink-cover)" />
-    <path stroke="var(--ink-binding)" strokeWidth="1.8" d="M8 9h4m-4 5h4m-4 5h4m-4 5h4m-4 5h4" />
-    <path fill="var(--ink-page)" d="M15 10h12v7H15z" />
-    <path stroke="var(--ink-binding)" d="M17 13h8m-6 2h4" />
-  </g>
-);
-
-const CARDS = (
-  <>
-    <g transform="rotate(-12 20 20)">
-      <path d="M4 10h28v21H4z" fill="var(--ink-cover)" />
-      <path d="m4 10 14 12 14-12" fill="var(--ink-fold)" />
-    </g>
-    <g transform="rotate(9 20 20)">
-      <path d="M8 10h29v21H8z" fill="var(--ink-page)" stroke="var(--ink-fold)" strokeWidth="1.8" />
-      <path d="M10 12h25v17H10z" fill="var(--ink-sky)" />
-      <circle cx="27" cy="17" r="3" fill="var(--ink-page)" />
-      <path d="M10 29v-7q6-7 14 0t11 1v6" fill="var(--ink-hill)" />
-      <path d="M10 29q19-12 25-8v8" fill="var(--ink-tape)" />
-    </g>
-  </>
-);
-
-const DRAWINGS: [RegExp, ReactNode][] = [
-  [/notebook|journal|planner/i, NOTEBOOK],
-  [/card|invitation|wedding/i, CARDS],
-];
-const ICONS: [RegExp, LucideIcon][] = [
-  [/gift/i, Gift],
-  [/calendar/i, CalendarDays],
-];
-
-/** A small drawing for the kind of product its name suggests, not a photo of it. */
-export function ProductIcon({ name }: { name: string }) {
-  const matching = <T,>(options: [RegExp, T][]) =>
-    options.find(([pattern]) => pattern.test(name))?.[1];
-  const drawing = matching(DRAWINGS);
-  const Icon = matching(ICONS) ?? Package;
-
-  return (
-    <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-md bg-muted text-secondary-foreground">
-      {drawing ? (
-        <svg viewBox="0 0 40 40" className="size-9 fill-none">
-          {drawing}
-        </svg>
-      ) : (
-        <Icon size={20} strokeWidth={1.8} />
-      )}
-    </span>
   );
 }
