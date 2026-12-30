@@ -4,13 +4,16 @@ import { TextLink } from "~/components/text-link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "~/components/ui/tooltip";
 
 const truncatedTextVariants = cva(
-  "block w-fit max-w-full rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 pointer-fine:truncate",
+  "block w-fit max-w-full rounded-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
   {
     variants: {
       variant: {
-        default: "",
-        /** Table columns grow with their text, so they need a limit. */
-        cell: "pointer-fine:max-w-36 pointer-fine:sm:max-w-72",
+        default: "pointer-fine:truncate",
+        /**
+         * Table columns grow with their text, so they need a limit. In a narrow
+         * window the name wraps, to leave room for the other columns.
+         */
+        cell: "sm:max-w-72 sm:pointer-fine:truncate",
       },
     },
     defaultVariants: { variant: "default" },
