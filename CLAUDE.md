@@ -12,7 +12,7 @@ Always build the interface from shadcn components, styled once and reused.
    or `<Badge variant="short">`.
 3. **`app/components`.** What this app repeats, composed from `ui`: `Page`,
    `SectionCard`, `ChartCard`, `MetricCard`, `ForecastBadge`, `EmptyState`,
-   `DataTable`, `InputField`.
+   `DataTable`, `InputField`, `TruncatedText` (product and material names in lists).
 4. **`app/routes`.** Pages compose those and add layout classes only: grid,
    flex, gap, width and what to hide on small screens.
 

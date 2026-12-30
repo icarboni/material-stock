@@ -29,6 +29,8 @@ const buttonVariants = cva(
         /** Takes no space of its own, for links in text and tables. */
         inline:
           "gap-1 rounded-sm text-left whitespace-normal [&_svg:not([class*='size-'])]:size-3.5",
+        /** Flows like text, so it can be cut off or wrap. */
+        text: "block text-left whitespace-normal",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

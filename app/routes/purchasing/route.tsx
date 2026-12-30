@@ -18,7 +18,7 @@ import { Page } from "~/components/page";
 import { SectionCard } from "~/components/section-card";
 import { ForecastBadge } from "~/components/stock-status";
 import { Text } from "~/components/text";
-import { TextLink } from "~/components/text-link";
+import { TruncatedText } from "~/components/truncated-text";
 import {
   Table,
   TableBody,
@@ -142,7 +142,9 @@ function ReorderList({ groups, total }: { groups: ReorderGroup[]; total: number 
               {lines.map((line) => (
                 <TableRow key={line.materialId}>
                   <TableHead scope="row">
-                    <TextLink to={stockPath(line.materialId)}>{line.name}</TextLink>
+                    <TruncatedText variant="cell" link={{ to: stockPath(line.materialId) }}>
+                      {line.name}
+                    </TruncatedText>
                   </TableHead>
                   <TableCell align="right" className="max-sm:hidden">
                     {formatNumber(line.stock)}
@@ -212,7 +214,9 @@ function Prices({ prices }: { prices: MaterialPrices[] }) {
         <TableBody>
           {prices.map(({ materialId, name, history, change }) => (
             <TableRow key={materialId}>
-              <TableHead scope="row">{name}</TableHead>
+              <TableHead scope="row">
+                <TruncatedText variant="cell">{name}</TruncatedText>
+              </TableHead>
               {[history[0], history[history.length - 1]].map(({ price, date }, index) => (
                 <TableCell key={index} align="right">
                   {formatMoney(price)}
@@ -242,7 +246,13 @@ const COLUMNS: ColumnDef<Purchase>[] = [
     cell: ({ row }) => formatDate(row.original.createdAt),
     meta: { className: "whitespace-nowrap" },
   },
-  { accessorKey: "materialName", header: "Material" },
+  {
+    accessorKey: "materialName",
+    header: "Material",
+    cell: ({ row }) => (
+      <TruncatedText variant="cell">{row.original.materialName}</TruncatedText>
+    ),
+  },
   {
     accessorKey: "supplierName",
     header: "Supplier",

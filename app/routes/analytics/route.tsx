@@ -19,6 +19,7 @@ import { SectionCard } from "~/components/section-card";
 import { Segmented } from "~/components/segmented";
 import { Note, Text } from "~/components/text";
 import { TextLink } from "~/components/text-link";
+import { TruncatedText } from "~/components/truncated-text";
 import { Alert } from "~/components/ui/alert";
 import { ButtonGroup } from "~/components/ui/button-group";
 import {
@@ -318,7 +319,7 @@ function SlowMovers({ slowMovers }: { slowMovers: SlowMover[] }) {
             {slowMovers.slice(0, SLOW_MOVERS).map((variant) => (
               <TableRow key={variant.id}>
                 <TableHead scope="row">
-                  {variant.productName}
+                  <TruncatedText variant="cell">{variant.productName}</TruncatedText>
                   <Text variant="detail">{variant.variantName}</Text>
                 </TableHead>
                 <TableCell align="right">{formatNumber(variant.units)}</TableCell>

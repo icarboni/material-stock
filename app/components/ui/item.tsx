@@ -27,7 +27,7 @@ function ItemContent({ className, ...props }: ComponentProps<"div">) {
 }
 
 function ItemTitle({ className, ...props }: ComponentProps<"p">) {
-  return <p data-slot="item-title" className={cn("font-medium", className)} {...props} />;
+  return <p data-slot="item-title" className={cn("max-w-full font-medium", className)} {...props} />;
 }
 
 function ItemDescription({ className, ...props }: ComponentProps<"p">) {
@@ -44,7 +44,7 @@ function ItemActions({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       data-slot="item-actions"
-      className={cn("shrink-0 font-semibold", className)}
+      className={cn("shrink-0 font-semibold whitespace-nowrap", className)}
       {...props}
     />
   );

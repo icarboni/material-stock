@@ -1,6 +1,7 @@
 import { Pie, PieChart } from "recharts";
 import type { SalesShare } from "~/.server/material-stock/domain/sales/product-sales";
 import { Text } from "~/components/text";
+import { TruncatedText } from "~/components/truncated-text";
 import { CardContent } from "~/components/ui/card";
 import { ChartContainer, type ChartConfig } from "~/components/ui/chart";
 import { formatMoney, formatPercent, formatWholeMoney } from "~/lib/format";
@@ -44,7 +45,9 @@ export function ShareRing({ shares, total }: { shares: SalesShare[]; total: numb
               className="size-2.5 shrink-0 rounded-full"
               style={{ backgroundColor: colorOf(share, index) }}
             />
-            <span className="min-w-0 flex-1">{share.name}</span>
+            <span className="min-w-0 flex-1">
+              <TruncatedText>{share.name}</TruncatedText>
+            </span>
             <Text variant="detail">{formatMoney(share.revenue)}</Text>
             <Text variant="strong" className="w-9 text-right">
               {formatPercent(share.share)}

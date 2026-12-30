@@ -14,7 +14,7 @@ import { MetricCard, MetricGrid } from "~/components/metric-card";
 import { Page } from "~/components/page";
 import { SectionCard } from "~/components/section-card";
 import { ForecastBadge } from "~/components/stock-status";
-import { TextLink } from "~/components/text-link";
+import { TruncatedText } from "~/components/truncated-text";
 import { Button } from "~/components/ui/button";
 import {
   Item,
@@ -150,7 +150,7 @@ function BuildCapacity({
             <Item key={variant.id}>
               <ItemContent>
                 <ItemTitle>
-                  {variant.productName}, {variant.name}
+                  <TruncatedText>{`${variant.productName}, ${variant.name}`}</TruncatedText>
                 </ItemTitle>
                 <ItemDescription>
                   Limited by {variant.capacity?.bottleneck.name.toLowerCase()}
@@ -177,7 +177,9 @@ function RecentOrders({ orders }: { orders: DashboardSummary["recentOrders"] }) 
           {orders.map((order) => (
             <Item key={order.id}>
               <ItemContent>
-                <ItemTitle>{order.customer?.displayName ?? "Guest"}</ItemTitle>
+                <ItemTitle>
+                  <TruncatedText>{order.customer?.displayName ?? "Guest"}</TruncatedText>
+                </ItemTitle>
                 <ItemDescription>
                   {order.orderNumber}, {formatShortDate(order.createdAt)}
                 </ItemDescription>
@@ -261,9 +263,11 @@ function RunningOut({ materials }: { materials: DashboardSummary["runningOut"] }
           {materials.slice(0, LIST_LIMIT).map(({ materialId, name, stock, daysLeft, status }) => (
             <Item key={materialId}>
               <ItemContent>
-                <TextLink variant="link-subtle" to={stockPath(materialId)}>
-                  {name}
-                </TextLink>
+                <ItemTitle>
+                  <TruncatedText link={{ to: stockPath(materialId), variant: "link-subtle" }}>
+                    {name}
+                  </TruncatedText>
+                </ItemTitle>
                 <ItemDescription>
                   {formatNumber(stock)} left
                   {daysLeft !== null && `, lasts ${formatDaysLeft(daysLeft).toLowerCase()}`}

@@ -1,6 +1,6 @@
 import { ProductIcon } from "~/components/icon";
 import { Text } from "~/components/text";
-import { TextLink } from "~/components/text-link";
+import { TruncatedText } from "~/components/truncated-text";
 import { CardContent } from "~/components/ui/card";
 import { Progress } from "~/components/ui/progress";
 
@@ -38,12 +38,14 @@ export function BarList({
             <span className="flex min-w-0 items-center gap-3 font-medium">
               {showProductIcons && <ProductIcon />}
               <span className="min-w-0">
-                {to ? <TextLink variant="link-subtle" to={to}>{name}</TextLink> : name}
+                <TruncatedText link={to ? { to, variant: "link-subtle" } : undefined}>
+                  {name}
+                </TruncatedText>
                 {detail && <Text variant="detail">{detail}</Text>}
               </span>
             </span>
             <Progress aria-hidden value={(Math.max(0, value ?? 0) / max) * 100} />
-            <Text variant={value === null ? "muted" : "strong"} className="text-right">
+            <Text variant={value === null ? "muted" : "strong"} className="text-right whitespace-nowrap">
               {value === null ? "Unknown" : formatValue(value)}
             </Text>
           </li>

@@ -20,6 +20,7 @@ import { Page } from "~/components/page";
 import { QuantityInput } from "~/components/quantity-input";
 import { RequirementBadge } from "~/components/stock-status";
 import { Text } from "~/components/text";
+import { TruncatedText } from "~/components/truncated-text";
 import { Alert, AlertDescription, AlertTitle } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { ButtonGroup } from "~/components/ui/button-group";
@@ -247,7 +248,7 @@ function PlanResult({ plan }: { plan: SourcedProductionPlan }) {
               {requirements.map((item) => (
                 <TableRow key={item.materialId}>
                   <TableHead scope="row" className="space-y-1">
-                    <span className="block">{item.name}</span>
+                    <TruncatedText variant="cell">{item.name}</TruncatedText>
                     <RequirementBadge status={item.status} shortage={item.shortage} />
                   </TableHead>
                   <TableCell align="right">{formatNumber(item.required)}</TableCell>

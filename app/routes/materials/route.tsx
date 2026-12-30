@@ -14,7 +14,7 @@ import { EmptyState } from "~/components/empty-state";
 import { Page } from "~/components/page";
 import { ForecastBadge } from "~/components/stock-status";
 import { Note, Text } from "~/components/text";
-import { TextLink } from "~/components/text-link";
+import { TruncatedText } from "~/components/truncated-text";
 import { Alert } from "~/components/ui/alert";
 import { Button } from "~/components/ui/button";
 import { Card } from "~/components/ui/card";
@@ -60,10 +60,16 @@ const COLUMNS: ColumnDef<MaterialRow>[] = [
     header: "Name",
     cell: ({ row }) => (
       <>
-        <TextLink to={stockPath(row.original.id)} preventScrollReset>
+        <TruncatedText
+          variant="cell"
+          link={{
+            to: stockPath(row.original.id),
+            preventScrollReset: true,
+            "aria-label": `${row.original.name}, update stock`,
+          }}
+        >
           {row.original.name}
-          <span className="sr-only">, update stock</span>
-        </TextLink>
+        </TruncatedText>
         <Text variant="detail">{row.original.categoryName}</Text>
       </>
     ),

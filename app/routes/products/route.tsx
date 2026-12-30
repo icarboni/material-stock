@@ -11,7 +11,7 @@ import { EmptyState } from "~/components/empty-state";
 import { Page } from "~/components/page";
 import { SyncButton } from "~/components/sync-button";
 import { Note, Text } from "~/components/text";
-import { TextLink } from "~/components/text-link";
+import { TruncatedText } from "~/components/truncated-text";
 import { Alert } from "~/components/ui/alert";
 import { Badge } from "~/components/ui/badge";
 import { Card } from "~/components/ui/card";
@@ -107,7 +107,9 @@ function ProductTable({ products }: { products: ProductEconomics[] }) {
               <TableHead scope="rowgroup" colSpan={6}>
                 <span className="flex items-center gap-3">
                   <ProductIcon />
-                  <TextLink to={productPath(product.id)}>{product.name}</TextLink>
+                  <TruncatedText variant="cell" link={{ to: productPath(product.id) }}>
+                    {product.name}
+                  </TruncatedText>
                 </span>
               </TableHead>
             </TableRow>
@@ -132,9 +134,12 @@ function VariantRow({
   return (
     <TableRow>
       <TableHead scope="row">
-        <TextLink variant="link-subtle" to={productPath(productId, id)}>
+        <TruncatedText
+          variant="cell"
+          link={{ to: productPath(productId, id), variant: "link-subtle" }}
+        >
           {name}
-        </TextLink>
+        </TruncatedText>
       </TableHead>
       <TableCell align="right" className="max-sm:hidden">{formatMoney(price)}</TableCell>
       <TableCell align="right" className="max-md:hidden">

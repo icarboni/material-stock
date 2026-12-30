@@ -16,6 +16,7 @@ import { Page } from "~/components/page";
 import { SectionCard } from "~/components/section-card";
 import { ForecastBadge } from "~/components/stock-status";
 import { Note, Text } from "~/components/text";
+import { TruncatedText } from "~/components/truncated-text";
 import { Button } from "~/components/ui/button";
 import { Separator } from "~/components/ui/separator";
 import {
@@ -198,7 +199,7 @@ function Variant({ variant }: { variant: VariantDetail }) {
               {recipe.map((line) => (
                 <TableRow key={line.materialId}>
                   <TableHead scope="row">
-                    {line.name}
+                    <TruncatedText variant="cell">{line.name}</TruncatedText>
                     {line.materialId === capacity.bottleneck.id && (
                       <Text variant="detail">Runs out first</Text>
                     )}
