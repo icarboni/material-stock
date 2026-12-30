@@ -12,11 +12,11 @@ export function Page({
   children: ReactNode;
 }) {
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="mx-auto max-w-content space-y-5">
+      <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-2">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <p className="mt-1 max-w-prose text-sm text-muted-foreground">
+          <h1 className="text-balance text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">{title}</h1>
+          <p className="mt-1.5 max-w-prose text-muted-foreground">
             {description}
           </p>
         </div>
@@ -54,8 +54,8 @@ export function Notice({
   children: ReactNode;
 }) {
   const colors = {
-    success: "border-success/40 bg-success/10",
-    danger: "border-destructive/40 bg-destructive/10",
+    success: "border-success/30 bg-success-soft",
+    danger: "border-danger/30 bg-danger-soft",
     neutral: "border-border bg-muted/60",
   }[tone];
   return (

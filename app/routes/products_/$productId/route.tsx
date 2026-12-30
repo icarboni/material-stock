@@ -1,4 +1,4 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Package, ShoppingBag, Trophy, Wallet } from "lucide-react";
 import { data, Link } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
@@ -13,7 +13,6 @@ import { EmptyState, Page } from "~/components/page";
 import { Figure, Figures, Panel } from "~/components/panel";
 import { buttonVariants } from "~/components/ui/button";
 import {
-  formatChange,
   formatDate,
   formatDaysLeft,
   formatMoney,
@@ -62,7 +61,7 @@ export default function Product({ loaderData: product }: Route.ComponentProps) {
         {product.weekly.every(({ units }) => units === 0) ? (
           <EmptyState title="No sales in the last 12 weeks" />
         ) : (
-          <div className="h-60 px-4 py-4 sm:px-5">
+          <div className="flex min-h-60 flex-1 flex-col px-panel pb-5 pt-4">
             <ColumnChart
               label="Units sold per week"
               columns={product.weekly.map(({ start, units, revenue }) => ({
@@ -94,20 +93,24 @@ function ProductFigures({ product }: { product: ProductDetail }) {
   return (
     <Figures>
       <Figure
+        icon={Package}
         label="Units, last 30 days"
         value={formatNumber(sales.units)}
+        change={unitsChange}
         detail={
           unitsChange === null
             ? "None sold in the 30 days before"
-            : `${formatChange(unitsChange)} on the 30 days before`
+            : "Compared with the 30 days before"
         }
       />
       <Figure
-        label="Revenue, last 30 days"
+        icon={ShoppingBag}
+        label="Sales, last 30 days"
         value={formatWholeMoney(sales.revenue)}
         detail="After discounts, without shipping"
       />
       <Figure
+        icon={Wallet}
         label="Profit after materials"
         value={sales.profit === null ? "Unknown" : formatWholeMoney(sales.profit)}
         detail={
@@ -115,6 +118,7 @@ function ProductFigures({ product }: { product: ProductDetail }) {
         }
       />
       <Figure
+        icon={Trophy}
         label="Sales rank"
         value={rank === null ? "None" : `${rank} of ${productCount}`}
         detail={rank === null ? "No sales in 30 days" : "By units, last 30 days"}
@@ -148,7 +152,7 @@ function Variant({ variant }: { variant: VariantDetail }) {
         </EmptyState>
       ) : (
         <>
-          <dl className="grid grid-cols-3 gap-4 border-b border-border px-4 py-4 sm:px-5">
+          <dl className="grid grid-cols-3 gap-4 border-b border-border px-panel py-4">
             <Detail label="Materials" value={formatMoney(costing.materialCost)} />
             <Detail
               label="Margin"

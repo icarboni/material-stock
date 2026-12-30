@@ -8,6 +8,7 @@ import {
   type ProductEconomics,
 } from "~/.server/material-stock/application/catalog/product-economics-searcher";
 import type { VariantEconomics } from "~/.server/material-stock/domain/production/variant-economics";
+import { ProductIcon } from "~/components/illustrations";
 import { EmptyState, Notice, Page } from "~/components/page";
 import { Button } from "~/components/ui/button";
 import { formatMoney, formatNumber, formatPercent, pluralize } from "~/lib/format";
@@ -106,9 +107,12 @@ function ProductTable({ products }: { products: ProductEconomics[] }) {
           <tbody key={product.id} className="border-b border-border last:border-b-0">
             <tr className="bg-muted/40">
               <th scope="rowgroup" colSpan={6} className="font-semibold">
-                <Link to={productPath(product.id)} className="text-link">
-                  {product.name}
-                </Link>
+                <span className="flex items-center gap-3">
+                  <ProductIcon name={product.name} />
+                  <Link to={productPath(product.id)} className="text-link">
+                    {product.name}
+                  </Link>
+                </span>
               </th>
             </tr>
             {product.variants.map((variant) => (

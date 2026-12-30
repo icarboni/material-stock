@@ -1,13 +1,16 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { useNavigation } from "react-router";
+import { StationerySketch } from "~/components/illustrations";
 import { ThemeToggle } from "~/components/theme-toggle";
 import { Brand, Navigation } from "./navigation";
-import { QuickSearch } from "./quick-search";
+import { QuickSearch, useQuickSearch } from "./quick-search";
 
 const ICON_BUTTON =
-  "inline-flex size-10 items-center justify-center rounded-md text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50";
+  "inline-flex size-10.5 items-center justify-center rounded-md text-link outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50";
+const TOP_BAR =
+  "flex h-17 items-center gap-1 border-b border-border bg-card pl-gutter pr-2";
 
 export function AppShell({
   demoMode,
@@ -16,45 +19,69 @@ export function AppShell({
   demoMode: boolean;
   children: ReactNode;
 }) {
+  const search = useQuickSearch();
+
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh">
       <a
         href="#main"
-        className="sr-only z-50 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-2 font-semibold text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-3"
       >
         Skip to content
       </a>
       <LoadingBar />
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground md:flex">
-        <div className="flex h-14 items-center border-b border-sidebar-border px-5">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-rail flex-col overflow-y-auto border-r border-border bg-card px-4 lg:flex">
+        <div className="px-1.5 pb-6 pt-7">
           <Brand />
         </div>
-        <Navigation />
+        <button
+          type="button"
+          onClick={search.open}
+          aria-keyshortcuts="Meta+K Control+K"
+          className="mb-4 flex h-10.5 shrink-0 items-center gap-2.5 rounded-md border border-border px-3 text-muted-foreground outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+        >
+          <Search aria-hidden size={17} />
+          Search
+          <kbd aria-hidden className="ml-auto font-sans text-xs">⌘K</kbd>
+        </button>
+        <Navigation className="space-y-1" />
+        <StationerySketch className="mt-auto w-full shrink-0 pt-6 [@media(height<50rem)]:hidden" />
+        <div className="mt-auto flex flex-col items-center gap-4 pb-6 pt-5">
+          {demoMode && <DemoBadge />}
+          <ThemeToggle />
+        </div>
       </aside>
 
-      <div className="md:pl-60">
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-border bg-background/85 px-3 backdrop-blur-md md:px-8">
-          <MobileNavigation />
-          <QuickSearch />
-          <div className="flex-1" />
-          {demoMode && (
-            <span className="badge badge-neutral">
-              Demo with sample data
-            </span>
-          )}
-          <ThemeToggle />
-        </header>
-        <main
-          id="main"
-          tabIndex={-1}
-          className="px-4 py-6 outline-none md:px-8 md:py-8"
-        >
-          {children}
-        </main>
-      </div>
+      <header className={`sticky top-0 z-20 lg:hidden ${TOP_BAR}`}>
+        <Brand />
+        <div className="flex-1" />
+        <button type="button" aria-label="Search" onClick={search.open} className={ICON_BUTTON}>
+          <Search aria-hidden size={20} />
+        </button>
+        <ThemeToggle compact />
+        <MobileNavigation />
+      </header>
+
+      <main
+        id="main"
+        tabIndex={-1}
+        className="px-gutter pb-10 pt-6 outline-none lg:ml-rail lg:pt-gutter"
+      >
+        {demoMode && (
+          <p className="mb-4 lg:hidden">
+            <DemoBadge />
+          </p>
+        )}
+        {children}
+      </main>
+      <QuickSearch {...search} />
     </div>
   );
+}
+
+function DemoBadge() {
+  return <span className="badge badge-neutral">Demo with sample data</span>;
 }
 
 function MobileNavigation() {
@@ -62,26 +89,27 @@ function MobileNavigation() {
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
-        aria-label="Open navigation"
-        className={`${ICON_BUTTON} md:hidden`}
-      >
-        <Menu aria-hidden size={20} />
+      <Dialog.Trigger aria-label="Open navigation" className={ICON_BUTTON}>
+        <Menu aria-hidden size={22} />
       </Dialog.Trigger>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 animate-in fade-in-0 md:hidden" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-veil animate-in fade-in-0 lg:hidden" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-sidebar-border bg-sidebar text-sidebar-foreground outline-none animate-in slide-in-from-left md:hidden"
+          className="fixed inset-x-0 top-0 z-50 bg-card shadow-dialog outline-none animate-in fade-in-0 lg:hidden"
         >
           <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-          <div className="flex h-14 items-center justify-between border-b border-sidebar-border pl-5 pr-2">
+          <div className={TOP_BAR}>
             <Brand />
+            <div className="flex-1" />
             <Dialog.Close aria-label="Close navigation" className={ICON_BUTTON}>
-              <X aria-hidden size={18} />
+              <X aria-hidden size={22} />
             </Dialog.Close>
           </div>
-          <Navigation onNavigate={() => setOpen(false)} />
+          <Navigation
+            onNavigate={() => setOpen(false)}
+            className="grid grid-cols-2 gap-1 px-2 py-3"
+          />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

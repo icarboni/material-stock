@@ -6,7 +6,7 @@ const STATUS: Record<
   { label: string; icon: LucideIcon; className: string }
 > = {
   "order-now": { label: "Order now", icon: AlertTriangle, className: "badge-danger" },
-  "order-soon": { label: "Order soon", icon: Clock, className: "badge-warning" },
+  "order-soon": { label: "Order soon", icon: Clock, className: "badge-low" },
   ok: { label: "Enough", icon: CheckCircle2, className: "badge-success" },
 };
 

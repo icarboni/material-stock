@@ -22,10 +22,8 @@
     "db:check": "prisma migrate diff --from-schema-datasource app/.server/material-stock/infrastructure/database/prisma/schema.prisma --to-schema-datamodel app/.server/material-stock/infrastructure/database/prisma/schema.prisma --exit-code"
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^5",
     "@prisma/client": "^6.6.0",
     "@radix-ui/react-dialog": "^1.1.14",
-    "@radix-ui/react-slot": "^1.2.0",
     "@react-router/node": "^7.18.8",
     "@react-router/serve": "^7.18.8",
     "@shopify/shopify-api": "^11.12.0",

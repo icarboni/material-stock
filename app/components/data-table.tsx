@@ -112,7 +112,7 @@ export function DataTable<T extends { id: string }>({
         </tbody>
       </table>
       {rows.length > limit && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-panel py-3">
           <p role="status" className="text-xs text-muted-foreground">
             {formatNumber(limit)} of {formatNumber(rows.length)} shown
           </p>

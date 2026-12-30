@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { CalendarDays, Layers, Percent, ShoppingBag, Wallet } from "lucide-react";
 import { Link } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
@@ -13,7 +13,6 @@ import { ForecastBadge } from "~/components/forecast-status";
 import { Figure, Figures, Panel } from "~/components/panel";
 import { buttonVariants } from "~/components/ui/button";
 import {
-  formatChange,
   formatDaysLeft,
   formatMoney,
   formatNumber,
@@ -53,16 +52,16 @@ export default function Home({ loaderData: summary }: Route.ComponentProps) {
       description="What sells, what is running out, and what you can build today."
       actions={
         <Link to="/planner" className={buttonVariants()}>
-          Plan production <ArrowRight aria-hidden />
+          <CalendarDays aria-hidden /> Plan production
         </Link>
       }
     >
       <Totals summary={summary} />
-      <div className="grid gap-6 lg:grid-cols-5">
+      <div className="grid gap-5 lg:grid-cols-5">
         <Sales weeks={summary.weeklySales} />
         <RunningOut materials={summary.runningOut} />
       </div>
-      <div className="grid items-start gap-6 lg:grid-cols-3">
+      <div className="grid items-start gap-5 xl:grid-cols-[1.3fr_1fr_1fr]">
         <TopSellers products={summary.topSellers} />
         <BuildCapacity variants={summary.buildCapacity} />
         <RecentOrders orders={summary.recentOrders} />
@@ -80,20 +79,24 @@ function Totals({ summary }: { summary: DashboardSummary }) {
   return (
     <Figures>
       <Figure
+        icon={Wallet}
         label="Revenue, last 30 days"
         value={formatWholeMoney(last30Days.revenue)}
+        change={change}
         detail={
           change === null
             ? "No earlier sales to compare"
-            : `${formatChange(change)} on the 30 days before`
+            : "Compared with the 30 days before"
         }
       />
       <Figure
+        icon={ShoppingBag}
         label="Orders, last 30 days"
         value={formatNumber(last30Days.orderCount)}
         detail={`${formatNumber(previous30Days.orderCount)} in the 30 days before`}
       />
       <Figure
+        icon={Percent}
         label="Average material margin"
         value={
           summary.averageMarginRate === null
@@ -103,6 +106,7 @@ function Totals({ summary }: { summary: DashboardSummary }) {
         detail={`Across ${pluralize(summary.costedVariantCount, "costed variant")}`}
       />
       <Figure
+        icon={Layers}
         label="Stock value"
         value={formatWholeMoney(summary.stockValue)}
         detail={`${pluralize(summary.materialCount, "raw material")}, at unit cost`}
@@ -111,7 +115,7 @@ function Totals({ summary }: { summary: DashboardSummary }) {
   );
 }
 
-const ROW = "flex items-center justify-between gap-4 px-4 py-3 text-sm sm:px-5";
+const ROW = "flex items-center justify-between gap-4 px-panel py-3 text-sm";
 
 function BuildCapacity({
   variants,
@@ -120,8 +124,9 @@ function BuildCapacity({
 }) {
   return (
     <Panel
-      title="Lowest build capacity"
-      link={{ to: "/products", label: "All products" }}
+      title="Build capacity"
+      description="What you can make least of today"
+      link={{ to: "/products", label: "Products" }}
     >
       {variants.length === 0 ? (
         <EmptyState title="No bills of materials yet">
@@ -157,7 +162,7 @@ function RecentOrders({ orders }: { orders: DashboardSummary["recentOrders"] }) 
   return (
     <Panel
       title="Recent orders"
-      link={{ to: "/orders", label: "All orders" }}
+      link={{ to: "/orders", label: "Orders" }}
     >
       {orders.length === 0 ? (
         <EmptyState title="No orders yet">
@@ -199,7 +204,7 @@ function Sales({ weeks }: { weeks: DashboardSummary["weeklySales"] }) {
           Orders appear here after you sync them from Shopify.
         </EmptyState>
       ) : (
-        <div className="min-h-64 flex-1 px-4 py-4 sm:px-5">
+        <div className="flex min-h-64 flex-1 flex-col px-panel pb-5 pt-4">
           <ColumnChart
             label="Sales per week"
             columns={weeks.map(({ start, revenue, orderCount }) => ({
@@ -220,13 +225,15 @@ function Sales({ weeks }: { weeks: DashboardSummary["weeklySales"] }) {
 function TopSellers({ products }: { products: DashboardSummary["topSellers"] }) {
   return (
     <Panel
-      title="Best sellers, last 30 days"
+      title="Best sellers"
+      description="Units sold in the last 30 days"
       link={{ to: "/analytics", label: "Analytics" }}
     >
       {products.length === 0 ? (
         <EmptyState title="Nothing sold in 30 days" />
       ) : (
         <BarList
+          showProductIcons
           label="Best sellers in the last 30 days"
           items={products.map(({ id, productId, name, units }) => ({
             id,
@@ -234,7 +241,7 @@ function TopSellers({ products }: { products: DashboardSummary["topSellers"] }) 
             value: units,
             to: productId ? productPath(productId) : undefined,
           }))}
-          formatValue={(units) => pluralize(units, "unit")}
+          formatValue={formatNumber}
         />
       )}
     </Panel>

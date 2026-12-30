@@ -70,7 +70,7 @@ export default function Purchasing({
         </div>
       ) : (
         <>
-          <div className="grid items-start gap-6 lg:grid-cols-5">
+          <div className="grid items-start gap-5 lg:grid-cols-5">
             <Spending spend={spend} />
             <Panel
               title="Spend by supplier"
@@ -175,7 +175,7 @@ function Spending({ spend }: { spend: PurchasingOverview["spend"] }) {
       description={`${formatMoney(total)} in the last 12 months`}
       className="lg:col-span-3"
     >
-      <div className="h-64 px-4 py-4 sm:px-5">
+      <div className="flex min-h-64 flex-1 flex-col px-panel pb-5 pt-4">
         <ColumnChart
           label="Spend on materials per month"
           columns={byMonth.map(({ month, total: value }) => ({

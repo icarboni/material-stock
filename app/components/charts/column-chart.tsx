@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { cn } from "~/lib/utils";
+import { ChartTable } from "./chart-table";
 import { PlotFrame, PlotTooltip } from "./plot-frame";
 import { niceCeiling } from "./scale";
 
@@ -29,7 +30,7 @@ export function ColumnChart({
   const max = niceCeiling(Math.max(...columns.map(({ value }) => value)));
 
   return (
-    <div role="group" aria-label={label} className="flex h-full flex-col">
+    <div role="group" aria-label={label} className="flex flex-1 flex-col">
       <PlotFrame max={max} formatTick={formatTick} start={start} end={end}>
         <div className="absolute inset-0 flex" onPointerLeave={() => setActive(null)}>
           {columns.map((column, index) => (
@@ -44,7 +45,7 @@ export function ColumnChart({
             >
               <span
                 className={cn(
-                  "w-full max-w-6 rounded-t bg-chart-1 transition-opacity",
+                  "w-full max-w-6 rounded-t bg-chart-bar transition-opacity",
                   active !== null && active !== index && "opacity-45"
                 )}
                 style={{ height: `${(column.value / max) * 100}%` }}
@@ -59,6 +60,11 @@ export function ColumnChart({
           </PlotTooltip>
         )}
       </PlotFrame>
+      <ChartTable
+        label={label}
+        columns={["Period", "Value"]}
+        rows={columns.map((column) => [column.label, column.detail])}
+      />
     </div>
   );
 }

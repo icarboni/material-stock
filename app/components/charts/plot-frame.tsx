@@ -26,7 +26,7 @@ export function PlotFrame({
       <div className="relative min-h-44">
         <div aria-hidden className="absolute inset-0 flex flex-col justify-between">
           {[0, 1, 2].map((line) => (
-            <div key={line} className="border-t border-border" />
+            <div key={line} className="border-t border-dashed border-border last:border-solid" />
           ))}
         </div>
         {children}
@@ -52,7 +52,7 @@ export function PlotTooltip({
     <div
       aria-hidden
       style={{ left: `${position * 100}%`, transform: `translateX(-${position * 100}%)` }}
-      className="pointer-events-none absolute top-0 z-10 whitespace-nowrap rounded-md border border-border bg-popover px-3 py-2 text-popover-foreground shadow-md"
+      className="pointer-events-none absolute top-0 z-10 whitespace-nowrap rounded-md border border-border bg-popover px-3 py-2 text-popover-foreground shadow-dialog"
     >
       {children}
     </div>

@@ -84,14 +84,13 @@ export default function Planner({
           </EmptyState>
         </div>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <VariantPicker products={products} quantities={quantities} />
           <PlanResult plan={plan} />
           {plan.units > 0 && (
             <a
               href="#plan"
               className={buttonVariants({
-                size: "lg",
                 className: "sticky bottom-4 z-10 shadow-lg lg:hidden",
               })}
             >
@@ -131,7 +130,7 @@ function VariantPicker({
     <Form className="panel" aria-label="Quantities to build">
       <div className="divide-y divide-border">
       {products.map((product) => (
-        <fieldset key={product.id} className="px-4 py-4 sm:px-5">
+        <fieldset key={product.id} className="px-panel py-4">
           <legend className="float-left mb-1 text-sm font-semibold">
             {product.name}
           </legend>
@@ -278,12 +277,12 @@ function PlanResult({ plan }: { plan: SourcedProductionPlan }) {
       <div className="panel">
         <div
           role="status"
-          className="flex items-start gap-3 border-b border-border px-4 py-4 sm:px-5"
+          className="flex items-start gap-3 border-b border-border px-panel py-4"
         >
           {plan.canBuildNow ? (
-            <CheckCircle2 aria-hidden size={20} className="mt-0.5 shrink-0 text-success-text" />
+            <CheckCircle2 aria-hidden size={20} className="mt-0.5 shrink-0 text-success" />
           ) : (
-            <AlertTriangle aria-hidden size={20} className="mt-0.5 shrink-0 text-warning-text" />
+            <AlertTriangle aria-hidden size={20} className="mt-0.5 shrink-0 text-link" />
           )}
           <div>
             <h2 className="font-semibold">{summarize(plan)}</h2>
@@ -295,7 +294,7 @@ function PlanResult({ plan }: { plan: SourcedProductionPlan }) {
             )}
           </div>
         </div>
-        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 px-4 py-5 sm:grid-cols-4 sm:px-5">
+        <dl className="grid grid-cols-2 gap-x-4 gap-y-5 px-panel py-5 sm:grid-cols-4">
           <Total label="Sales value" value={plan.totals.revenue} />
           <Total label="Material cost" value={plan.totals.materialCost} />
           <Total label="Margin" value={plan.totals.margin} />
@@ -349,7 +348,7 @@ function PlanResult({ plan }: { plan: SourcedProductionPlan }) {
               ))}
             </tbody>
           </table>
-          <p className="border-t border-border px-4 py-3 text-xs text-muted-foreground sm:px-5">
+          <p className="border-t border-border px-panel py-3 text-xs text-muted-foreground">
             Purchases cover the plan and refill stock to twice the reorder
             point. Suppliers are the last ones used for each material.
           </p>
@@ -370,7 +369,7 @@ function StatusBadge({
     return <span className="badge badge-danger">{formatNumber(shortage)} short</span>;
   }
   if (status === "reorder") {
-    return <span className="badge badge-warning">Reorder after</span>;
+    return <span className="badge badge-low">Reorder after</span>;
   }
   return <span className="badge badge-success">Enough</span>;
 }

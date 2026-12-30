@@ -1,40 +1,40 @@
-import { useEffect, useState } from "react";
 import { Moon, Sun } from "lucide-react";
+import { cn } from "~/lib/utils";
+
+const STORAGE_KEY = "theme";
 
 /**
- * Toggles the `.dark` class on <html> and persists the choice to localStorage.
- * The initial class is set by a blocking inline script in root.tsx, so there is
- * no theme flash on first paint; this control just flips it afterwards.
+ * Runs before the first paint, so the wrong theme never flashes. Light is the
+ * default, whatever the system uses.
  */
-export function ThemeToggle() {
-  const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
+export const THEME_SCRIPT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="dark")document.documentElement.dataset.theme="dark"}catch{}`;
 
-  useEffect(() => {
-    setIsDark(document.documentElement.classList.contains("dark"));
-    setMounted(true);
-  }, []);
-
-  function toggle() {
-    const next = !document.documentElement.classList.contains("dark");
-    document.documentElement.classList.toggle("dark", next);
-    try {
-      localStorage.setItem("theme", next ? "dark" : "light");
-    } catch {
-      // ignore storage errors (private mode, etc.)
-    }
-    setIsDark(next);
+function toggleTheme() {
+  const { dataset } = document.documentElement;
+  dataset.theme = dataset.theme === "dark" ? "light" : "dark";
+  try {
+    localStorage.setItem(STORAGE_KEY, dataset.theme);
+  } catch {
+    // Storage can be blocked. The theme then lasts until the next visit.
   }
+}
 
+/** CSS shows the right icon and label, so the server need not know the theme. */
+export function ThemeToggle({ compact = false }: { compact?: boolean }) {
+  const label = compact ? "sr-only" : undefined;
   return (
     <button
       type="button"
-      onClick={toggle}
-      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
-      className="inline-flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      onClick={toggleTheme}
+      className={cn(
+        "inline-flex h-10.5 items-center justify-center gap-2 rounded-md font-semibold text-link outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        compact ? "w-10.5" : "border border-border bg-card px-4 shadow-card"
+      )}
     >
-      {/* Render a stable icon until mounted to avoid hydration mismatch. */}
-      {mounted && isDark ? <Sun size={18} /> : <Moon size={18} />}
+      <Moon aria-hidden size={19} className="dark:hidden" />
+      <Sun aria-hidden size={19} className="hidden dark:block" />
+      <span className={cn(label, "dark:hidden")}>Dark mode</span>
+      <span className={cn(label, "hidden dark:inline")}>Light mode</span>
     </button>
   );
 }

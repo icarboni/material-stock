@@ -1,4 +1,4 @@
-import { ArrowRight, Download } from "lucide-react";
+import { ArrowRight, Download, Package, Receipt, ShoppingBag, Wallet } from "lucide-react";
 import { Link } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
@@ -9,14 +9,13 @@ import {
 } from "~/.server/material-stock/application/analytics/sales-analyst";
 import type { SlowMover } from "~/.server/material-stock/domain/sales/product-sales";
 import { BarList, type BarItem } from "~/components/charts/bar-list";
-import { ShareBar } from "~/components/charts/share-bar";
+import { ShareRing } from "~/components/charts/share-ring";
 import { TrendChart } from "~/components/charts/trend-chart";
 import { EmptyState, Notice, Page } from "~/components/page";
 import { Figure, Figures, Panel } from "~/components/panel";
 import { Segmented } from "~/components/segmented";
 import { buttonVariants } from "~/components/ui/button";
 import {
-  formatChange,
   formatDate,
   formatMoney,
   formatNumber,
@@ -55,11 +54,14 @@ const SLOW_MOVERS = 5;
 export default function Analytics({
   loaderData: { analysis, measure, grouping },
 }: Route.ComponentProps) {
-  const { period, totals, ordersWithoutItems } = analysis;
+  const { period, totals, ordersWithoutItems, products } = analysis;
+  const bestSeller = products.reduce((best, product) =>
+    product.units > best.units ? product : best
+  , { name: "", units: 0 });
 
   return (
     <Page
-      title="Analytics"
+      title={bestSeller.units > 0 ? `${bestSeller.name} is your best seller` : "Analytics"}
       description="What sells, what it earns after materials, and what is standing still."
       actions={
         <div className="flex flex-wrap items-center gap-3">
@@ -99,13 +101,13 @@ export default function Analytics({
         </div>
       ) : (
         <>
-          <div className="grid items-start gap-6 lg:grid-cols-5">
+          <div className="grid gap-5 lg:grid-cols-5">
             <Revenue analysis={analysis} />
-            <Panel title="Sales by product" className="lg:col-span-2">
-              <ShareBar shares={analysis.shares} />
+            <Panel title="Share of sales" className="lg:col-span-2">
+              <ShareRing shares={analysis.shares} total={totals.revenue} />
             </Panel>
           </div>
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="grid items-start gap-5 lg:grid-cols-2">
             <BestSellers analysis={analysis} measure={measure} grouping={grouping} />
             <MostProfitable analysis={analysis} />
           </div>
@@ -123,35 +125,39 @@ export default function Analytics({
 }
 
 function Totals({ analysis: { totals, change } }: { analysis: SalesAnalysis }) {
-  const compare = (value: number | null | undefined) =>
-    value == null ? "No earlier period to compare" : `${formatChange(value)} on the period before`;
+  const compared = change ? "Compared with the period before" : "No earlier period to compare";
 
   return (
     <Figures>
       <Figure
-        label="Product revenue"
+        icon={ShoppingBag}
+        label="Product sales"
         value={formatWholeMoney(totals.revenue)}
-        detail={compare(change?.revenue)}
+        change={change?.revenue}
+        detail={compared}
       />
       <Figure
+        icon={Package}
         label="Units sold"
         value={formatNumber(totals.units)}
-        detail={compare(change?.units)}
+        change={change?.units}
+        detail={compared}
       />
       <Figure
+        icon={Wallet}
         label="Profit after materials"
         value={formatWholeMoney(totals.profit)}
+        change={change?.profit}
         detail={
           totals.revenueWithoutCost > 0
             ? `Leaves out ${formatMoney(totals.revenueWithoutCost)} of sales with unknown cost`
-            : compare(change?.profit)
+            : "Before labour, fees and shipping"
         }
       />
       <Figure
-        label="Product revenue per order"
-        value={
-          totals.orderCount > 0 ? formatMoney(totals.revenue / totals.orderCount) : "None"
-        }
+        icon={Receipt}
+        label="Sales per order"
+        value={totals.orderCount > 0 ? formatMoney(totals.revenue / totals.orderCount) : "None"}
         detail={`Across ${pluralize(totals.orderCount, "order")}`}
       />
     </Figures>
@@ -170,11 +176,11 @@ function Revenue({ analysis: { trend, period } }: { analysis: SalesAnalysis }) {
     <Panel
       title="Revenue over time"
       description={interval}
-      className="lg:col-span-3"
+      className="flex flex-col lg:col-span-3"
       actions={
         <div aria-hidden className="flex gap-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-1.5">
-            <span className="w-4 border-t-2 border-chart-1" /> This period
+            <span className="w-4 border-t-2 border-chart-line" /> This period
           </span>
           {trend.previous && (
             <span className="flex items-center gap-1.5">
@@ -184,7 +190,7 @@ function Revenue({ analysis: { trend, period } }: { analysis: SalesAnalysis }) {
         </div>
       }
     >
-      <div className="h-72 px-4 py-4 sm:px-5">
+      <div className="flex min-h-72 flex-1 flex-col px-panel pb-5 pt-4">
         <TrendChart
           label="Revenue over time"
           current={toSeries(trend.current)}
@@ -237,6 +243,7 @@ function BestSellers({
       }
     >
       <BarList
+        showProductIcons
         label={`Best sellers by ${measure}`}
         items={items
           .filter(({ units }) => units > 0)
@@ -259,6 +266,7 @@ function MostProfitable({ analysis: { products } }: { analysis: SalesAnalysis })
       description="Before labour, fees and shipping"
     >
       <BarList
+        showProductIcons
         label="Products by profit after materials"
         items={sold
           .map((item): BarItem => ({ ...item, value: item.profit }))

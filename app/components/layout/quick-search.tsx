@@ -1,16 +1,20 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { Search } from "lucide-react";
-import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useFetcher, useNavigate } from "react-router";
 import type { SearchEntry } from "~/.server/material-stock/application/search/search-index-builder";
 import { productPath, stockPath } from "~/lib/paths";
 import { findMatches, type SearchResult } from "~/lib/quick-search";
 import { cn } from "~/lib/utils";
-import { SECTIONS } from "./navigation";
+import { PAGES } from "./navigation";
 
-const PAGES: SearchResult[] = SECTIONS.flatMap(({ items }) =>
-  items.map(({ to, label }) => ({ id: to, group: "Pages", title: label, detail: "", to }))
-);
+const PAGE_RESULTS: SearchResult[] = PAGES.map(({ to, label }) => ({
+  id: to,
+  group: "Pages",
+  title: label,
+  detail: "",
+  to,
+}));
 
 const toResult = ({ kind, id, title, detail }: SearchEntry): SearchResult => {
   switch (kind) {
@@ -23,41 +27,51 @@ const toResult = ({ kind, id, title, detail }: SearchEntry): SearchResult => {
   }
 };
 
-/** Jumps to any page, product, material or recent order. Opens with ⌘K or Ctrl+K. */
-export function QuickSearch() {
-  const [open, setOpen] = useState(false);
+/** Opens search with ⌘K or Ctrl+K, and returns focus to where it was. */
+export function useQuickSearch() {
+  const [isOpen, setIsOpen] = useState(false);
+  const openedFrom = useRef<Element | null>(null);
+
+  const open = useCallback(() => {
+    openedFrom.current = document.activeElement;
+    setIsOpen(true);
+  }, []);
+  const close = useCallback(() => setIsOpen(false), []);
+  const restoreFocus = useCallback(() => {
+    if (openedFrom.current instanceof HTMLElement) openedFrom.current.focus();
+  }, []);
 
   useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {
       if (event.key.toLowerCase() !== "k" || !(event.metaKey || event.ctrlKey)) return;
       event.preventDefault();
-      setOpen((current) => !current);
+      if (isOpen) close();
+      else open();
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [isOpen, open, close]);
 
+  return { isOpen, open, close, restoreFocus };
+}
+
+/** Jumps to any page, product, material or recent order. */
+export function QuickSearch({
+  isOpen,
+  close,
+  restoreFocus,
+}: ReturnType<typeof useQuickSearch>) {
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger
-        aria-label="Search"
-        aria-keyshortcuts="Meta+K Control+K"
-        className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-md text-sm text-muted-foreground outline-none transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:w-56 sm:justify-start sm:border sm:border-input sm:bg-card sm:px-3"
-      >
-        <Search aria-hidden size={18} />
-        <span className="hidden sm:inline">Search</span>
-        <kbd aria-hidden className="ml-auto hidden font-sans text-xs sm:inline">
-          ⌘K
-        </kbd>
-      </Dialog.Trigger>
+    <Dialog.Root open={isOpen} onOpenChange={(next) => !next && close()}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/50 animate-in fade-in-0" />
+        <Dialog.Overlay className="fixed inset-0 z-40 bg-veil animate-in fade-in-0" />
         <Dialog.Content
           aria-describedby={undefined}
-          className="fixed inset-x-4 top-[12dvh] z-50 mx-auto flex max-h-[70dvh] max-w-xl flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl outline-none animate-in fade-in-0"
+          onCloseAutoFocus={restoreFocus}
+          className="fixed inset-x-4 top-[12dvh] z-50 mx-auto flex max-h-[70dvh] max-w-xl flex-col overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-dialog outline-none animate-in fade-in-0"
         >
           <Dialog.Title className="sr-only">Search</Dialog.Title>
-          <SearchBox onDone={() => setOpen(false)} />
+          <SearchBox onDone={close} />
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
@@ -77,7 +91,7 @@ function SearchBox({ onDone }: { onDone: () => void }) {
     void load("/api/search");
   }, [load]);
 
-  const entries = useMemo(() => [...PAGES, ...(data ?? []).map(toResult)], [data]);
+  const entries = useMemo(() => [...PAGE_RESULTS, ...(data ?? []).map(toResult)], [data]);
   const results = useMemo(() => findMatches(entries, text), [entries, text]);
 
   function openResult(result: SearchResult | undefined) {
@@ -142,7 +156,7 @@ function SearchBox({ onDone }: { onDone: () => void }) {
             onClick={() => openResult(result)}
             className={cn(
               "flex cursor-pointer items-center justify-between gap-4 rounded-md px-3 py-2.5 text-sm",
-              index === active && "bg-accent text-accent-foreground"
+              index === active && "bg-selected"
             )}
           >
             <span className="min-w-0 truncate">
