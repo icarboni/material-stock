@@ -1,7 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
-import { Form, useSubmit } from "react-router";
+import { data, Form, useSubmit } from "react-router";
 import { authenticate } from "~/.server/auth/authenticate";
 import { container } from "~/.server/inversify.config";
 import { OrderSearcher } from "~/.server/material-stock/application/order/order-searcher";
@@ -20,6 +20,7 @@ import { ButtonGroup } from "~/components/ui/button-group";
 import { Card } from "~/components/ui/card";
 import { Checkbox } from "~/components/ui/checkbox";
 import { NativeSelect, NativeSelectOption } from "~/components/ui/native-select";
+import { FEATURES } from "~/lib/features";
 import { formatDate, formatMonth, pluralize } from "~/lib/format";
 import { addressLines, downloadLabels } from "~/lib/shipping-label";
 import { pageTitle } from "~/lib/page-title";
@@ -27,12 +28,14 @@ import type { Route } from "./+types/route";
 
 export { RouteError as ErrorBoundary } from "~/components/route-error";
 
-export function meta() {
-  return [pageTitle("Labels")];
+export function meta({ loaderData }: Route.MetaArgs) {
+  return [pageTitle(loaderData ? "Labels" : "Page not found")];
 }
 
 export async function loader({ request }: Route.LoaderArgs) {
   await authenticate(request);
+  if (!FEATURES.labels) throw data(null, { status: 404 });
+
   const now = new Date();
   const month = parseMonth(new URL(request.url).searchParams.get("month"), now);
   const months = recentMonths(now, 12);

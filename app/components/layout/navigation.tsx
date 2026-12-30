@@ -17,9 +17,12 @@ import {
   SidebarMenuItem,
   SidebarSeparator,
 } from "~/components/ui/sidebar";
+import { FEATURES, type Features } from "~/lib/features";
 import { APP_NAME } from "~/lib/page-title";
 
 interface NavigationItem {
+  /** Hides the page while this feature is off. */
+  feature?: keyof Features;
   to: string;
   icon: LucideIcon;
   label: string;
@@ -36,10 +39,15 @@ const RECORDS: NavigationItem[] = [
   { to: "/materials", icon: Layers, label: "Materials" },
   { to: "/purchasing", icon: ShoppingCart, label: "Purchasing" },
   { to: "/orders", icon: ShoppingBag, label: "Orders" },
-  { to: "/labels", icon: Tag, label: "Labels" },
+  { to: "/labels", icon: Tag, label: "Labels", feature: "labels" },
 ];
 
-export const PAGES = [...OVERVIEW, ...RECORDS];
+const isOn = ({ feature }: NavigationItem) => !feature || FEATURES[feature];
+
+/** The groups of the menu. Quick search offers the same pages. */
+const MENUS = [OVERVIEW.filter(isOn), RECORDS.filter(isOn)];
+
+export const PAGES = MENUS.flat();
 
 export function Brand() {
   return (
@@ -54,6 +62,7 @@ export function Brand() {
 }
 
 export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
+  const [overview, records] = MENUS;
   const menuOf = (items: NavigationItem[]) => (
     <SidebarMenu>
       {items.map(({ to, icon: Icon, label }) => (
@@ -71,9 +80,9 @@ export function Navigation({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <nav aria-label="Main" className="max-lg:py-2">
-      {menuOf(OVERVIEW)}
+      {menuOf(overview)}
       <SidebarSeparator />
-      {menuOf(RECORDS)}
+      {menuOf(records)}
     </nav>
   );
 }
